@@ -1,0 +1,496 @@
+rules_version = '2';
+
+/**
+ * UTAKAH — Cloud Firestore security rules
+ *
+ * Access model
+ * ────────────
+ * reservations  Full booking record incl. customer PII (phone, email, whatsapp).
+ *               Anyone may CREATE a pending booking. Only admins may read, list,
+ *               update or delete. There is deliberately no public list/get: a
+ *               collection query is a `list` in rules terms and cannot be filtered
+ *               by rules, so an anonymous "find my booking" query is not possible.
+ *
+ * tracking      Public status view for ONE booking. Document ID is
+ *               sha256(BOOKINGREF|LAST9DIGITSOFPHONE), so only someone who knows
+ *               both the reference and the phone number can compute the path.
+ *               Contains no phone, email or address — just enough to render the
+ *               status page. Written when the booking is created, refreshed by
+ *               admins whenever the status changes.
+ *
+ * guards        Duplicate-submission protection. Document ID is
+ *               sha256(LAST9DIGITSOFPHONE|EVENTDATE). A second submit for the same
+ *               phone+date is rejected by the rules; the document itself stores
+ *               nothing but a timestamp.
+ *
+ * reviews       Written as 'pending' by authenticated customers, moderated by admins.
+ *               No public list: rules cannot filter a list to approved-only, so
+ *               unapproved reviews would leak. Public display is a later stage.
+ *
+ * services /
+ * workers       Active records are publicly readable so the customer dashboard
+ *               can search/browse them; writes are admin-only. Inactive records
+ *               stay hidden unless the caller is an admin.
+ *
+ * users         Role records. Only a super_admin may create staff accounts or
+ *               change a role. A new customer may create only their own profile,
+ *               and only with role 'customer', so signing up grants nothing.
+ *
+ * users/{uid}/
+ *   bookings    The signed-in customer's own booking history, mirrored here so
+ *               that "show me my bookings" is enforceable by rules. Status and
+ *               event details only — no contact fields.
+ *
+ * settings      Readable by anyone (contact numbers, opening hours), admin-writable.
+ *               Read is get-only; listing is not needed by the frontend.
+ *
+ * NOTE: in Firestore rules, `resource` is null during list and create operations.
+ * Never write `resource == null || <field check>` as a public read rule — it
+ * silently allows unrestricted listing of every document in the collection.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ────────────────────────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Reads the caller's own user record. Wrapped in try/catch-free semantics:
+    // get() on a missing document denies the rule, which is the safe default.
+    function roleIs(roles) {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in roles;
+    }
+
+    function isAdmin() {
+      return roleIs(['admin', 'super_admin']);
+    }
+
+    function isSuperAdmin() {
+      return roleIs(['super_admin']);
+    }
+
+    // A tracking/guard document ID must look like a sha256 hex digest.
+    function isHashId(id) {
+      return id.size() == 64 && id.matches('^[0-9a-f]+$');
+    }
+
+    // ── reservations ───────────────────────────────────────────────────────────
+    match /reservations/{reservationId} {
+      function reservationOwner() {
+        return signedIn() && resource.data.uid == request.auth.uid;
+      }
+      allow list: if isAdmin();
+      // Create allows legacy pending + extended statuses set by system/admin flows are not client-creatable except pending.
+      allow create: if
+        request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasAll([
+             'fullName', 'phone', 'phoneNormalised', 'whatsapp', 'service',
+             'eventDate', 'guests', 'location', 'bookingRef', 'createdAt'
+           ])
+        && request.resource.data.keys().hasOnly([
+             'bookingRef', 'fullName', 'phone', 'phoneNormalised', 'whatsapp',
+             'email', 'service', 'eventDate', 'eventTime', 'guests', 'location',
+             'budget', 'requirements', 'status', 'statusHistory',
+             'createdAt', 'updatedAt', 'source', 'uid', 'assignedWorkers'
+           ])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 9
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.phoneNormalised is string
+        && request.resource.data.phoneNormalised.size() == 9
+        && request.resource.data.bookingRef is string
+        && request.resource.data.bookingRef.size() >= 8
+        && (request.resource.data.guests == null
+            || (request.resource.data.guests is int
+                && request.resource.data.guests >= 1
+                && request.resource.data.guests <= 500))
+        && request.resource.data.statusHistory.size() == 1
+        && request.resource.data.statusHistory[0].status == 'pending'
+        && (!('uid' in request.resource.data)
+            || (signedIn() && request.resource.data.uid == request.auth.uid));
+
+      allow get: if isAdmin() || reservationOwner();
+      allow update: if isAdmin() || (
+        reservationOwner()
+        && resource.data.status in ['pending','under_review','price_discussion','awaiting_response','alternative_proposed']
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','statusHistory','updatedAt','cancelledBy','cancelledAt'])
+        && request.resource.data.cancelledBy == 'customer'
+      );
+      allow delete: if isSuperAdmin();
+
+      // Private per-reservation messages: owner and admins only. Never public.
+      match /messages/{messageId} {
+        allow read, list: if isAdmin() || (signedIn() && get(/databases/$(database)/documents/reservations/$(reservationId)).data.uid == request.auth.uid);
+        allow create: if (isAdmin() || (signedIn() && get(/databases/$(database)/documents/reservations/$(reservationId)).data.uid == request.auth.uid))
+          && request.resource.data.keys().hasOnly(['text','senderRole','senderUid','senderName','createdAt','private','type'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 4000
+          && request.resource.data.private == true;
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // ── tracking ───────────────────────────────────────────────────────────────
+    // Path itself is the capability: knowing the hash means knowing ref + phone.
+    match /tracking/{trackingId} {
+      allow get: if isHashId(trackingId);
+      allow list: if false;
+
+      // Created by the customer alongside the reservation. PII fields are
+      // explicitly excluded so a tracking doc can never hold contact details.
+      allow create: if
+        isHashId(trackingId)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+             'bookingRef', 'fullName', 'service', 'eventDate', 'eventTime',
+             'guests', 'location', 'status', 'statusHistory',
+             'createdAt', 'updatedAt', 'assignedWorkers'
+           ]);
+
+      // Admins keep the status view in step with the real booking.
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+             'bookingRef', 'fullName', 'service', 'eventDate', 'eventTime',
+             'guests', 'location', 'status', 'statusHistory',
+             'createdAt', 'updatedAt', 'assignedWorkers'
+           ]);
+      allow delete: if isSuperAdmin();
+    }
+
+    // ── guards ────────────────────────────────────────────────────────────────
+    // Create-only writes: a second booking for the same phone + date is rejected.
+    // Reading is allowed because the document holds nothing but a timestamp, and
+    // the path requires the phone number and date. The client uses that read only
+    // to tell "already booked" apart from a genuine validation failure.
+    match /guards/{guardId} {
+      allow get: if isHashId(guardId);
+      allow list, update, delete: if false;
+      allow create: if isHashId(guardId)
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    // ── reviews (legacy) + companyReviews + workerReviews ─────────────────────
+    match /reviews/{reviewId} {
+      allow read, list: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.reviewText is string
+        && request.resource.data.reviewText.size() <= 2000
+        && request.resource.data.keys().hasAll(['bookingRef', 'rating', 'reviewText', 'type', 'createdAt'])
+        && request.resource.data.bookingRef is string
+        && request.resource.data.bookingRef.size() >= 4
+        && request.resource.data.bookingRef.size() <= 40;
+      allow update, delete: if isAdmin();
+    }
+
+    match /companyReviews/{reviewId} {
+      function ownsCompleted(resId) {
+        let r = get(/databases/$(database)/documents/reservations/$(resId)).data;
+        return r.uid == request.auth.uid && r.status == 'completed';
+      }
+      function ratingValid() {
+        return request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && request.resource.data.reviewText is string
+          && request.resource.data.reviewText.size() <= 2000
+          && request.resource.data.customerUid == request.auth.uid
+          && request.resource.data.status == 'pending';
+      }
+      allow read, list: if resource.data.status == 'approved' || isAdmin();
+      // Ratings may be linked to a completed reservation (verified) or submitted
+      // directly (unverified). The deterministic document id keeps one review per
+      // customer/target and blocks anonymous spoofing.
+      allow create: if signedIn()
+        && ratingValid()
+        && request.resource.data.keys().hasOnly(['type','reservationId','bookingRef','customerUid','customerName','serviceId','serviceName','rating','reviewText','status','createdAt','updatedAt'])
+        && (
+          (request.resource.data.type == 'company'
+            && request.resource.data.reservationId is string
+            && (
+              (request.resource.data.reservationId == '' && reviewId == ('company_' + request.auth.uid))
+              || (request.resource.data.reservationId.size() > 0
+                  && ownsCompleted(request.resource.data.reservationId)
+                  && reviewId == ('company_' + request.auth.uid + '_' + request.resource.data.reservationId))
+            ))
+          || (request.resource.data.type == 'service'
+            && request.resource.data.serviceId is string
+            && request.resource.data.serviceId.size() > 0
+            && request.resource.data.serviceId.size() <= 120
+            && request.resource.data.serviceName is string
+            && request.resource.data.serviceName.size() <= 120
+            && request.resource.data.reservationId is string
+            && (
+              (request.resource.data.reservationId == '' && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.serviceId))
+              || (request.resource.data.reservationId.size() > 0
+                  && ownsCompleted(request.resource.data.reservationId)
+                  && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.reservationId + '_' + request.resource.data.serviceId))
+            ))
+        );
+      // Customers may revise their own pending rating/comment only.
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.customerUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    match /workerReviews/{reviewId} {
+      function ownsCompleted(resId) {
+        let r = get(/databases/$(database)/documents/reservations/$(resId)).data;
+        return r.uid == request.auth.uid && r.status == 'completed';
+      }
+      function ratingValid() {
+        return request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && request.resource.data.reviewText is string
+          && request.resource.data.reviewText.size() <= 2000
+          && request.resource.data.customerUid == request.auth.uid
+          && request.resource.data.status == 'pending';
+      }
+      allow read, list: if resource.data.status == 'approved' || isAdmin();
+      allow create: if signedIn()
+        && ratingValid()
+        && request.resource.data.workerId is string
+        && request.resource.data.workerId.size() > 0
+        && request.resource.data.workerId.size() <= 120
+        && request.resource.data.reservationId is string
+        && request.resource.data.workerName is string
+        && request.resource.data.workerName.size() <= 120
+        && request.resource.data.keys().hasOnly(['type','reservationId','bookingRef','workerId','workerName','customerUid','customerName','rating','reviewText','status','createdAt','updatedAt'])
+        && (
+          (request.resource.data.reservationId == '' && reviewId == ('worker_' + request.auth.uid + '_' + request.resource.data.workerId))
+          || (request.resource.data.reservationId.size() > 0
+              && ownsCompleted(request.resource.data.reservationId)
+              && reviewId == ('worker_' + request.auth.uid + '_' + request.resource.data.reservationId + '_' + request.resource.data.workerId))
+        );
+      // Customers may revise their own pending rating/comment only.
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.customerUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // ── services ───────────────────────────────────────────────────────────────
+    // Active services are publicly readable (customer dashboard search);
+    // writes stay admin-only.
+    match /services/{serviceId} {
+      allow get, list: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── workers ────────────────────────────────────────────────────────────────
+    // Active workers are publicly readable so customers can browse/rate them;
+    // writes stay admin-only.
+    match /workers/{workerId} {
+      allow get: if resource.data.active == true || isAdmin() || (signedIn() && request.auth.uid == workerId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── users ─────────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      // Admins need to list users for the Database Management statistics and
+      // customer maintenance reports. Display of the list stays gated in the UI.
+      allow list: if isAdmin();
+
+      // A super_admin can create any staff account. A new customer may create
+      // only their own profile, and only with the customer role — so signing up
+      // can never grant privileges.
+      allow create: if (
+          isSuperAdmin()
+          && request.resource.data.role in ['admin', 'worker', 'customer']
+        ) || (
+          signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.role == 'customer'
+          && request.resource.data.keys().hasOnly([
+               'role', 'fullName', 'phone', 'email', 'username', 'usernameChangedAt', 'createdAt', 'updatedAt', 'profilePicture'
+             ])
+          && request.resource.data.fullName is string
+          && request.resource.data.fullName.size() >= 2
+          && request.resource.data.fullName.size() <= 120
+          && (!('email' in request.resource.data) || request.resource.data.email.lower() == request.auth.token.email.lower())
+          && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.matches('^[a-z0-9._-]{3,30}$')))
+        );
+
+      // Self-edit is allowed, but never on the privileged 'role' field, and the
+      // stored email cannot be changed from the client (Auth owns the email).
+      // Username can change only after 14 days from usernameChangedAt (or if never set).
+      allow update: if isSuperAdmin()
+        || (request.auth.uid == userId
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','phone','username','usernameChangedAt','updatedAt','photoURL','profilePicture'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username']) || (
+                 request.resource.data.username is string
+                 && request.resource.data.username.matches('^[a-z0-9._-]{3,30}$')
+                 && request.resource.data.usernameChangedAt is timestamp
+                 && (!('usernameChangedAt' in resource.data) || request.time > resource.data.usernameChangedAt + duration.time(14 * 24, 0, 0, 0))
+               )));
+      allow delete: if isSuperAdmin();
+
+      // Customer favorites (services/gallery inspirations) — private to owner.
+      match /favorites/{favId} {
+        allow read, list: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn() && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['type','itemId','title','imageUrl','category','serviceName','createdAt','updatedAt'])
+          && request.resource.data.type in ['service','gallery','idea'];
+        allow delete: if signedIn() && request.auth.uid == userId;
+      }
+
+      // Customer's own booking history — see below.
+      // This has to be a subcollection rather than a query on `reservations`:
+      // rules cannot filter a list by a field value, so "show me my bookings"
+      // is only enforceable when the ownership is part of the document path.
+      // It mirrors status and event details only — no phone, email or address.
+      match /bookings/{bookingRef} {
+        allow read, list: if signedIn() && request.auth.uid == userId;
+
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.status == 'pending'
+          && request.resource.data.keys().hasOnly([
+               'reservationId', 'bookingRef', 'service', 'eventDate', 'eventTime',
+               'guests', 'location', 'status', 'statusHistory', 'createdAt', 'updatedAt',
+               'assignedWorkers'
+             ]);
+
+        // Customer may cancel their own mirrored booking status (limited).
+        allow update: if isAdmin() || (
+          signedIn() && request.auth.uid == userId
+          && resource.data.status in ['pending','under_review','price_discussion','awaiting_response','alternative_proposed','confirmed','approved']
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','statusHistory','updatedAt','cancelledBy','cancelledAt'])
+        );
+        allow delete: if isSuperAdmin();
+      }
+    }
+
+    // ── conversations (customer <-> admin messaging) ───────────────────────────
+    // One conversation document per customer (doc ID = customer uid recommended).
+    // Customer can read/write only their own conversation metadata (limited fields).
+    // Admin can read/list all and manage status/unread counters.
+    match /conversations/{conversationId} {
+      function convOwner() { return signedIn() && resource.data.customerId == request.auth.uid; }
+      function convOwnerId() { return signedIn() && conversationId == request.auth.uid; }
+      allow get: if isAdmin() || convOwner() || convOwnerId();
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && conversationId == request.auth.uid
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['customerId','customerName','customerEmail','reservationId','bookingRef','lastMessage','lastMessageAt','unreadByAdmin','unreadByCustomer','status','createdAt','updatedAt'])
+        && request.resource.data.status in ['open','resolved','archived'];
+      allow update: if isAdmin() || (
+        (convOwner() || convOwnerId())
+        && request.resource.data.customerId == resource.data.customerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerName','customerEmail','reservationId','bookingRef','lastMessage','lastMessageAt','unreadByAdmin','updatedAt','status'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) || request.resource.data.status in ['open','resolved'])
+      );
+      allow delete: if isSuperAdmin();
+
+      match /messages/{messageId} {
+        function parentConv() { return get(/databases/$(database)/documents/conversations/$(conversationId)).data; }
+        function canAccessConv() { return isAdmin() || (signedIn() && parentConv().customerId == request.auth.uid) || (signedIn() && conversationId == request.auth.uid); }
+        allow read, list: if canAccessConv();
+        allow create: if canAccessConv()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.senderRole in ['customer','admin']
+          && (request.resource.data.senderRole != 'admin' || isAdmin())
+          && request.resource.data.keys().hasOnly(['conversationId','senderId','senderRole','senderName','message','attachmentUrl','attachmentName','attachmentType','createdAt','readAt','readByAdmin','readByCustomer'])
+          && request.resource.data.conversationId == conversationId
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 4000
+          && ((request.resource.data.message.size() >= 1) || ('attachmentUrl' in request.resource.data && request.resource.data.attachmentUrl is string && request.resource.data.attachmentUrl.size() > 0));
+        allow update: if canAccessConv()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer']);
+        allow delete: if isSuperAdmin();
+      }
+    }
+
+
+
+    // ── communicationLogs (admin audit trail) ─────────────────────────────────
+    match /communicationLogs/{logId} {
+      allow read, list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['channel','to','recipientName','bookingRef','status','message','note','relatedId','createdAt','by'])
+        && request.resource.data.channel is string
+        && request.resource.data.channel.size() <= 40;
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // ── gallery (public read active items; admin-managed content) ─────────────
+    match /gallery/{imageId} {
+      allow read, list: if resource.data.active == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ── settings ───────────────────────────────────────────────────────────────
+    match /settings/{settingId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Username lookup for login (doc ID = normalized username). get-only by ID;
+    // no listing. Contains only data needed to resolve sign-in email.
+    match /usernames/{usernameId} {
+      allow get: if usernameId.matches('^[a-z0-9._-]{3,30}$');
+      allow list: if false;
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/usernames/$(usernameId))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','email','createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.email is string
+        && usernameId.matches('^[a-z0-9._-]{3,30}$');
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Password reset / verification requests (client-submitted). Used for admin-assisted
+    // follow-up when automated email delivery fails or WhatsApp verification is requested.
+    // Automated WhatsApp/OTP delivery requires a trusted backend (Cloud Functions/Admin SDK)
+    // and must not be implemented from the public client. No verification codes stored here.
+    match /passwordResetRequests/{requestId} {
+      allow read, list, update, delete: if isAdmin();
+      allow create: if
+        request.resource.data.keys().hasOnly(['identifier','identifierType','channel','maskedContact','message','status','createdAt','source','userHint'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.channel in ['email','whatsapp']
+        && request.resource.data.identifierType in ['email','username','phone','unknown']
+        && request.resource.data.identifier is string
+        && request.resource.data.identifier.size() >= 3
+        && request.resource.data.identifier.size() <= 160
+        && (!('maskedContact' in request.resource.data) || (request.resource.data.maskedContact is string && request.resource.data.maskedContact.size() <= 160))
+        && (!('message' in request.resource.data) || (request.resource.data.message is string && request.resource.data.message.size() <= 500))
+        && (!('userHint' in request.resource.data) || (request.resource.data.userHint is string && request.resource.data.userHint.size() <= 160))
+        && (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 40));
+    }
+
+    // ── Everything else is denied ──────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
+  <meta name="theme-color" content="#1e3a2f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You're Offline — UTAKAH Events & Experiences</title>
+  <style>
+    :root {
+      --green: #1e3a2f;
+      --gold: #a37c4c;
+      --cream: #f8f6f0;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      color: var(--green);
+    }
+    .brand {
+      margin-bottom: 3rem;
+    }
+    .brand-name {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: var(--green);
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      color: var(--gold);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .offline-icon {
+      width: 120px;
+      height: 120px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(30,58,47,0.3); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(30,58,47,0); }
+    }
+    .offline-icon svg {
+      width: 60px;
+      height: 60px;
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--green);
+    }
+    p {
+      color: #5e574f;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      max-width: 400px;
+      margin: 0 auto 2.5rem;
+    }
+    .retry-btn {
+      background: linear-gradient(135deg, var(--green), #2b5641);
+      color: var(--white);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 10px 30px rgba(30,58,47,0.3);
+      text-decoration: none;
+    }
+    .retry-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(30,58,47,0.4);
+    }
+    .retry-btn .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .note {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: #888;
+    }
+    .divider {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 1.5rem auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <div class="brand-name">UTAKAH</div>
+    <div class="brand-sub">Events &amp; Experiences</div>
+  </div>
+
+  <div class="offline-icon">
+    <svg viewBox="0 0 24 24">
+      <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+    </svg>
+  </div>
+
+  <h1>You're Offline</h1>
+  <div class="divider"></div>
+  <p>It looks like you've lost your internet connection. UTAKAH requires an active connection to load your reservations and event information.</p>
+
+  <button class="retry-btn" id="retryBtn" onclick="retryConnection()">
+    <span class="spinner" id="spinner"></span>
+    <span id="btnText">Try Again</span>
+  </button>
+
+  <div style="margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:1.2rem">
+    <a href="https://facebook.com" aria-label="Facebook" style="color:#1877f2;text-decoration:none">f</a>
+    <a href="https://instagram.com" aria-label="Instagram" style="color:#dc2743;text-decoration:none">◎</a>
+    <a href="https://x.com" aria-label="X" style="color:#111;text-decoration:none">𝕏</a>
+    <a href="https://wa.me/250798644524" aria-label="WhatsApp" style="color:#25d366;text-decoration:none">◯</a>
+  </div>
+  <p class="note">Once you're back online, the page will reload automatically.</p>
+
+  <script>
+    function retryConnection() {
+      const btn = document.getElementById('retryBtn');
+      const spinner = document.getElementById('spinner');
+      const btnText = document.getElementById('btnText');
+      spinner.style.display = 'block';
+      btnText.textContent = 'Checking...';
+      btn.disabled = true;
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    }
+
+    // Auto-reload when connection is restored
+    window.addEventListener('online', () => {
+      window.location.href = '/';
+    });
+  </script>
+
+  <script src="/js/utakah-install-sdk.js"></script>
+  <script>try{if(window.UtakahInstall)window.UtakahInstall.init({});}catch(_){}</script>
+  <script src="/js/app-update.js"></script>
+</body>
+</html>

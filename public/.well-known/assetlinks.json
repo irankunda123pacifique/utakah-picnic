@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.utakah.app",
+    "sha256_cert_fingerprints": ["58:19:66:18:21:CA:58:47:C3:46:FA:E3:11:9D:6D:7A:8F:C1:E5:36:D0:A6:CF:DF:B4:56:5D:0F:91:DF:96:F4"]
+  }
+}]

@@ -1,0 +1,60 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['admin', 'super_admin'];
+    }
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    // Profile photos: legacy path kept for existing files; current uploads use profilePictures.
+    match /profilePhotos/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == userId
+                   && request.resource.size < 5 * 1024 * 1024
+                   && isImage();
+    }
+    match /profilePictures/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == userId
+                   && request.resource.size < 5 * 1024 * 1024
+                   && isImage();
+    }
+
+    // Admin-managed gallery/evidence files. Public read, admin-only write.
+    match /admin/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+                   && request.resource.size < 10 * 1024 * 1024
+                   && isImage();
+    }
+
+    // Admin attachments live under messageAttachments/admin/{customerUid}/.
+    // The customer in that conversation and admins may read; only admins write.
+    match /messageAttachments/admin/{customerUid}/{allPaths=**} {
+      allow read: if signedIn() && (request.auth.uid == customerUid || isAdmin());
+      allow write: if isAdmin()
+                   && request.resource.size < 8 * 1024 * 1024
+                   && isImage();
+    }
+
+    // Customer attachments live under messageAttachments/{uid}/.
+    // Only the owner writes; owner and admins read.
+    match /messageAttachments/{userId}/{allPaths=**} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if signedIn() && request.auth.uid == userId
+                   && request.resource.size < 8 * 1024 * 1024
+                   && isImage();
+    }
+
+    // Admins may read and list every object for the maintenance dashboard, and
+    // delete unreferenced files after an explicit confirmation in the UI.
+    // Create/update remain governed by the more specific rules above.
+    match /{allPaths=**} {
+      allow read, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,966 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
+  <meta name="theme-color" content="#1e3a2f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request a Reservation — UTAKAH Events & Experiences</title>
+  <meta name="description" content="Request a bespoke UTAKAH event experience. Submit your reservation and our team will contact you to confirm availability and discuss pricing privately." />
+
+  <link rel="icon" type="image/jpeg" href="/logo.jfif">
+  <link rel="apple-touch-icon" href="/logo.jfif">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Firebase (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+
+  <style>
+    /* â”€â”€â”€ CSS Custom Properties â”€â”€â”€ */
+    :root {
+      --forest:  #1e3a2f;
+      --forest-light: #2a5040;
+      --gold:    #a37c4c;
+      --gold-light: #c4a06d;
+      --cream:   #f8f6f0;
+      --cream-dark: #ede9e0;
+      --white:   #ffffff;
+      --text-dark: #1a1a1a;
+      --text-mid:  #4a4a4a;
+      --text-light: #7a7a7a;
+      --error:   #c0392b;
+      --error-bg: #fdf0ee;
+      --success: #1e3a2f;
+      --border:  #d6cfc4;
+      --shadow-sm: 0 2px 8px rgba(30,58,47,0.08);
+      --shadow-md: 0 6px 24px rgba(30,58,47,0.12);
+      --shadow-lg: 0 16px 48px rgba(30,58,47,0.16);
+      --radius: 12px;
+      --radius-sm: 6px;
+      --transition: 0.25s ease;
+    }
+
+    /* â”€â”€â”€ Reset & Base â”€â”€â”€ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* â”€â”€â”€ Navbar â”€â”€â”€ */
+    .navbar {
+      background-color: var(--forest);
+      padding: 0 24px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+    }
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .navbar-logo-mark {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .navbar-logo-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .navbar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .navbar-brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 3px;
+    }
+    .navbar-brand-tagline {
+      font-family: 'Outfit', sans-serif;
+      font-size: 9px;
+      font-weight: 300;
+      color: var(--gold-light);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .navbar-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold-light);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      transition: color var(--transition);
+    }
+    .navbar-back:hover { color: var(--white); }
+    .navbar-back svg { width: 16px; height: 16px; }
+    .navbar-right { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .navbar-right .site-search {
+      display: flex; align-items: center; gap: 8px;
+      height: 38px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.94);
+      width: clamp(150px, 18vw, 210px); min-width: 0;
+    }
+    .navbar-right .site-search:focus-within { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(163,124,76,.25); }
+    .navbar-right .site-search svg { width: 15px; height: 15px; flex: none; stroke: #a37c4c; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .navbar-right .site-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: .9rem; color: #181614; }
+    .navbar-right .site-search input::placeholder { color: #8a7f73; }
+    @media (max-width: 700px) {
+      .navbar-right { gap: 10px; }
+      .navbar-right .site-search { width: 132px; height: 36px; padding: 0 10px; }
+      .navbar-right .site-search input { font-size: .86rem; }
+    }
+    @media (max-width: 560px) { .navbar .navbar-back { display: none; } }
+    @media (max-width: 420px) { .navbar-right .site-search { width: 118px; } }
+
+    /* â”€â”€â”€ Page Hero â”€â”€â”€ */
+    .page-hero {
+      background: linear-gradient(160deg, var(--forest) 0%, var(--forest-light) 100%);
+      padding: 64px 24px 56px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .hero-subtitle {
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.72);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+    .hero-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin: 24px auto 0;
+      opacity: 0.6;
+    }
+
+    /* â”€â”€â”€ Main Layout â”€â”€â”€ */
+    main {
+      flex: 1;
+      padding: 48px 16px 80px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* â”€â”€â”€ Disclaimer Banner â”€â”€â”€ */
+    .disclaimer-banner {
+      background: linear-gradient(135deg, rgba(163,124,76,0.12) 0%, rgba(163,124,76,0.06) 100%);
+      border: 1px solid rgba(163,124,76,0.35);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 36px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .disclaimer-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .disclaimer-text {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--text-mid);
+      line-height: 1.65;
+    }
+    .disclaimer-text strong {
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    /* â”€â”€â”€ Form Card â”€â”€â”€ */
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* â”€â”€â”€ Form Sections â”€â”€â”€ */
+    .form-section {
+      padding: 36px 36px 28px;
+      border-bottom: 1px solid var(--cream-dark);
+    }
+    .form-section:last-of-type { border-bottom: none; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .section-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--forest);
+      color: var(--white);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--forest);
+      letter-spacing: 0.3px;
+    }
+    .section-subtitle {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    /* â”€â”€â”€ Form Grid â”€â”€â”€ */
+    .form-grid {
+      display: grid;
+      gap: 20px;
+    }
+    .form-grid-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    /* â”€â”€â”€ Form Fields â”€â”€â”€ */
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-mid);
+    }
+    label .required-star {
+      color: var(--gold);
+      margin-left: 3px;
+    }
+    label .optional-tag {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-light);
+      text-transform: none;
+      letter-spacing: 0;
+      margin-left: 5px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-dark);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input::placeholder, textarea::placeholder { color: #b0aaa0; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(30,58,47,0.1);
+    }
+    input.error, select.error, textarea.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a37c4c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--error);
+      font-weight: 400;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-error.visible { display: flex; }
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 300;
+      line-height: 1.4;
+    }
+
+    /* â”€â”€â”€ Form Footer / Submit Area â”€â”€â”€ */
+    .form-footer {
+      padding: 28px 36px 36px;
+      background: var(--cream);
+      border-top: 1px solid var(--cream-dark);
+    }
+    .submit-disclaimer {
+      font-size: 13px;
+      color: var(--text-mid);
+      line-height: 1.65;
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--gold);
+    }
+    .submit-disclaimer strong { color: var(--forest); }
+
+    .btn-submit {
+      width: 100%;
+      padding: 18px 32px;
+      background: var(--forest);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--forest-light);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .btn-submit:active:not(:disabled) { transform: translateY(0); }
+    .btn-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-submit .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { opacity: 0.7; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* â”€â”€â”€ Global Error Banner â”€â”€â”€ */
+    .global-error {
+      display: none;
+      padding: 14px 20px;
+      background: var(--error-bg);
+      border: 1px solid rgba(192,57,43,0.25);
+      border-radius: var(--radius-sm);
+      color: var(--error);
+      font-size: 14px;
+      font-weight: 400;
+      margin-bottom: 16px;
+      align-items: center;
+      gap: 10px;
+    }
+    .global-error.visible { display: flex; }
+
+    /* â”€â”€â”€ Duplicate Warning â”€â”€â”€ */
+    .duplicate-warning {
+      display: none;
+      padding: 16px 20px;
+      background: rgba(163,124,76,0.1);
+      border: 1px solid rgba(163,124,76,0.4);
+      border-radius: var(--radius-sm);
+      color: #7a5c2e;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .duplicate-warning.visible { display: flex; }
+    .duplicate-warning strong { display: block; margin-bottom: 4px; color: #5c4420; }
+
+    /* â”€â”€â”€ Success Card â”€â”€â”€ */
+    .success-card {
+      display: none;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 48px 36px;
+      text-align: center;
+      animation: fadeInUp 0.4s ease both;
+    }
+    .success-card.visible { display: block; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .success-icon {
+      font-size: 52px;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .success-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 500;
+      color: var(--forest);
+      margin-bottom: 8px;
+    }
+    .success-ref-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+    .success-ref {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 2px;
+      background: var(--cream);
+      padding: 10px 24px;
+      border-radius: var(--radius-sm);
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+    .success-notice {
+      background: rgba(163,124,76,0.08);
+      border: 1px solid rgba(163,124,76,0.25);
+      border-radius: var(--radius-sm);
+      padding: 18px 22px;
+      margin: 0 auto 28px;
+      max-width: 520px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-mid);
+      text-align: left;
+    }
+    .success-notice strong {
+      display: block;
+      color: var(--forest);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .btn-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: var(--forest);
+      color: var(--white);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    .btn-track:hover {
+      background: var(--forest-light);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    /* â”€â”€â”€ Footer â”€â”€â”€ */
+    footer {
+      background: var(--forest);
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+    footer a { color: var(--gold-light); text-decoration: none; }
+    footer a:hover { color: var(--white); }
+
+    /* â”€â”€â”€ Responsive â”€â”€â”€ */
+    @media (max-width: 640px) {
+      .form-section { padding: 28px 20px 22px; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr; }
+      .form-footer { padding: 22px 20px 28px; }
+      .success-card { padding: 36px 20px; }
+    }
+    @media (max-width: 420px) {
+      .navbar-brand-tagline { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/forms.css">
+</head>
+<body>
+
+  <!-- â”€â”€â”€ Navbar â”€â”€â”€ -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="/" class="navbar-logo" aria-label="UTAKAH home">
+      <div class="navbar-logo-mark">
+        <img src="/logo.jfif" alt="UTAKAH logo">
+      </div>
+      <div class="navbar-brand-text">
+        <span class="navbar-brand-name">UTAKAH</span>
+        <span class="navbar-brand-tagline">Events &amp; Experiences</span>
+      </div>
+    </a>
+    <div class="navbar-right">
+      <form class="site-search" data-site-search role="search" aria-label="Search UTAKAH experiences">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+        <input type="search" placeholder="Search" aria-label="Search experiences" autocomplete="off">
+      </form>
+      <a href="/" class="navbar-back" aria-label="Back to home page">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Back to Home
+      </a>
+    </div>
+  </nav>
+
+  <!-- â”€â”€â”€ Hero â”€â”€â”€ -->
+  <header class="page-hero">
+    <p class="hero-eyebrow">Reservation Request</p>
+    <h1 class="hero-title">Begin Your <em>Experience</em></h1>
+    <p class="hero-subtitle">Tell us about your dream event and we'll craft something truly unforgettable, just for you.</p>
+    <div class="hero-divider" aria-hidden="true"></div>
+  </header>
+
+  <!-- â”€â”€â”€ Main Content â”€â”€â”€ -->
+  <main>
+    <div class="container">
+
+      <!-- Prominent disclaimer -->
+      <div class="disclaimer-banner" role="note">
+        <span class="disclaimer-icon" aria-hidden="true">📋</span>
+        <p class="disclaimer-text">
+          <strong>Reservation Request Only.</strong> Submitting this form does <em>not</em> guarantee availability
+          or confirm your booking. Service pricing is discussed privately after we review your needs. A member of our
+          team will contact you within 24 hours to confirm availability, requirements, and quotation.
+        </p>
+      </div>
+
+      <!-- Success card (hidden until submit) -->
+      <div class="success-card" id="successCard" role="alert" aria-live="polite">
+        <span class="success-icon" aria-hidden="true">âœ…</span>
+        <h2 class="success-title">Request Received!</h2>
+        <p class="success-ref-label">Your Booking Reference</p>
+        <div class="success-ref" id="successRef" aria-label="Booking reference"></div>
+        <div class="success-notice">
+          <strong>âš ï¸ IMPORTANT</strong>
+          This submission does <strong>not</strong> confirm your reservation. Our team will review your request
+          and contact you within 24 hours via WhatsApp or phone to confirm availability, discuss your event
+          details, and agree on pricing.
+        </div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:20px;">
+          Your request is saved to your account. View status, history, and updates in your customer dashboard.
+        </p>
+        <a href="/account.html" class="btn-track" id="accountLink">
+          View In My Dashboard
+        </a>
+      </div>
+
+      <!-- Reservation form -->
+      <form id="reservationForm" class="form-card" novalidate>
+
+        <!-- â”€â”€ Section 1: Customer Details â”€â”€ -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">1</div>
+            <div>
+              <h2 class="section-title">Customer Details</h2>
+              <p class="section-subtitle">Tell us about yourself so we can reach you</p>
+            </div>
+          </div>
+          <div class="form-grid form-grid-2">
+
+            <div class="form-group full">
+              <label for="fullName">Full Name <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="text" id="fullName" name="fullName" placeholder="e.g. Amina Osei" required autocomplete="name" />
+              <span class="field-error" id="fullNameError" role="alert">Please enter your full name.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="tel" id="phone" name="phone" placeholder="+254 7XX XXX XXX" required autocomplete="tel" />
+              <span class="field-error" id="phoneError" role="alert">Please enter a valid phone number (min. 9 digits).</span>
+            </div>
+
+            <div class="form-group">
+              <label for="whatsapp">WhatsApp Number <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="tel" id="whatsapp" name="whatsapp" placeholder="+254 7XX XXX XXX" required autocomplete="tel" />
+              <span class="field-hint">We'll send confirmation details here</span>
+              <span class="field-error" id="whatsappError" role="alert">Please enter a valid WhatsApp number (min. 9 digits).</span>
+            </div>
+
+            <div class="form-group full">
+              <label for="email">Email Address <span class="optional-tag">(optional)</span></label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" />
+              <span class="field-error" id="emailError" role="alert">Please enter a valid email address.</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- â”€â”€ Section 2: Event Details â”€â”€ -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">2</div>
+            <div>
+              <h2 class="section-title">Event Details</h2>
+              <p class="section-subtitle">Help us understand what you're planning</p>
+            </div>
+          </div>
+          <div class="form-grid form-grid-2">
+
+            <div class="form-group full">
+              <label for="service">Service <span class="required-star" aria-hidden="true">*</span></label>
+              <select id="service" name="service" required>
+                <option value="" disabled selected>Select a serviceâ€¦</option>
+                <option value="Private Picnic">Private Picnic</option>
+                <option value="Bespoke Table Setting">Bespoke Table Setting</option>
+                <option value="Fresh Floral Styling">Fresh Floral Styling</option>
+                <option value="Garden Cinema Night">Garden Cinema Night</option>
+                <option value="Celebration Styling">Celebration Styling</option>
+                <option value="Custom Event">Custom Event</option>
+              </select>
+              <span class="field-error" id="serviceError" role="alert">Please select a service.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="eventDate">Event Date <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="date" id="eventDate" name="eventDate" required />
+              <span class="field-hint">Reservations can be requested from 5 days ahead, so our team has time to prepare something special.</span>
+              <span class="field-error" id="eventDateError" role="alert">Please select a date at least 5 days from today.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="eventTime">Preferred Time <span class="optional-tag">(optional)</span></label>
+              <input type="time" id="eventTime" name="eventTime" />
+              <span class="field-hint">We'll do our best to accommodate</span>
+            </div>
+
+            <div class="form-group">
+              <label for="guests">Number of Guests <span class="optional-tag">(optional)</span></label>
+              <input type="number" id="guests" name="guests" placeholder="e.g. 12" min="1" max="500" />
+              <span class="field-error" id="guestsError" role="alert">Please enter a valid guest count (1â€“500).</span>
+            </div>
+
+            <div class="form-group">
+              <label for="location">Event Location <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="text" id="location" name="location" placeholder="e.g. Westlands, Nairobi" required />
+              <span class="field-hint">City, neighbourhood, or venue name</span>
+              <span class="field-error" id="locationError" role="alert">Please enter the event location.</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- â”€â”€ Section 3: Additional Information â”€â”€ -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">3</div>
+            <div>
+              <h2 class="section-title">Additional Information</h2>
+              <p class="section-subtitle">Any extra context helps us prepare the perfect experience</p>
+            </div>
+          </div>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="budget">Budget Range (private, optional)</label>
+              <input type="text" id="budget" name="budget" placeholder="Share a range only if helpful (not shown publicly)" />
+              <span class="field-hint">Optional and private — pricing is confirmed with you directly.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="requirements">Special Requirements or Requests <span class="optional-tag">(optional)</span></label>
+              <textarea id="requirements" name="requirements" placeholder="Tell us about any special themes, dietary needs, accessibility requirements, or anything else we should knowâ€¦"></textarea>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- â”€â”€ Form Footer â”€â”€ -->
+        <div class="form-footer">
+
+          <!-- Duplicate warning (hidden by default) -->
+          <div class="duplicate-warning" id="duplicateWarning" role="alert">
+            <span aria-hidden="true">âš ï¸</span>
+            <div>
+              <strong>Possible Duplicate Detected</strong>
+              We found an existing reservation request with the same phone number and event date.
+              You may already have a pending request. Please sign in and check
+              <a href="/account.html#reservations" style="color:var(--gold);font-weight:500;">My Reservations</a> before submitting again.
+            </div>
+          </div>
+
+          <!-- Global error -->
+          <div class="global-error" id="globalError" role="alert">
+            <span aria-hidden="true">âš ï¸</span>
+            <span id="globalErrorText">Something went wrong. Please try again.</span>
+          </div>
+
+          <!-- Pre-submit disclaimer -->
+          <div class="submit-disclaimer">
+            <strong>Before you submit:</strong> Submitting this form is a reservation
+            <strong>REQUEST only</strong>. It does not guarantee availability or confirm your booking.
+            A member of our team will contact you to confirm availability, discuss details, and agree on pricing.
+          </div>
+
+          <div id="authGateMsg" style="display:none;margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#fff5d8;color:#7a5a12;font-size:13px;">Please sign in to submit a reservation request. <a href="/account.html?next=/reservation.html" style="color:#1e3a2f;font-weight:600">Go to Login / Customer Dashboard</a></div>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <div class="spinner" aria-hidden="true"></div>
+            <span class="btn-text">Send Reservation Request</span>
+          </button>
+
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- ─── Footer ─── -->
+  <footer>
+    <p>&copy; <span id="copyrightYear"></span> UTAKAH Events &amp; Experiences. All rights reserved.</p>
+    <p style="margin-top:6px;font-size:12px;">
+      <a href="/">Home</a> &nbsp;·&nbsp;
+      <a href="/reservation.html">Reservations</a> &nbsp;·&nbsp;
+      <a href="/account.html">Customer Dashboard</a>
+    </p>
+    <div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#1877f2;color:#fff;text-decoration:none"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;text-decoration:none"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://x.com" target="_blank" rel="noopener" aria-label="X" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#111;color:#fff;text-decoration:none"><i class="fa-brands fa-x-twitter"></i></a>
+      <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#ff0000;color:#fff;text-decoration:none"><i class="fa-brands fa-youtube"></i></a>
+      <a href="https://wa.me/250798644524" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#25d366;color:#fff;text-decoration:none"><i class="fa-brands fa-whatsapp"></i></a>
+    </div>
+    <p style="margin-top:10px;font-size:11px;color:rgba(255,255,255,.45)">Follow UTAKAH for updates, inspiration, and event highlights.</p>
+  </footer>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- â”€â”€â”€ Scripts â”€â”€â”€ -->
+  <script>
+    var STATUS_LABELS={pending:'Pending',under_review:'Under Review',price_discussion:'Price Discussion',approved:'Approved',rejected:'Rejected',completed:'Completed',cancelled:'Cancelled',awaiting_response:'Action Required',alternative_proposed:'Alternative Proposed',confirmed:'Confirmed'};
+    (function setMinDate(){
+      var dateInput=document.getElementById('eventDate'), minDate=new Date();
+      minDate.setDate(minDate.getDate()+5);
+      dateInput.min = minDate.getFullYear()+'-'+String(minDate.getMonth()+1).padStart(2,'0')+'-'+String(minDate.getDate()).padStart(2,'0');
+      try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; } } } } catch(_){}
+    })();
+
+    function showFieldError(fieldId,errorId,show){ var field=document.getElementById(fieldId), error=document.getElementById(errorId); if(!field||!error) return; if(show){ field.classList.add('error'); error.classList.add('visible'); } else { field.classList.remove('error'); error.classList.remove('visible'); } }
+    function clearErrors(){ document.querySelectorAll('.field-error.visible').forEach(function(el){ el.classList.remove('visible'); }); document.querySelectorAll('input.error, select.error, textarea.error').forEach(function(el){ el.classList.remove('error'); }); document.getElementById('globalError').classList.remove('visible'); var dw=document.getElementById('duplicateWarning'); if(dw) dw.classList.remove('visible'); }
+    function showGlobalError(message){ var banner=document.getElementById('globalError'); document.getElementById('globalErrorText').textContent = message || 'Something went wrong. Please try again.'; banner.classList.add('visible'); banner.scrollIntoView({behavior:'smooth',block:'center'}); }
+    function normalisePhone(p){ return String(p||'').replace(/D/g,'').slice(-9); }
+    async function sha256Hex(text){ var bytes=new TextEncoder().encode(text); var digest=await crypto.subtle.digest('SHA-256',bytes); return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join(''); }
+    function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
+
+    function validateForm(data){
+      var valid=true;
+      if(!String(data.fullName||'').trim()){ showFieldError('fullName','fullNameError',true); valid=false; }
+      if(!String(data.phone||'').trim() || normalisePhone(data.phone).length<9){ showFieldError('phone','phoneError',true); valid=false; }
+      if(!String(data.whatsapp||'').trim() || normalisePhone(data.whatsapp).length<9){ showFieldError('whatsapp','whatsappError',true); valid=false; }
+      if(String(data.email||'').trim() && !/^[^s@]+@[^s@]+.[^s@]+$/.test(String(data.email).trim())){ showFieldError('email','emailError',true); valid=false; }
+      if(!data.service){ showFieldError('service','serviceError',true); valid=false; }
+      if(!data.eventDate){ showFieldError('eventDate','eventDateError',true); valid=false; }
+      else { var chosen=new Date(data.eventDate+'T00:00:00'), min=new Date(); min.setHours(0,0,0,0); min.setDate(min.getDate()+5); if(chosen<min){ showFieldError('eventDate','eventDateError',true); valid=false; } }
+      if(data.guests!=='' && data.guests!=null){ var g=parseInt(data.guests,10); if(isNaN(g)||g<1||g>500){ showFieldError('guests','guestsError',true); valid=false; } }
+      if(!String(data.location||'').trim()){ showFieldError('location','locationError',true); valid=false; }
+      return valid;
+    }
+
+    var form=document.getElementById('reservationForm'), submitBtn=document.getElementById('submitBtn');
+    form.addEventListener('submit', async function(e){
+      e.preventDefault(); clearErrors();
+      var rawData={
+        fullName:document.getElementById('fullName').value.trim(),
+        phone:document.getElementById('phone').value.trim(),
+        whatsapp:document.getElementById('whatsapp').value.trim(),
+        email:document.getElementById('email').value.trim(),
+        service:document.getElementById('service').value,
+        eventDate:document.getElementById('eventDate').value,
+        eventTime:document.getElementById('eventTime').value,
+        guests:document.getElementById('guests').value,
+        location:document.getElementById('location').value.trim(),
+        budget:document.getElementById('budget').value.trim(),
+        requirements:document.getElementById('requirements').value.trim()
+      };
+      if(!validateForm(rawData)){ var first=form.querySelector('.field-error.visible'); if(first) first.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+      if(!window.db || !firebase || !firebase.firestore){ showGlobalError('Database not available. Please refresh and try again.'); return; }
+      submitBtn.disabled=true; submitBtn.classList.add('loading');
+      try {
+        var user = window.auth && window.auth.currentUser;
+        if(!user){ throw {code:'auth-required'}; }
+        var bookingRef=generateBookingRef();
+        var now=firebase.firestore.Timestamp.now();
+        var uid=user.uid;
+        var normPhone=normalisePhone(rawData.phone);
+        var guestsValue = rawData.guests!=='' ? parseInt(rawData.guests,10) : null;
+        var reservationDoc={
+          bookingRef:bookingRef,
+          fullName:rawData.fullName,
+          phone:rawData.phone,
+          phoneNormalised:normPhone,
+          whatsapp:rawData.whatsapp||rawData.phone,
+          email: rawData.email || null,
+          service: rawData.service,
+          eventDate: rawData.eventDate,
+          eventTime: rawData.eventTime || null,
+          guests: guestsValue,
+          location: rawData.location,
+          budget: rawData.budget || null,
+          requirements: rawData.requirements || null,
+          status:'pending',
+          statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}],
+          createdAt:now,
+          updatedAt:now,
+          source:'web-form'
+        };
+        reservationDoc.uid = uid;
+        var trackingId = await sha256Hex(bookingRef.toUpperCase()+'|'+normPhone);
+        var guardId = await sha256Hex(normPhone+'|'+rawData.eventDate);
+        var trackingDoc={
+          bookingRef:bookingRef, fullName:rawData.fullName, service:rawData.service, eventDate:rawData.eventDate,
+          eventTime:rawData.eventTime||null, guests:guestsValue, location:rawData.location, status:'pending',
+          statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}], createdAt:now, updatedAt:now
+        };
+        var reservationRef = window.db.collection('reservations').doc();
+        var batch = window.db.batch();
+        batch.set(reservationRef, reservationDoc);
+        batch.set(window.db.collection('tracking').doc(trackingId), trackingDoc);
+        batch.set(window.db.collection('guards').doc(guardId), { createdAt: now });
+        batch.set(window.db.collection('users').doc(uid).collection('bookings').doc(bookingRef), {
+          reservationId: reservationRef.id, bookingRef:bookingRef, service:rawData.service, eventDate:rawData.eventDate,
+          eventTime:rawData.eventTime||null, guests:guestsValue, location:rawData.location, status:'pending',
+          statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}], createdAt:now, updatedAt:now
+        });
+        await batch.commit();
+        document.getElementById('successRef').textContent=bookingRef;
+        document.getElementById('successRef').setAttribute('aria-label','Booking reference: '+bookingRef);
+        form.style.display='none';
+        var disc=document.querySelector('.disclaimer-banner'); if(disc) disc.style.display='none';
+        document.getElementById('successCard').classList.add('visible');
+        document.getElementById('successCard').scrollIntoView({behavior:'smooth',block:'start'});
+      } catch(err){
+        console.error('[UTAKAH reservation]', err);
+        var duplicate=false;
+        if(err && (err.code==='already-exists' || err.code==='failed-precondition')) duplicate=true;
+        else if(err && err.code==='permission-denied'){
+          try { var gid=await sha256Hex(normalisePhone(rawData.phone)+'|'+rawData.eventDate); var gs=await window.db.collection('guards').doc(gid).get(); duplicate=gs.exists; } catch(_){}
+        }
+        else if(err && err.code==='auth-required'){ showGlobalError('Please sign in to submit a reservation. Your dashboard will keep your reservation details and status.'); window.location.href='/account.html?next=' + encodeURIComponent('/reservation.html'); }
+        else if(duplicate){ var dw=document.getElementById('duplicateWarning'); if(dw) dw.classList.add('visible'); showGlobalError('You already have a request for this date. Please check My Reservations in your dashboard or message us on WhatsApp.'); }
+        else if(err && err.code==='permission-denied'){ showGlobalError('Submission failed: access denied. Please check your connection or contact us on WhatsApp.'); }
+        else { showGlobalError('We were unable to submit your request. Please check your connection and try again.'); }
+      } finally { submitBtn.disabled=false; submitBtn.classList.remove('loading'); }
+    });
+
+    ['fullName','phone','whatsapp','email','service','eventDate','guests','location'].forEach(function(id){ var el=document.getElementById(id); if(!el) return; ['input','change'].forEach(function(evt){ el.addEventListener(evt,function(){ el.classList.remove('error'); var err=document.getElementById(id+'Error'); if(err) err.classList.remove('visible'); document.getElementById('globalError').classList.remove('visible'); }); }); });
+    if(window.auth){ window.auth.onAuthStateChanged(function(user){
+      window.__utakahUser=user||null;
+      var gate=document.getElementById('authGateMsg'), btn=document.getElementById('submitBtn');
+      if(gate) gate.style.display = user ? 'none' : 'block';
+      if(!user){
+        // Reservation requires login: redirect to dashboard/login and return here after sign-in.
+        try { sessionStorage.setItem('utakah_res_redirect','1'); } catch(_){}
+        window.location.replace('/account.html?next=' + encodeURIComponent('/reservation.html' + (location.search||'')));
+        return;
+      }
+      try { sessionStorage.removeItem('utakah_res_redirect'); } catch(_){}
+      if(user){
+        try { window.db.collection('users').doc(user.uid).get().then(function(s){ var p=s.exists?s.data():{}; if(p.fullName && !document.getElementById('fullName').value) document.getElementById('fullName').value=p.fullName; if(p.phone && !document.getElementById('phone').value) document.getElementById('phone').value=p.phone; if(p.phone && !document.getElementById('whatsapp').value) document.getElementById('whatsapp').value=p.phone; if((p.email||user.email) && !document.getElementById('email').value) document.getElementById('email').value=p.email||user.email; }).catch(function(){}); } catch(_){}
+        try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; } } } } catch(_){}
+      }
+    }); }
+  </script>
+
+
+  <script src="/js/site-search.js"></script>
+  <script src="/js/utakah-install-sdk.js"></script>
+  <script>try{if(window.UtakahInstall)window.UtakahInstall.init({});}catch(_){}</script>
+  <script src="/js/app-update.js"></script>
+</body>
+</html>
+

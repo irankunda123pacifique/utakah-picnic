@@ -1,0 +1,29 @@
+node_modules/
+.env
+.env.*
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.firebase/
+_obsolete/
+
+# Secrets and signing material
+*.jks
+*.keystore
+keystore.properties
+local.properties
+serviceAccount*.json
+*service-account*.json
+
+# Local build tooling and outputs
+.apkbuild/
+android/.gradle/
+android/app/build/
+android/build/
+
+# Local review/test artifacts
+.review/
+
+# Backend server (holds server credentials; not used by the static site)
+utakah-backend/

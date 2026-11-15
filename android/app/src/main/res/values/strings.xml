@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">UTAKAH</string>
+  <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"android_app\",\"package_name\":\"com.utakah.app\",\"sha256_cert_fingerprints\":[\"SHA256_FINGERPRINT_PLACEHOLDER\"]}}]</string>
+</resources>

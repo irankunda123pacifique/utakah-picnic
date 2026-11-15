@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key><true/>
+      <key>Icon</key><data>iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAACFElEQVR42u3Wuw3AIAxAQSZhhfTMwEjZJotmgCAKpPCRT3q9kX0FKZdLGi5ZgQASQAJIAEkACSABJIAkgASQABJAEkACSAAJIAkgASSABJAAkpYBeu76zXL36b8DAQQQQAJIAAEEEEAAASSABBBAAAEEEEACSAAJIIAAAggggASQAAIIIIAAAkgACSCAAAIIIIAEkAACCCCAAAJIAAkgAQQQQFEANV/S76BxAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAMUBNDmAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAtC6ABJAAAgigeYAU4TsPEEAACSABJIAAAgggnQdIYQNIAAkgASSAJIAEkAASQBJAAkgACSAJIAEkgASQBJAAEkACSABJI71TKsU+2lDhmgAAAABJRU5ErkJggg==</data>
+      <key>IsRemovable</key><true/>
+      <key>Label</key><string>UTAKAH</string>
+      <key>PayloadDescription</key><string>Adds UTAKAH to your Home Screen.</string>
+      <key>PayloadDisplayName</key><string>UTAKAH</string>
+      <key>PayloadIdentifier</key><string>app.utakah.webclip</string>
+      <key>PayloadType</key><string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key><string>A6BFFF8B-CE8B-4BA3-884C-ACF456CE12F9</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>Precomposed</key><false/>
+      <key>URL</key><string>https://utakah-picnic.web.app/?source=ios-webclip</string>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key><string>UTAKAH</string>
+  <key>PayloadIdentifier</key><string>app.utakah.profile</string>
+  <key>PayloadOrganization</key><string>UTAKAH Events</string>
+  <key>PayloadRemovalDisallowed</key><false/>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadUUID</key><string>21C4B00E-484B-43D4-AADC-09E200F9686B</string>
+  <key>PayloadVersion</key><integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UTAKAH — Luxury Picnic & Event Decor Kigali</title>
+  <meta name="description" content="Utakah creates luxury picnics, bespoke candlelit table settings, fresh floral styling, and garden cinema nights in Kigali.">
+  
+  <!-- Modern Clean Google Fonts (Outfit & Cormorant Garamond) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Web App Manifest (PWA install on desktop & mobile) -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1e3a2f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" type="image/jpeg" href="/logo.jfif">
+
+  <!-- Service worker + install SDK (captures beforeinstallprompt, powers Install buttons) -->
+  <script src="/js/utakah-install-sdk.js"></script>
+  <script>
+    (function(){
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function(){
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function(reg){
+            console.log('[SW] registered', reg.scope);
+          }).catch(function(err){
+            console.log('[SW] registration failed', err);
+          });
+        });
+      }
+      window.UtakahInstall && window.UtakahInstall.init({ globalButton: true, installPage: '/install.html' });
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Clean Floating Header -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="logo-brand">
+      <span class="logo-text">UTAKAH</span>
+      <span class="logo-sub">EVENTS</span>
+    </a>
+    
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+      <button class="nav-close-btn" id="navCloseBtn" aria-label="Close Navigation">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <li><a href="#services" class="nav-link" data-i18n="nav_offerings">Offerings</a></li>
+      <li><a href="#gallery" class="nav-link" data-i18n="nav_portfolio">Portfolio</a></li>
+      <li><a href="#contacts" class="nav-link" data-i18n="nav_contacts">Contact Hub</a></li>
+      <li><a href="/downloads.html" class="nav-link">Downloads</a></li>
+    </ul>
+
+    <div class="nav-controls-group">
+      <!-- Visitor Badge -->
+      <div class="visitor-counter-badge" title="Total Visitor Hits">
+        <i class="fa-solid fa-eye"></i> <span id="visitorCount">1,024</span>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="lang-selector-wrapper">
+        <i class="fa-solid fa-globe"></i>
+        <select id="langSelect" class="lang-select" aria-label="Select Language">
+          <option value="en">EN</option>
+          <option value="kn">KN</option>
+          <option value="fr">FR</option>
+        </select>
+      </div>
+
+      <a href="https://wa.me/250798644524" target="_blank" class="btn-primary-action">
+        <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btn_chat">Chat with Manager</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Split Luxury Hero Section -->
+  <header class="hero-split">
+    <div class="hero-text-side">
+      <span class="hero-pill-tag">
+        <i class="fa-solid fa-gem"></i> <span data-i18n="hero_badge">Premium Outdoor Experiences</span>
+      </span>
+      <h1 class="hero-main-heading"><span data-i18n="hero_heading">Elevate Your Special Moments With</span> <span class="highlight-text">Utakah</span></h1>
+      <p class="hero-description" data-i18n="hero_desc">We design bespoke luxury table settings, romantic candlelit picnics, fresh floral arrangements, and private garden cinema experiences across Kigali.</p>
+      
+      <div class="hero-cta-group">
+        <a href="https://wa.me/250798644524" target="_blank" class="btn-hero-wa">
+          <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btn_book_wa">Book via WhatsApp (+250 798 644 524)</span>
+        </a>
+        <a href="#gallery" class="btn-hero-secondary">
+          <i class="fa-solid fa-arrow-down"></i> <span data-i18n="btn_explore">Explore Portfolio</span>
+        </a>
+      </div>
+
+      <!-- Quick Stats / Feature Badges -->
+      <div class="hero-stats-row">
+        <div class="stat-badge">
+          <span class="stat-num">100+</span>
+          <span class="stat-lbl" data-i18n="stat_events">Curated Events</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-num">5★</span>
+          <span class="stat-lbl" data-i18n="stat_reviews">Client Reviews</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-num">Kigali</span>
+          <span class="stat-lbl" data-i18n="stat_location">& Nationwide</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Feature Stack -->
+    <div class="hero-image-side">
+      <div class="hero-img-card card-main">
+        <img id="heroMainImg" src="chatgpt.png" alt="Utakah Luxury Sunset Picnic">
+        <div class="img-caption-badge">
+          <i class="fa-solid fa-heart"></i> <span data-i18n="caption_sunset">Sunset Candlelight Setup</span>
+        </div>
+      </div>
+      <div class="hero-img-card card-sub">
+        <img id="heroSubImg" src="SaveClip.App_681070861_18321655057264913_5078417580691169709_n.jpg" alt="Utakah Garden Table Setting">
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Services Showcase -->
+  <section id="services" class="section">
+    <div class="section-title-wrap">
+      <span class="sub-heading" data-i18n="service_sub">What We Do</span>
+      <h2 class="main-title" data-i18n="service_title">Crafted Event Experiences</h2>
+      <p class="section-lead" data-i18n="service_lead">Choose from our tailored event packages to make your anniversary, proposal, or party unforgettable.</p>
+    </div>
+
+    <div class="services-row" id="servicesGrid"></div>
+  </section>
+
+
+  <!-- Interactive Portfolio Gallery Section -->
+  <section id="gallery" class="section">
+    <div class="section-header">
+      <span class="section-tag">Visual Gallery</span>
+      <h2 class="section-title">Explore Our Work</h2>
+    </div>
+
+    <!-- Category Filter Buttons -->
+    <div class="category-filter">
+      <button class="cat-btn active" data-filter="all">
+        <div class="cat-thumbs">
+          <img src="SaveClip.App_681070861_18321655057264913_5078417580691169709_n.jpg" class="cat-thumb-img" alt="thumb1">
+          <img src="SaveClip.App_681774402_18321655048264913_1100819700525904591_n.jpg" class="cat-thumb-img" alt="thumb2">
+          <img src="SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg" class="cat-thumb-img" alt="thumb3">
+        </div>
+        <span class="cat-name">All Experiences</span>
+      </button>
+
+      <button class="cat-btn" data-filter="tables">
+        <div class="cat-thumbs">
+          <img src="SaveClip.App_681070861_18321655057264913_5078417580691169709_n.jpg" class="cat-thumb-img" alt="thumb1">
+          <img src="SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg" class="cat-thumb-img" alt="thumb2">
+          <img src="SaveClip.App_655573242_18081283250373992_5678729420767959907_n.jpg" class="cat-thumb-img" alt="thumb3">
+        </div>
+        <span class="cat-name">Bespoke Table Setting</span>
+      </button>
+
+      <button class="cat-btn" data-filter="floral">
+        <div class="cat-thumbs">
+          <img src="SaveClip.App_681774402_18321655048264913_1100819700525904591_n.jpg" class="cat-thumb-img" alt="thumb1">
+          <img src="SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg" class="cat-thumb-img" alt="thumb2">
+          <img src="SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg" class="cat-thumb-img" alt="thumb3">
+        </div>
+        <span class="cat-name">Floral Styling</span>
+      </button>
+
+      <button class="cat-btn" data-filter="cinema">
+        <div class="cat-thumbs">
+          <img src="SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg" class="cat-thumb-img" alt="thumb1">
+          <img src="SaveClip.App_652678572_17964969255049674_4365298592662604547_n.jpg" class="cat-thumb-img" alt="thumb2">
+          <img src="gallery1.png" class="cat-thumb-img" alt="thumb3">
+        </div>
+        <span class="cat-name">Garden Cinema Nights</span>
+      </button>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="gallery-grid" id="galleryGrid"></div>
+
+    <!-- See More Button -->
+    <div class="see-more-container">
+      <button class="btn-see-more" id="seeMoreBtn">
+        <i class="fa-solid fa-images"></i> See More (Load Next 10 Images)
+      </button>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-modal" id="lightboxModal">
+    <span class="lightbox-close" id="lightboxClose">&times;</span>
+    <img src="" alt="Full Preview" class="lightbox-content" id="lightboxImg">
+  </div>
+
+  <!-- Contact Us Graphic Layout Section as Footer -->
+  <footer id="contacts" class="section">
+    <div class="contact-banner-wrapper">
+      <!-- Top Title Pill -->
+      <div class="contact-header-pill">
+        <div class="headset-icon-circle">
+          <i class="fa-solid fa-headset"></i>
+        </div>
+        <div class="pill-divider"></div>
+        <h2 class="pill-title">Contact Us</h2>
+      </div>
+
+      <p class="contact-banner-subtext">We are always here to help you. Reach us through any of the following channels:</p>
+
+      <!-- 3 Columns Layout -->
+      <div class="contact-cards-layout">
+        <!-- 1. Social Media Column Card (Light Blue) -->
+        <div class="contact-col-card social-col">
+          <div class="col-top-icons">
+            <div class="icon-bubble fb-bubble"><i class="fa-brands fa-facebook-f"></i></div>
+            <div class="icon-bubble ig-bubble"><i class="fa-brands fa-instagram"></i></div>
+            <div class="icon-bubble x-bubble"><i class="fa-brands fa-x-twitter"></i></div>
+            <div class="icon-bubble yt-bubble"><i class="fa-brands fa-youtube"></i></div>
+          </div>
+
+          <div class="col-header-pill social-header-pill">
+            <span>Social Media</span>
+          </div>
+
+          <ul class="contact-list">
+            <li>
+              <a href="https://facebook.com" target="_blank" class="contact-item-link">
+                <span class="item-icon fb-bg"><i class="fa-brands fa-facebook-f"></i></span>
+                <span class="item-text">@UtakahEvents</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://instagram.com" target="_blank" class="contact-item-link">
+                <span class="item-icon ig-bg"><i class="fa-brands fa-instagram"></i></span>
+                <span class="item-text">@utakah.events</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://x.com" target="_blank" class="contact-item-link">
+                <span class="item-icon x-bg"><i class="fa-brands fa-x-twitter"></i></span>
+                <span class="item-text">@UtakahEvents</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://youtube.com" target="_blank" class="contact-item-link">
+                <span class="item-icon yt-bg"><i class="fa-brands fa-youtube"></i></span>
+                <span class="item-text">Utakah Events TV</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 2. Email Column Card (Light Purple) -->
+        <div class="contact-col-card email-col">
+          <div class="col-top-icons center-icon-wrapper">
+            <div class="main-envelope-icon">
+              <i class="fa-solid fa-envelope"></i>
+              <div class="envelope-at-badge">@</div>
+            </div>
+          </div>
+
+          <div class="col-header-pill email-header-pill">
+            <span>Email</span>
+          </div>
+
+          <ul class="contact-list">
+            <li>
+              <a href="mailto:info@utakah.com" class="contact-item-link">
+                <span class="item-icon email-bg"><i class="fa-solid fa-envelope"></i></span>
+                <span class="item-text">info@utakah.com</span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:reservations@utakah.com" class="contact-item-link">
+                <span class="item-icon email-bg"><i class="fa-solid fa-envelope"></i></span>
+                <span class="item-text">reservations@utakah.com</span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:support@utakah.com" class="contact-item-link">
+                <span class="item-icon email-bg"><i class="fa-solid fa-envelope"></i></span>
+                <span class="item-text">support@utakah.com</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 3. WhatsApp Column Card (Light Green) -->
+        <div class="contact-col-card wa-col">
+          <div class="col-top-icons center-icon-wrapper">
+            <div class="main-wa-speech-bubble">
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+          </div>
+
+          <div class="col-header-pill wa-header-pill">
+            <span>WhatsApp</span>
+          </div>
+
+          <ul class="contact-list">
+            <li>
+              <a id="waLink1" href="https://wa.me/250798644524" target="_blank" class="contact-item-link">
+                <span class="item-icon wa-bg"><i class="fa-brands fa-whatsapp"></i></span>
+                <span class="item-text" id="waNum1">+250 798 644 524</span>
+              </a>
+            </li>
+            <li>
+              <a id="waLink2" href="https://wa.me/250788123456" target="_blank" class="contact-item-link">
+                <span class="item-icon wa-bg"><i class="fa-brands fa-whatsapp"></i></span>
+                <span class="item-text" id="waNum2">+250 788 123 456</span>
+              </a>
+            </li>
+            <li>
+              <a id="waLink3" href="https://wa.me/250782987654" target="_blank" class="contact-item-link">
+                <span class="item-icon wa-bg"><i class="fa-brands fa-whatsapp"></i></span>
+                <span class="item-text" id="waNum3">+250 782 987 654</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Footer Line Quote -->
+      <div class="contact-bottom-line">
+        <span class="line-side"></span>
+        <span class="line-quote">We look forward to hearing from you!</span>
+        <span class="line-side"></span>
+      </div>
+
+      <div style="text-align: center; margin-top: 3rem; color: var(--color-text-muted); font-size: 0.9rem;">
+        &copy; 2026 Utakah Picnics & Event Decor. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>

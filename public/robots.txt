@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account.html
+Disallow: /reservation.html
+Disallow: /firebase-config.js
+Disallow: /api.js
+
+Sitemap: https://utakah-picnic.web.app/sitemap.xml

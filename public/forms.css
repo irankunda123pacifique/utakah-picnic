@@ -1,0 +1,211 @@
+/* ============================================================
+   UTAKAH shared form visibility & usability
+   Loaded after each page's own styles so fields are always
+   distinguishable from their surrounding panels.
+   ============================================================ */
+
+:root {
+  --utk-input-bg: #f3f4f6;
+  --utk-input-bg-focus: #ffffff;
+  --utk-input-border: #9ca3af;
+  --utk-input-text: #171717;
+  --utk-input-placeholder: #6b7280;
+  --utk-input-focus: #2563eb;
+  --utk-input-label: #374151;
+}
+
+/* Base field appearance -------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="color"]):not([type="hidden"]),
+textarea,
+select {
+  background-color: var(--utk-input-bg) !important;
+  color: var(--utk-input-text) !important;
+  border: 1px solid var(--utk-input-border) !important;
+  border-radius: 10px !important;
+  padding: 13px 15px !important;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  line-height: 1.4;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  color-scheme: light;
+}
+
+/* The navbar language switcher is a compact control, not a form field. */
+.lang-selector-wrapper select,
+.lang-select,
+select.lang-select,
+.navbar select {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  width: auto;
+  box-shadow: none !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--utk-input-placeholder) !important;
+  opacity: 1 !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  background-color: var(--utk-input-bg-focus) !important;
+  border: 2px solid var(--utk-input-focus) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+  outline: none;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background-color: #e5e7eb !important;
+  color: #4b5563 !important;
+  cursor: not-allowed;
+}
+
+input.error,
+textarea.error,
+select.error {
+  border-color: #c0392b !important;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12) !important;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Keep the custom select arrow from the page styles visible. */
+select {
+  background-repeat: no-repeat;
+}
+
+/* Labels ---------------------------------------------------------------- */
+form label,
+.field label,
+.form-group label,
+.form-card label,
+.fieldLabel,
+.auth-panel label,
+.res-card label,
+.form-grid label,
+.form-section label {
+  color: var(--utk-input-label) !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+form label:not(.btn):not(.button):not(.switch),
+.field label,
+.form-group label,
+.form-card label,
+.auth-panel label,
+.res-card label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.field,
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Chrome autofill: stop the browser from painting fields white
+   (or yellow) over the designed background. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--utk-input-bg) inset !important;
+  -webkit-text-fill-color: var(--utk-input-text) !important;
+  caret-color: var(--utk-input-text);
+  border: 1px solid var(--utk-input-border) !important;
+}
+
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--utk-input-bg-focus) inset !important;
+  border: 2px solid var(--utk-input-focus) !important;
+}
+
+/* Search fields: the wrapper is the visible control, the input stays
+   transparent so the icon and pill shape remain intact. */
+.search-field,
+.dash-search,
+.msg-search,
+.dash-top-tools .dash-search {
+  background: #ffffff !important;
+  border: 1px solid var(--utk-input-border) !important;
+  border-radius: 12px !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.msg-search {
+  padding: 5px 8px;
+}
+
+.search-field:focus-within,
+.dash-search:focus-within,
+.msg-search:focus-within {
+  border-color: var(--utk-input-focus) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+}
+
+.search-field input,
+.dash-search input,
+.msg-search input,
+.admin-msg-compose input[type="search"],
+.msg-compose input[type="search"] {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+  border-radius: 0 !important;
+}
+
+.search-field input:focus,
+.dash-search input:focus,
+.msg-search input:focus {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.search-field > i {
+  color: var(--color-primary, #a37c4c);
+  flex-shrink: 0;
+}
+
+/* Very small screens: keep fields inside the viewport. */
+@media (max-width: 480px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="color"]):not([type="hidden"]),
+  textarea,
+  select {
+    padding: 12px 13px !important;
+    font-size: 16px; /* prevents iOS zoom on focus */
+  }
+
+  .search-field {
+    padding: 8px 12px;
+  }
+}

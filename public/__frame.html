@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>frame</title>
+<style>html,body{margin:0;background:#0b0f0d}iframe{display:block;width:390px;height:100vh;border:0;background:#fff}</style>
+</head><body>
+<iframe id="f" src="/"></iframe>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var w=Number(q.get('w'))||390;
+  var f=document.getElementById('f');
+  f.style.width=w+'px';
+  f.src=q.get('src')||'/';
+  if(q.get('diag')){
+    setInterval(function(){
+      try{
+        if(f.contentDocument&&f.contentDocument.title) document.title=f.contentDocument.title;
+        var d=f.contentDocument&&f.contentDocument.body.getAttribute('data-diag');
+        if(d) document.body.setAttribute('data-diag',d);
+      }catch(e){}
+    },400);
+  }
+})();
+</script>
+</body></html>

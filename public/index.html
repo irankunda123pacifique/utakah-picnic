@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UTAKAH — Luxury Picnics &amp; Event Experiences in Kigali</title>
+  <meta name="description" content="Book candlelit picnics, bespoke table settings, fresh floral styling and private garden cinema nights in Kigali. Create your free account, request your date, and get a personal quote within 24 hours.">
+  <link rel="canonical" href="https://utakah-picnic.web.app/">
+  <meta property="og:site_name" content="UTAKAH">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UTAKAH — Luxury Picnics &amp; Event Experiences in Kigali">
+  <meta property="og:description" content="Candlelit picnics, bespoke tables, fresh florals and garden cinema — designed, set up and styled for you in Kigali.">
+  <meta property="og:url" content="https://utakah-picnic.web.app/">
+  <meta property="og:image" content="https://utakah-picnic.web.app/hero.png">
+  <meta name="theme-color" content="#14291f">
+
+  <link rel="preload" as="image" href="/mainimage.jpg" fetchpriority="high">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "UTAKAH Events & Experiences",
+    "description": "Luxury picnics, bespoke table settings, floral styling and garden cinema nights in Kigali, Rwanda.",
+    "url": "https://utakah-picnic.web.app/",
+    "image": "https://utakah-picnic.web.app/hero.png",
+    "telephone": "+250798644524",
+    "priceRange": "$$",
+    "address": { "@type": "PostalAddress", "addressLocality": "Kigali", "addressCountry": "RW" },
+    "areaServed": "Kigali, Rwanda"
+  }
+  </script>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <link rel="icon" type="image/jpeg" href="/logo.jfif">
+  <link rel="apple-touch-icon" href="/logo.jfif">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Homepage styles -->
+  <link rel="stylesheet" href="/home.css">
+
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+
+  <script>
+    (function(){
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function(){
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
+        });
+      }
+    })();
+  </script>
+</head>
+<body id="top">
+
+  <a class="hp-skip" href="#main">Skip to content</a>
+
+  <!-- ── Navigation ─────────────────────────────────────────── -->
+  <nav class="navbar hp-nav" id="navbar" aria-label="Main navigation">
+    <a href="#top" class="hp-brand" aria-label="UTAKAH home">
+      <span class="hp-brand-mark"><img src="/logo.jfif" alt="" width="44" height="44" decoding="async"></span>
+      <span class="hp-brand-text">UTAKAH<small>EVENTS &amp; EXPERIENCES</small></span>
+    </a>
+
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation menu" aria-controls="navLinks" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <ul class="hp-nav-links" id="navLinks">
+      <li class="hp-nav-close-item">
+        <button class="nav-close-btn" id="navCloseBtn" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </li>
+      <li><a href="#experiences" class="nav-link">Experiences</a></li>
+      <li><a href="#how" class="nav-link">How it works</a></li>
+      <li><a href="#gallery" class="nav-link">Gallery</a></li>
+      <li><a href="#why" class="nav-link">Why UTAKAH</a></li>
+      <li><a href="#contacts" class="nav-link">Contact</a></li>
+      <li class="hp-nav-mobile-only"><a href="/account.html" class="nav-link">Sign in</a></li>
+      <li class="hp-nav-mobile-only"><a href="/account.html?mode=signup&amp;openReserve=1" class="hp-btn hp-btn-gold hp-btn-block">Reserve your date</a></li>
+    </ul>
+
+    <div class="hp-nav-actions">
+      <div class="hp-nav-search" id="hpNavSearch">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <label for="navServiceSearch" class="sr-only">Search experiences</label>
+        <input id="navServiceSearch" data-service-search type="search" placeholder="Search" autocomplete="off">
+      </div>
+      <button class="hp-search-toggle" id="hpSearchToggle" type="button" aria-label="Search experiences" aria-controls="hpNavSearch" aria-expanded="false">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      </button>
+      <a href="/account.html" class="hp-signin">Sign in</a>
+      <a href="/account.html?mode=signup&amp;openReserve=1" class="hp-btn hp-btn-gold hp-btn-sm">
+        Reserve your date <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <header class="hp-hero">
+      <span class="hp-orbit" aria-hidden="true"></span>
+      <span class="hp-glow-a" aria-hidden="true"></span>
+      <span class="hp-glow-b" aria-hidden="true"></span>
+
+      <div class="hp-hero-grid">
+        <div class="hp-hero-copy">
+          <span class="hp-eyebrow"><span class="hp-dot" aria-hidden="true"></span> Now taking reservations · Kigali &amp; across Rwanda</span>
+
+          <h1 class="hp-hero-title">Once-in-a-lifetime moments,<br><em>beautifully staged.</em></h1>
+
+          <p class="hp-hero-sub">From candlelit picnics to garden cinema under the stars, UTAKAH designs, builds and styles the entire setting. You simply arrive and enjoy the moment.</p>
+
+          <div class="hp-hero-actions">
+            <a href="/account.html?mode=signup&amp;openReserve=1" class="hp-btn hp-btn-gold hp-btn-lg">
+              Book your experience <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a href="#experiences" class="hp-btn hp-btn-outline hp-btn-lg">
+              Explore experiences
+            </a>
+          </div>
+
+          <p class="hp-hero-note">
+            <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+            Free to request · personal quote within 24 hours · no payment online
+          </p>
+
+          <dl class="hp-trust-row">
+            <div>
+              <dt><span data-count="100">0</span>+</dt>
+              <dd>moments styled</dd>
+            </div>
+            <div>
+              <dt><span data-count="24">0</span>h</dt>
+              <dd>personal reply</dd>
+            </div>
+            <div>
+              <dt>Kigali</dt>
+              <dd>&amp; nationwide</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hp-hero-visual">
+          <figure class="hp-arch">
+            <img src="/mainimage.jpg" alt="Elegant UTAKAH garden dining table styled with florals and hanging greenery" width="399" height="501" fetchpriority="high" decoding="async">
+            <figcaption class="hp-arch-caption"><i class="fa-solid fa-heart" aria-hidden="true"></i> Garden dining, styled by UTAKAH</figcaption>
+          </figure>
+
+          <figure class="hp-photo-sub">
+            <img src="/main-hero-image.webp" alt="Luxury UTAKAH picnic setting beside a pool" width="819" height="1024" loading="lazy" decoding="async">
+          </figure>
+
+          <div class="hp-float-card hp-float-card--a">
+            <span class="hp-float-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+            <div>
+              <strong>We handle everything</strong>
+              <span>Styling · setup · pack-down</span>
+            </div>
+          </div>
+
+          <div class="hp-float-card hp-float-card--b">
+            <span class="hp-float-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+            <div>
+              <strong>Kigali · Rwanda</strong>
+              <span>Private venues &amp; gardens</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hp-marquee" aria-hidden="true">
+        <div class="hp-marquee-track">
+          <span>Candlelit picnics</span><span>Bespoke tables</span><span>Fresh florals</span><span>Garden cinema</span><span>Proposal styling</span><span>Celebration arches</span>
+          <span>Candlelit picnics</span><span>Bespoke tables</span><span>Fresh florals</span><span>Garden cinema</span><span>Proposal styling</span><span>Celebration arches</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Signature experiences ────────────────────────────── -->
+    <section id="experiences" class="hp-section">
+      <div class="hp-wrap">
+        <div class="hp-section-head hp-reveal">
+          <span class="hp-eyebrow"><span class="hp-dot" aria-hidden="true"></span> Signature experiences</span>
+          <h2 class="hp-section-title">Choose the moment.<br>We&rsquo;ll design the scene.</h2>
+          <p class="hp-section-lead">Every experience is tailored to your story. Browse our signatures, then request your date &mdash; our team will shape every detail with you.</p>
+        </div>
+
+        <p id="serviceSearchStatus" class="service-search-status" aria-live="polite" style="margin:.2rem 0 1.4rem"></p>
+
+        <div class="services-row" id="servicesGrid"></div>
+
+        <div class="hp-inline-cta hp-reveal">
+          <p><strong>Not sure where to start?</strong> Create a free account and tell us your vision &mdash; we&rsquo;ll recommend the right setting.</p>
+          <a href="/account.html?mode=signup" class="hp-btn hp-btn-outline">Start planning <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── How it works ─────────────────────────────────────── -->
+    <section id="how" class="hp-section hp-section--dark">
+      <div class="hp-wrap">
+        <div class="hp-section-head hp-reveal">
+          <span class="hp-eyebrow hp-eyebrow--light"><span class="hp-dot" aria-hidden="true"></span> How it works</span>
+          <h2 class="hp-section-title">Three steps from idea<br>to unforgettable.</h2>
+          <p class="hp-section-lead">No endless back-and-forth. Create an account, tell us what you&rsquo;re imagining, and our team takes it from there.</p>
+        </div>
+
+        <ol class="hp-steps">
+          <li class="hp-step hp-reveal">
+            <span class="hp-step-num">01</span>
+            <span class="hp-step-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
+            <h3>Create your account</h3>
+            <p>Sign up free in under a minute. No payment is needed to start planning.</p>
+          </li>
+          <li class="hp-step hp-reveal">
+            <span class="hp-step-num">02</span>
+            <span class="hp-step-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+            <h3>Share your moment</h3>
+            <p>Pick an experience, choose your date and guest count, then tell us your vision.</p>
+          </li>
+          <li class="hp-step hp-reveal">
+            <span class="hp-step-num">03</span>
+            <span class="hp-step-icon"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i></span>
+            <h3>We confirm &amp; style</h3>
+            <p>We confirm availability, send a private quote, and handle every detail on the day.</p>
+          </li>
+        </ol>
+
+        <div class="hp-steps-cta hp-reveal">
+          <a href="/account.html?mode=signup&amp;openReserve=1" class="hp-btn hp-btn-gold hp-btn-lg">Reserve your date <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <span>Free account · private quote · no online payment</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Occasions ────────────────────────────────────────── -->
+    <section id="occasions" class="hp-section">
+      <div class="hp-wrap">
+        <div class="hp-section-head hp-reveal">
+          <span class="hp-eyebrow"><span class="hp-dot" aria-hidden="true"></span> Ways to celebrate</span>
+          <h2 class="hp-section-title">What are we celebrating?</h2>
+          <p class="hp-section-lead">Tell us the occasion and we&rsquo;ll build the setting, the florals and the atmosphere around it.</p>
+        </div>
+
+        <div class="hp-occasion-grid">
+          <a class="hp-occasion hp-reveal" href="/account.html?mode=signup&amp;openReserve=1&amp;service=Proposal%20Picnic">
+            <span class="hp-occasion-icon"><i class="fa-solid fa-ring" aria-hidden="true"></i></span>
+            <strong>Proposals</strong>
+            <small>Say it with a scene she&rsquo;ll never forget.</small>
+            <span class="hp-occasion-link">Plan this <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="hp-occasion hp-reveal" href="/account.html?mode=signup&amp;openReserve=1&amp;service=Anniversary%20Picnic">
+            <span class="hp-occasion-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></span>
+            <strong>Anniversaries</strong>
+            <small>Candlelight, flowers and a table set for two.</small>
+            <span class="hp-occasion-link">Plan this <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="hp-occasion hp-reveal" href="/account.html?mode=signup&amp;openReserve=1&amp;service=Birthday%20Celebration">
+            <span class="hp-occasion-icon"><i class="fa-solid fa-cake-candles" aria-hidden="true"></i></span>
+            <strong>Birthdays</strong>
+            <small>Floral arches, colour and effortless celebration.</small>
+            <span class="hp-occasion-link">Plan this <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="hp-occasion hp-reveal" href="/account.html?mode=signup&amp;openReserve=1&amp;service=Bridal%20Shower">
+            <span class="hp-occasion-icon"><i class="fa-solid fa-gem" aria-hidden="true"></i></span>
+            <strong>Bridal showers</strong>
+            <small>Soft, elegant styling for the bride-to-be.</small>
+            <span class="hp-occasion-link">Plan this <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="hp-occasion hp-reveal" href="/account.html?mode=signup&amp;openReserve=1&amp;service=Date%20Night">
+            <span class="hp-occasion-icon"><i class="fa-solid fa-wine-glass" aria-hidden="true"></i></span>
+            <strong>Date nights</strong>
+            <small>An ordinary evening, made extraordinary.</small>
+            <span class="hp-occasion-link">Plan this <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="hp-occasion hp-reveal" href="/account.html?mode=signup&amp;openReserve=1&amp;service=Corporate%20Event">
+            <span class="hp-occasion-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+            <strong>Corporate &amp; private</strong>
+            <small>Polished settings for teams and milestones.</small>
+            <span class="hp-occasion-link">Plan this <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Gallery ──────────────────────────────────────────── -->
+    <section id="gallery" class="hp-section hp-section--tint">
+      <div class="hp-wrap">
+        <div class="hp-section-head hp-reveal">
+          <span class="hp-eyebrow"><span class="hp-dot" aria-hidden="true"></span> Real moments</span>
+          <h2 class="hp-section-title">A look at what we&rsquo;ve created.</h2>
+          <p class="hp-section-lead">Candlelit tables, garden cinema and florals in full bloom. Tap a photo to see it larger &mdash; then reserve the style you love.</p>
+        </div>
+
+        <div class="category-filter hp-reveal" role="group" aria-label="Filter gallery by experience">
+          <button type="button" class="cat-btn active" data-filter="all">
+            <span class="cat-thumbs" aria-hidden="true">
+              <img src="SaveClip.App_681070861_18321655057264913_5078417580691169709_n.jpg" class="cat-thumb-img" alt="" loading="lazy">
+            </span>
+            <span class="cat-name">All experiences</span>
+          </button>
+          <button type="button" class="cat-btn" data-filter="tables">
+            <span class="cat-thumbs" aria-hidden="true">
+              <img src="SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg" class="cat-thumb-img" alt="" loading="lazy">
+            </span>
+            <span class="cat-name">Bespoke tables</span>
+          </button>
+          <button type="button" class="cat-btn" data-filter="floral">
+            <span class="cat-thumbs" aria-hidden="true">
+              <img src="SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg" class="cat-thumb-img" alt="" loading="lazy">
+            </span>
+            <span class="cat-name">Floral styling</span>
+          </button>
+          <button type="button" class="cat-btn" data-filter="cinema">
+            <span class="cat-thumbs" aria-hidden="true">
+              <img src="SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg" class="cat-thumb-img" alt="" loading="lazy">
+            </span>
+            <span class="cat-name">Garden cinema</span>
+          </button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+
+        <div class="see-more-container">
+          <button class="hp-btn hp-btn-outline" id="seeMoreBtn" type="button">
+            <i class="fa-solid fa-images" aria-hidden="true"></i> Load more moments
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Why UTAKAH ───────────────────────────────────────── -->
+    <section id="why" class="hp-section">
+      <div class="hp-wrap hp-why-grid">
+        <div class="hp-why-visual hp-reveal">
+          <figure class="hp-why-arch">
+            <img src="SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg" alt="Lush UTAKAH floral styling for an outdoor celebration" loading="lazy" decoding="async">
+          </figure>
+          <div class="hp-why-badge">
+            <i class="fa-solid fa-award" aria-hidden="true"></i>
+            <span>Est. 2022<br><strong>Kigali, Rwanda</strong></span>
+          </div>
+        </div>
+
+        <div class="hp-why-copy hp-reveal">
+          <span class="hp-eyebrow"><span class="hp-dot" aria-hidden="true"></span> Why UTAKAH</span>
+          <h2 class="hp-section-title">Luxury that feels effortless.</h2>
+          <p class="hp-section-lead">One team designs, builds and styles your setting &mdash; so you can be fully present for the moment.</p>
+
+          <div class="hp-feature-grid">
+            <div class="hp-feature">
+              <span class="hp-feature-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+              <h3>Full-service styling</h3>
+              <p>Design, setup and pack-down handled entirely by our team.</p>
+            </div>
+            <div class="hp-feature">
+              <span class="hp-feature-icon"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+              <h3>Locally rooted</h3>
+              <p>Fresh florals and trusted Kigali artisans in every setup.</p>
+            </div>
+            <div class="hp-feature">
+              <span class="hp-feature-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+              <h3>Private, personal quotes</h3>
+              <p>No public price lists &mdash; a tailored quote for your exact vision.</p>
+            </div>
+            <div class="hp-feature">
+              <span class="hp-feature-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+              <h3>Easy planning</h3>
+              <p>Track requests, updates and messages from your dashboard.</p>
+            </div>
+          </div>
+
+          <div class="hp-returning">
+            <p><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Already planning with us?</p>
+            <a href="/account.html" class="hp-text-link">Sign in to your dashboard <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FAQ ──────────────────────────────────────────────── -->
+    <section id="faq" class="hp-section hp-section--tint">
+      <div class="hp-wrap">
+        <div class="hp-section-head hp-section-head--center hp-reveal">
+          <span class="hp-eyebrow"><span class="hp-dot" aria-hidden="true"></span> Good to know</span>
+          <h2 class="hp-section-title">Questions, answered.</h2>
+        </div>
+
+        <div class="hp-faq hp-reveal">
+          <details>
+            <summary>How do I book an experience?</summary>
+            <p>Create a free account, request your preferred date and share your vision. Our team confirms availability and sends a private quote within 24 hours.</p>
+          </details>
+          <details>
+            <summary>Do I pay online?</summary>
+            <p>No payment is taken on the website. You receive a personal quote first and pay only once every detail of your experience is confirmed.</p>
+          </details>
+          <details>
+            <summary>Where do you operate?</summary>
+            <p>We are based in Kigali and style events nationwide across Rwanda, including private gardens and partner venues.</p>
+          </details>
+          <details>
+            <summary>How far ahead should I book?</summary>
+            <p>Weekends fill quickly. We recommend 2&ndash;4 weeks for picnics and 4&ndash;8 weeks for larger celebrations and floral installations.</p>
+          </details>
+          <details>
+            <summary>Can I change my booking?</summary>
+            <p>Yes. Sign in to your dashboard to view updates, message our team, and manage your reservation details in one place.</p>
+          </details>
+          <details>
+            <summary>Is there an app?</summary>
+            <p>Yes. Install UTAKAH to your home screen from our <a href="/install.html">install page</a> for quicker booking and updates.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Final CTA ────────────────────────────────────────── -->
+    <section class="hp-cta-band">
+      <div class="hp-wrap hp-cta-inner hp-reveal">
+        <span class="hp-eyebrow hp-eyebrow--light"><span class="hp-dot" aria-hidden="true"></span> Your date is waiting</span>
+        <h2>Let&rsquo;s make something<br>they&rsquo;ll never forget.</h2>
+        <p>Create your free UTAKAH account to request your date, receive a private quote, and manage every detail in one place.</p>
+        <div class="hp-cta-actions">
+          <a href="/account.html?mode=signup&amp;openReserve=1" class="hp-btn hp-btn-gold hp-btn-lg">Create free account <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="/account.html" class="hp-btn hp-btn-light hp-btn-lg">I already have an account</a>
+        </div>
+        <p class="hp-cta-note"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> No payment required to request &middot; private quote within 24 hours</p>
+      </div>
+    </section>
+
+    <!-- ── Footer ───────────────────────────────────────────── -->
+    <footer id="contacts" class="hp-footer">
+      <div class="hp-wrap">
+        <div class="hp-footer-top">
+          <div class="hp-footer-brand">
+            <a href="#top" class="hp-brand hp-brand--footer" aria-label="UTAKAH home">
+              <span class="hp-brand-mark"><img src="/logo.jfif" alt="" width="44" height="44" loading="lazy"></span>
+              <span class="hp-brand-text">UTAKAH<small>EVENTS &amp; EXPERIENCES</small></span>
+            </a>
+            <p>Bespoke picnics, floral styling, table settings and garden cinema experiences &mdash; designed in Kigali, delivered nationwide.</p>
+            <div class="hp-social">
+              <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+              <a href="https://x.com" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>
+              <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+            </div>
+          </div>
+
+          <nav class="hp-footer-col" aria-label="Explore">
+            <h3>Explore</h3>
+            <a href="#experiences">Experiences</a>
+            <a href="#how">How it works</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#why">Why UTAKAH</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+
+          <nav class="hp-footer-col" aria-label="Account">
+            <h3>Account</h3>
+            <a href="/account.html?mode=signup">Create account</a>
+            <a href="/account.html">Sign in</a>
+            <a href="/account.html?openReserve=1">Request a reservation</a>
+            <a href="/account.html">My dashboard</a>
+            <a href="/install.html">Install the app</a>
+          </nav>
+
+          <div class="hp-footer-col hp-footer-contact">
+            <h3>Get in touch</h3>
+            <a id="waLink1" href="https://wa.me/250798644524" target="_blank" rel="noopener">
+              <span class="hp-footer-icon"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>
+              <span id="waNum1">+250 798 644 524</span>
+            </a>
+            <a href="mailto:info@utakah.com">
+              <span class="hp-footer-icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+              info@utakah.com
+            </a>
+            <a href="https://maps.google.com/?q=Kigali,Rwanda" target="_blank" rel="noopener">
+              <span class="hp-footer-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+              Kigali, Rwanda
+            </a>
+            <a href="/install.html">
+              <span class="hp-footer-icon"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></span>
+              Download the app
+            </a>
+          </div>
+        </div>
+
+        <div class="hp-footer-bottom">
+          <span>&copy; <span id="hpYear">2026</span> UTAKAH Events &amp; Experiences. All rights reserved.</span>
+          <span class="hp-footer-meta">
+            <a href="/account.html">Customer login</a>
+            <span aria-hidden="true">·</span>
+            <a href="/admin/">Admin</a>
+            <span aria-hidden="true">·</span>
+            <a href="/install.html">Install app</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ── Mobile sticky conversion bar ───────────────────────── -->
+  <div class="hp-sticky-cta" id="stickyCta">
+    <a href="/account.html" class="hp-btn hp-btn-outline hp-btn-sm">Sign in</a>
+    <a href="/account.html?mode=signup&amp;openReserve=1" class="hp-btn hp-btn-gold hp-btn-sm">Reserve your date</a>
+  </div>
+
+  <!-- ── Lightbox ───────────────────────────────────────────── -->
+  <div class="lightbox-modal" id="lightboxModal" aria-hidden="true">
+    <span class="lightbox-close" id="lightboxClose" role="button" tabindex="0" aria-label="Close image">&times;</span>
+    <img src="" alt="Full preview" class="lightbox-content" id="lightboxImg">
+  </div>
+
+  <!-- ── Auth gate modal (used when a reservation requires login) ── -->
+  <div id="authGateModal" class="auth-gate-modal" aria-hidden="true" style="display:none">
+    <div class="auth-gate-backdrop" data-auth-close></div>
+    <div class="auth-gate-dialog" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+      <button type="button" class="auth-gate-close" data-auth-close aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <div class="auth-gate-icon"><i class="fa-solid fa-user-lock" aria-hidden="true"></i></div>
+      <h2 id="authGateTitle">Sign in to reserve your date</h2>
+      <p id="authGateText">Create a free UTAKAH account or sign in to request your experience. You&rsquo;ll be able to track every update from your dashboard.</p>
+      <div class="auth-gate-actions">
+        <a id="authGateLogin" class="hp-btn hp-btn-gold" href="/account.html?openReserve=1"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign in</a>
+        <a id="authGateSignup" class="hp-btn hp-btn-outline" href="/account.html?mode=signup&amp;openReserve=1"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Create account</a>
+      </div>
+      <p class="auth-gate-note">No payment online &mdash; service details and pricing are discussed privately with our team.</p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script src="/home.js"></script>
+  <script src="/js/app-update.js"></script>
+</body>
+</html>

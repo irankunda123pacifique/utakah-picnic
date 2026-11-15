@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
+  <meta name="theme-color" content="#1e3a2f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTAKAH Admin Dashboard</title>
+  <meta name="description" content="Admin dashboard for UTAKAH reservations and operations (Firebase)." />
+  <meta name="deploy-version" content="v20261114-ratings-002" />
+  <link rel="icon" type="image/jpeg" href="/logo.jfif">
+  <link rel="apple-touch-icon" href="/logo.jfif">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./admin.css?v=20261114-ratings-002" />
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <script src="../firebase-config.js"></script>
+  <script src="/js/utakah-media.js"></script>
+  <link rel="stylesheet" href="../forms.css">
+</head>
+<body>
+  <div id="appShell">
+    <div id="loginView" class="auth-screen hidden">
+      <div class="auth-panel">
+        <div class="auth-brand"><div class="brand-mark" style="overflow:hidden;background:#fff;border-radius:50%"><img src="/logo.jfif" alt="UTAKAH" style="width:100%;height:100%;object-fit:cover;display:block"></div><div><div class="brand-name">UTAKAH</div><div class="brand-sub">EVENTS &amp; EXPERIENCES</div></div></div>
+        <h1>Admin Access</h1>
+        <p class="auth-subtitle">Sign in with Firebase Auth. Your Firestore <code>users/{uid}</code> record must have role <code>admin</code> or <code>super_admin</code>.</p>
+        <div id="loginError" class="notice error hidden" role="alert"></div>
+        <form id="loginForm" novalidate>
+          <label class="fieldLabel" for="adminEmail">Email</label>
+          <input id="adminEmail" type="email" autocomplete="email" required />
+          <label class="fieldLabel" for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" required />
+          <button type="submit" class="primary-button wide">Sign In</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="adminSidebarOverlay" class="admin-sidebar-overlay" aria-hidden="true"></div>
+    <div id="dashboardView" class="admin-layout hidden">
+      <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-logo"><div class="logo-mark" style="display:flex;align-items:center;gap:10px"><img src="/logo.jfif" alt="UTAKAH" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid rgba(163,124,76,.6);background:#fff">UTAKAH</div><div class="logo-sub">ADMIN</div><div class="logo-badge">Firebase</div></div>
+        <button id="adminSidebarClose" class="secondary-button small" type="button" style="margin:0 14px 10px;display:none">Close menu</button>
+        <ul class="sidebar-nav">
+          <li><a href="#" data-section="dashboard" class="active"><span class="nav-icon">â—Ž</span> Dashboard</a></li>
+          <li><a href="#reservations" data-section="reservations"><span class="nav-icon">â—«</span> Reservations</a></li>
+          <li><a href="#messages" data-section="messages"><span class="nav-icon">✉</span> Messages <span id="adminMsgBadge" class="logo-badge admin-msg-badge" style="display:none;margin-left:6px">0</span></a></li>
+          <li><a href="#customers" data-section="customers"><span class="nav-icon">â—Œ</span> Customers</a></li>
+          <li><a href="#workers" data-section="workers"><span class="nav-icon">âš’</span> Workers</a></li>
+          <li><a href="#services" data-section="services"><span class="nav-icon">âœ¦</span> Services</a></li>
+          <li><a href="#reviews" data-section="reviews"><span class="nav-icon">â˜…</span> Reviews</a></li>
+          <li><a href="#gallery" data-section="gallery"><span class="nav-icon">ðŸ–¼</span> Gallery</a></li>
+          <li><a href="#logs" data-section="logs"><span class="nav-icon">âœ‰</span> Communication</a></li>
+          <li><a href="#settings" data-section="settings"><span class="nav-icon">âš™</span> Settings</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <div class="admin-user"><div class="admin-avatar" id="sidebarUserInitial">A</div><div><div class="admin-name" id="sidebarUserName">Admin</div><div class="admin-role" id="sidebarUserRole">Role</div></div></div>
+          <button id="signOutBtn" class="secondary-button small" type="button">Sign Out</button>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <header class="admin-topbar">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <button id="adminMenuBtn" class="secondary-button small admin-menu-btn" type="button" aria-label="Open menu">☰ Menu</button>
+            <div class="page-title" id="pageTitleText">Dashboard Overview</div>
+          </div>
+          <div class="topbar-right responsive-toolbar" style="gap:8px">
+            <form class="site-search" id="adminSiteSearch" role="search" aria-label="Search reservations">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+              <input type="search" placeholder="Search" aria-label="Search reservations by name, reference, phone or service" autocomplete="off">
+            </form>
+            <button id="refreshDataBtn" class="secondary-button small" type="button">Refresh</button>
+            <div class="topbar-admin-info"><span class="topbar-avatar" id="headerUserInitial">A</span><span id="headerUserLabel">Admin</span></div>
+          </div>
+        </header>
+
+        <!-- Admin horizontal menu bar — styled like the customer navbar -->
+        <nav class="admin-menubar" id="adminMenubar">
+          <div class="menubar-brand">
+            <img src="/logo.jfif" alt="UTAKAH" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(163,124,76,.6);background:#fff">
+            <span class="menubar-brand-text">UTAKAH <span class="menubar-brand-sub">ADMIN</span></span>
+          </div>
+          <button class="admin-mobile-toggle" id="adminMobileToggle" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars" aria-hidden="true">☰</i>
+          </button>
+          <ul class="admin-nav-links" id="adminNavLinks">
+            <button class="admin-nav-close-btn" id="adminNavCloseBtn" aria-label="Close Menu" type="button">✕</button>
+            <li><a href="#" data-section="dashboard" class="active"><span class="nav-icon">⌂</span> Dashboard</a></li>
+            <li><a href="#reservations" data-section="reservations"><span class="nav-icon">🗓</span> Reservations</a></li>
+            <li><a href="#messages" data-section="messages"><span class="nav-icon">✉</span> Messages <span class="admin-msg-badge" style="display:none;margin-left:6px">0</span></a></li>
+            <li><a href="#customers" data-section="customers"><span class="nav-icon">👥</span> Customers</a></li>
+            <li><a href="#workers" data-section="workers"><span class="nav-icon">⚒</span> Workers</a></li>
+            <li><a href="#services" data-section="services"><span class="nav-icon">✦</span> Services</a></li>
+            <li><a href="#reviews" data-section="reviews"><span class="nav-icon">★</span> Reviews</a></li>
+            <li><a href="#gallery" data-section="gallery"><span class="nav-icon">🖼</span> Gallery</a></li>
+            <li><a href="#logs" data-section="logs"><span class="nav-icon">✎</span> Communication</a></li>
+            <li><a href="#settings" data-section="settings"><span class="nav-icon">⚙</span> Settings</a></li>
+            <li class="admin-nav-mobile-user">
+              <div class="admin-user admin-meta-user">
+                <div class="admin-avatar admin-meta-avatar">A</div>
+                <div>
+                  <div class="admin-name admin-meta-name">Admin</div>
+                  <div class="admin-role admin-meta-role">Role</div>
+                </div>
+              </div>
+              <button id="adminMobileSignOut" class="secondary-button small" type="button">Sign Out</button>
+            </li>
+          </ul>
+          <div class="menubar-user">
+            <div class="admin-user admin-meta-user">
+              <div class="admin-avatar admin-meta-avatar">A</div>
+              <div>
+                <div class="admin-name admin-meta-name">Admin</div>
+                <div class="admin-role admin-meta-role">Role</div>
+              </div>
+            </div>
+            <button id="adminMenubarSignOut" class="secondary-button small" type="button">Sign Out</button>
+          </div>
+        </nav>
+
+        <div class="admin-content">
+          <section class="admin-section active" data-section="dashboard">
+            <div class="admin-content-header"><div><h1>Overview</h1><p>Real-time overview from Firestore.</p></div></div>
+            <section class="stats-grid">
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Total Reservations</div><div class="stat-value" id="totalReservations">0</div></div><div class="stat-icon green">◎</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">New Requests</div><div class="stat-value" id="newReservations">0</div><div class="stat-foot">Waiting for first review</div></div><div class="stat-icon gold">✦</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Pending</div><div class="stat-value" id="pendingReservations">0</div><div class="stat-foot">In discussion</div></div><div class="stat-icon gold">⏳</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Approved</div><div class="stat-value" id="confirmedReservations">0</div></div><div class="stat-icon blue">✓</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Done</div><div class="stat-value" id="completedReservations">0</div></div><div class="stat-icon orange">★</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Rejected / Cancelled</div><div class="stat-value" id="cancelledReservations">0</div></div><div class="stat-icon red">✕</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Upcoming Events</div><div class="stat-value" id="upcomingEvents">0</div></div><div class="stat-icon grey">📅</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Reviews</div><div class="stat-value" id="totalReviews">0</div></div><div class="stat-icon green">💬</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Company Rating</div><div class="stat-value" id="companyRating">—</div><div class="stat-foot" id="companyRatingCount">No approved ratings</div></div><div class="stat-icon gold">★</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Worker Rating</div><div class="stat-value" id="workerRating">—</div><div class="stat-foot" id="workerRatingCount">No approved ratings</div></div><div class="stat-icon green">★</div></div>
+              <div class="stat-card"><div class="stat-body"><div class="stat-label">Avg. All Ratings</div><div class="stat-value" id="averageRating">0.0</div></div><div class="stat-icon gold">★</div></div>
+            </section>
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Recent Reservation Activity</div><div class="card-subtitle">Latest updates across bookings.</div></div></div><div class="card-body"><div id="recentActivity" class="activity-list"></div></div></section>
+          </section>
+
+          <section class="admin-section" data-section="reservations">
+            <section class="admin-card">
+              <div class="card-header"><div><div class="card-title">Reservation Management</div><div class="card-subtitle">Filter by New, Pending, Approved, Done or Rejected. Each card shows the customer, event, budget, assigned workers and the next action; click Manage for full details.</div></div></div>
+              <div class="card-body">
+                <div class="toolbar responsive-toolbar">
+                  <input id="reservationSearch" type="hidden" />
+                  <span class="small-muted">Use the search at the top right to filter by customer name, reference, phone, or service.</span>
+                  <input id="reservationDateFilter" type="date" aria-label="Filter by event date" />
+                  <div id="reservationFilters" class="res-filter-chips" aria-label="Classify reservations">
+                    <button type="button" class="res-chip active" data-res-filter="all">All <span data-res-count="all">0</span></button>
+                    <button type="button" class="res-chip" data-res-filter="new">New <span data-res-count="new">0</span></button>
+                    <button type="button" class="res-chip" data-res-filter="pending">Pending <span data-res-count="pending">0</span></button>
+                    <button type="button" class="res-chip" data-res-filter="approved">Approved <span data-res-count="approved">0</span></button>
+                    <button type="button" class="res-chip" data-res-filter="done">Done <span data-res-count="done">0</span></button>
+                    <button type="button" class="res-chip" data-res-filter="rejected">Rejected <span data-res-count="rejected">0</span></button>
+                  </div>
+                </div>
+                <div id="reservationKanban" class="kanban-board">
+                  <div class="kanban-column" data-column-filter="new">
+                    <div class="kanban-column-header"><span class="kanban-col-title">New</span><span class="kanban-col-count" data-count="new">0</span></div>
+                    <div class="kanban-column-sub">Not reviewed yet — approve or reject</div>
+                    <div class="kanban-column-body"></div>
+                  </div>
+                  <div class="kanban-column" data-column-filter="pending">
+                    <div class="kanban-column-header"><span class="kanban-col-title">Pending</span><span class="kanban-col-count" data-count="pending">0</span></div>
+                    <div class="kanban-column-sub">Under review, pricing or waiting for customer</div>
+                    <div class="kanban-column-body"></div>
+                  </div>
+                  <div class="kanban-column" data-column-filter="approved">
+                    <div class="kanban-column-header"><span class="kanban-col-title">Approved</span><span class="kanban-col-count" data-count="approved">0</span></div>
+                    <div class="kanban-column-sub">Confirmed events — countdown is running</div>
+                    <div class="kanban-column-body"></div>
+                  </div>
+                  <div class="kanban-column" data-column-filter="done">
+                    <div class="kanban-column-header"><span class="kanban-col-title">Done</span><span class="kanban-col-count" data-count="done">0</span></div>
+                    <div class="kanban-column-sub">Completed events</div>
+                    <div class="kanban-column-body"></div>
+                  </div>
+                  <div class="kanban-column" data-column-filter="rejected">
+                    <div class="kanban-column-header"><span class="kanban-col-title">Rejected</span><span class="kanban-col-count" data-count="rejected">0</span></div>
+                    <div class="kanban-column-sub">Rejected or cancelled</div>
+                    <div class="kanban-column-body"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <section class="admin-section" data-section="messages">
+            <section class="admin-card">
+              <div class="card-header"><div><div class="card-title">Messages Management</div><div class="card-subtitle">Real-time customer conversations (Firestore <code>conversations</code>). Reply as UTAKAH administration, attach reference images, and manage conversation status.</div></div></div>
+              <div class="card-body">
+                <div class="admin-msg-shell">
+                  <aside class="admin-msg-listpane">
+                    <div class="toolbar responsive-toolbar" style="padding:0 0 10px;border:0"><input id="adminMsgSearch" type="hidden" /></div>
+                    <div id="adminConvList" class="admin-conv-list"><div class="empty-state">Loading conversations…</div></div>
+                  </aside>
+                  <section class="admin-msg-threadpane">
+                    <div id="adminMsgHeader" class="admin-msg-head"><div class="empty-state" style="margin:0">Select a conversation.</div></div>
+                    <div id="adminMsgThread" class="admin-msg-thread"><div class="empty-state">Choose a customer conversation to view messages.</div></div>
+                    <div id="adminMsgAttachPreview" class="msg-attach-preview" style="display:none"></div>
+                    <form id="adminMsgForm" class="admin-msg-compose">
+                      <label class="secondary-button small" style="cursor:pointer;margin:0"><input id="adminMsgFile" type="file" accept="image/*" style="display:none">Attach</label>
+                      <input id="adminMsgInput" placeholder="Reply to customer..." maxlength="4000" />
+                      <select id="adminMsgStatus"><option value="">Set status…</option><option value="open">Open</option><option value="resolved">Resolved</option><option value="archived">Archived</option></select>
+                      <button class="primary-button small" id="adminMsgSendBtn" type="submit">Send</button>
+                    </form>
+                    <div id="adminMsgNotice" class="notice hidden" style="margin-top:10px"></div>
+                  </section>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <section class="admin-section" data-section="customers">
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Customers / Users</div><div class="card-subtitle">Reads from Firestore <code>users</code>. Admins and super admins may list users; only super admins may change roles.</div></div></div><div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>User ID</th></tr></thead><tbody id="usersTableBody"></tbody></table></div></div></section>
+            <section class="admin-card" style="margin-top:16px"><div class="card-header"><div><div class="card-title">Password reset requests</div><div class="card-subtitle">Live requests from customers who forgot their password. Contact them on WhatsApp or send a Firebase reset email, then mark the request resolved.</div></div></div><div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Time</th><th>Identifier</th><th>Channel</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody id="resetRequestsTableBody"></tbody></table></div></div></section>
+          </section>
+
+          <section class="admin-section" data-section="workers">
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Workers</div><div class="card-subtitle">Manage workers in Firestore <code>workers</code> (admin-only by rules).</div></div><button type="button" class="secondary-button small" data-seed="workers">Add sample workers</button></div><div class="card-body">
+              <form id="workerForm" class="form-card">
+                <input type="hidden" id="workerId" />
+                <div class="grid-3"><div><label>Name</label><input id="workerName" required /></div><div><label>Phone</label><input id="workerPhone" /></div><div><label>Specialization / Role</label><input id="workerSpec" /></div></div>
+                <div style="max-width:220px;margin-top:8px"><label>Status</label><select id="workerActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+                <div class="inline-actions top-gap" style="margin-top:12px"><button class="primary-button small" type="submit">Save worker</button></div>
+              </form>
+            </div><div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Specialization</th><th>Status</th><th>Actions</th></tr></thead><tbody id="workersTableBody"></tbody></table></div></div></section>
+          </section>
+
+          <section class="admin-section" data-section="services">
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Services</div><div class="card-subtitle">Manage services in Firestore <code>services</code>.</div></div><button type="button" class="secondary-button small" data-seed="services">Add sample services</button></div><div class="card-body">
+              <form id="serviceForm" class="form-card">
+                <input type="hidden" id="serviceId" />
+                <div class="grid-2"><div><label>Service name</label><input id="serviceName" required /></div><div><label>Price / range</label><input id="servicePrice" /></div></div>
+                <div style="margin-top:8px"><label>Description</label><textarea id="serviceDesc" rows="3"></textarea></div>
+                <div style="max-width:220px;margin-top:8px"><label>Status</label><select id="serviceActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+                <div class="inline-actions top-gap" style="margin-top:12px"><button class="primary-button small" type="submit">Save service</button></div>
+              </form>
+            </div><div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Name</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="servicesTableBody"></tbody></table></div></div></section>
+          </section>
+
+          <section class="admin-section" data-section="reviews">
+            <section class="admin-card" style="margin-bottom:16px">
+              <div class="card-header"><div><div class="card-title">Ratings overview</div><div class="card-subtitle">Approved rating totals across the company, services and workers.</div></div></div>
+              <div id="ratingsSummary" class="ratings-summary"></div>
+            </section>
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Reviews</div><div class="card-subtitle">Approve or reject customer ratings for the company, services and workers. Customer names and the rated target are shown for each review.</div></div></div><div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Target / Booking</th><th>Rating</th><th>Review</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div></section>
+          </section>
+
+          <section class="admin-section" data-section="gallery">
+            <section class="admin-card">
+              <div class="card-header"><div><div class="card-title">Gallery</div><div class="card-subtitle">Manage Firestore <code>gallery</code> items shown on the customer dashboard. Active items are public; hidden items stay admin-only.</div></div></div>
+              <div class="card-body">
+                <form id="galleryForm" class="form-card">
+                  <input type="hidden" id="galleryId" />
+                  <div class="grid-2"><div><label>Title</label><input id="galleryTitle" required maxlength="120" /></div><div><label>Category</label><input id="galleryCategory" maxlength="60" placeholder="Event styling" /></div></div>
+                  <div style="margin-top:8px"><label>Image URL</label><input id="galleryImageUrl" required maxlength="600" placeholder="https://… or /hero.png" /></div>
+                  <div style="max-width:220px;margin-top:8px"><label>Status</label><select id="galleryActive"><option value="true">Active</option><option value="false">Hidden</option></select></div>
+                  <div class="inline-actions top-gap" style="margin-top:12px"><button class="primary-button small" type="submit">Save gallery item</button></div>
+                  <p class="small-muted" style="margin-top:8px">Uploads require Firebase Storage to be initialized; until then use a hosted image URL or a site image path.</p>
+                </form>
+              </div>
+              <div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Preview</th><th>Title</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="galleryTableBody"></tbody></table></div></div>
+            </section>
+          </section>
+
+          <section class="admin-section" data-section="logs">
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Communication Logs</div><div class="card-subtitle">WhatsApp/template/admin actions recorded in Firestore <code>communicationLogs</code>.</div></div></div><div class="card-body no-pad"><div class="table-wrapper"><table class="data-table"><thead><tr><th>Time</th><th>Channel</th><th>To</th><th>Status</th><th>Message</th></tr></thead><tbody id="logsTableBody"></tbody></table></div></div></section>
+          </section>
+
+          <section class="admin-section" data-section="settings">
+            <section class="admin-card"><div class="card-header"><div><div class="card-title">Settings</div><div class="card-subtitle">General site settings in Firestore <code>settings/general</code>.</div></div></div><div class="card-body"><div id="settingsFormArea" class="form-card">Loading settings…</div></div></section>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="reservationModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><div><div class="modal-kicker">Reservation details</div><h2 id="modalTitle">Booking</h2></div><button class="icon-button" type="button" data-close-modal="true" aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <div id="modalNotice" class="notice hidden"></div>
+        <div class="detail-grid">
+          <div><span class="detail-label">Customer</span><strong id="modalCustomer">—</strong></div>
+          <div><span class="detail-label">Phone</span><strong id="modalPhone">—</strong></div>
+          <div><span class="detail-label">WhatsApp</span><strong id="modalWhatsapp">—</strong></div>
+          <div><span class="detail-label">Email</span><strong id="modalEmail">—</strong></div>
+          <div><span class="detail-label">Experience</span><strong id="modalService">—</strong></div>
+          <div><span class="detail-label">Date</span><strong id="modalDate">—</strong></div>
+          <div><span class="detail-label">Time</span><strong id="modalTime">—</strong></div>
+          <div><span class="detail-label">Guests</span><strong id="modalGuests">—</strong></div>
+          <div><span class="detail-label">Location</span><strong id="modalLocation">—</strong></div>
+          <div><span class="detail-label">Budget</span><strong id="modalBudget">—</strong></div>
+          <div class="full-width"><span class="detail-label">Special requests</span><strong id="modalRequests">—</strong></div>
+          <div class="full-width"><span class="detail-label">Status</span><strong id="modalStatus">—</strong></div></div><div id="modalCountdown" class="notice" style="display:none;margin:0 0 14px;font-weight:600;color:#1f5a3d;background:#edf7f1;border:1px solid #cfe7d8;padding:10px 12px;border-radius:10px"></div>
+        <div class="panel-block"><h3>Admin actions</h3><p class="small-muted" style="margin:0 0 8px">Accept starts the event countdown (time remaining until event date/time). Reject/cancel updates the customer status.</p><div class="inline-actions"><button class="primary-button small" type="button" data-status-action="accept">Accept</button><button class="secondary-button small" type="button" data-status-action="under_review">Under Review</button><button class="secondary-button small" type="button" data-status-action="price_discussion">Price Discussion</button><button class="secondary-button small" type="button" data-status-action="request_info">Request info</button><button class="secondary-button small" type="button" data-status-action="complete">Mark complete</button><button class="danger-button small" type="button" data-status-action="reject">Reject</button><button class="secondary-button small" type="button" data-status-action="cancel">Cancel</button></div></div><div class="panel-block"><h3>WhatsApp templates</h3><div class="template-grid"><button class="template-button" type="button" data-template="receive">Receive request</button><button class="template-button" type="button" data-template="details">Ask for details</button><button class="template-button" type="button" data-template="availability">Confirm availability</button><button class="template-button" type="button" data-template="confirm">Confirm booking</button><button class="template-button" type="button" data-template="unavailable">Date unavailable</button><button class="template-button" type="button" data-template="followup">Follow up</button></div></div>
+        <div class="panel-block"><h3>Internal note</h3><textarea id="modalNote" rows="4" placeholder="Add an internal note for this reservation..."></textarea><div class="inline-actions top-gap"><button id="saveNoteBtn" class="primary-button small" type="button">Save note</button></div></div><div class="panel-block"><h3>Assign workers</h3><div id="workerAssignArea"><p class="small-muted" style="margin:0 0 8px">Select workers to assign to this reservation.</p><div id="workerAssignList" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto"></div><div class="inline-actions top-gap" style="margin-top:10px"><button type="button" class="secondary-button small" id="saveWorkerAssignBtn">Save assignments</button></div></div></div>
+        <div class="panel-block"><h3>Status history</h3><div id="statusHistoryList" class="history-list"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('adminSiteSearch');
+      if (!form) return;
+      var input = form.querySelector('input');
+      function apply() {
+        var q = input.value.trim();
+        var link = document.querySelector('.admin-nav-links a[data-section="reservations"]');
+        if (link) link.click();
+        var search = document.getElementById('reservationSearch');
+        if (search) {
+          search.value = q;
+          search.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+    })();
+  </script>
+
+  <script src="/js/utakah-install-sdk.js"></script>
+  <script>try{if(window.UtakahInstall)window.UtakahInstall.init({});}catch(_){}</script>
+  <script src="/js/app-update.js"></script>
+</body>
+</html>
