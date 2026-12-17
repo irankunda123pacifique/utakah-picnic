@@ -20,12 +20,12 @@
   <link rel="apple-touch-icon" href="/logo.jfif">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/styles.css">
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-  <script src="/firebase-config.js"></script>
-  <script src="/js/utakah-media.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <script defer src="/firebase-config.js"></script>
+  <script defer src="/js/utakah-media.js"></script>
   <style>
     :root{--dash-bg:#f8f6f0;--dash-card:#fff;--dash-forest:#1e3a2f;--dash-gold:#a37c4c;--dash-muted:#6b6258;--dash-border:rgba(30,58,47,.12);--dash-radius:18px;--dash-shadow:0 12px 34px rgba(30,58,47,.08);}
     body{background:var(--dash-bg);margin:0;font-family:Outfit,sans-serif;color:#181614;}
@@ -105,14 +105,71 @@
     .badge{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
     .b-pending,.b-under_review{background:#fff5d8;color:#8a6510;}.b-price_discussion,.b-alternative_proposed,.b-awaiting_response{background:#eef3ff;color:#294c8f;}
     .b-approved,.b-confirmed{background:#eaf5ee;color:#1f5a3d;}.b-completed{background:#e7f2ea;color:#17492f;}.b-rejected,.b-cancelled{background:#fdeeee;color:#9a3636;}
-    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#f8f6f0,#efe8db);}
-    .auth-card{width:min(520px,100%);background:#fff;border:1px solid var(--dash-border);border-radius:22px;box-shadow:var(--dash-shadow);padding:24px;}
-    .auth-card h1{font:600 2rem "Cormorant Garamond",serif;color:var(--dash-forest);margin:0 0 6px;}
+    /* Auth experience */
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(1100px 520px at 12% 0%,rgba(163,124,76,.16),transparent 60%),radial-gradient(900px 520px at 100% 100%,rgba(30,58,47,.13),transparent 55%),linear-gradient(180deg,#f8f6f0,#efe8db);}
+    .auth-shell{width:min(1040px,100%);display:grid;grid-template-columns:.92fr 1.08fr;background:#fff;border:1px solid rgba(30,58,47,.1);border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(23,49,38,.16);}
+    .auth-visual{position:relative;min-height:660px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:32px;color:#fff;background:#173126 url('/hero.webp') center/cover no-repeat;}
+    .auth-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(165deg,rgba(12,26,20,.55),rgba(12,26,20,.86) 58%,rgba(12,26,20,.95));}
+    .auth-visual>*{position:relative;z-index:1}
+    .auth-visual .dash-brand span{font-size:1.5rem}
+    .auth-visual h2{font:600 clamp(1.9rem,2.6vw,2.7rem)/1.08 "Cormorant Garamond",serif;margin:0 0 12px;color:#fff}
+    .auth-visual p{margin:0;color:rgba(255,255,255,.82);line-height:1.6;max-width:34ch;font-size:.95rem}
+    .auth-points{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+    .auth-points li{display:flex;gap:10px;align-items:center;font-size:.9rem;color:rgba(255,255,255,.88)}
+    .auth-points i{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(255,255,255,.14);color:#f0d9b5;font-size:.76rem;flex:0 0 auto}
+    .auth-visual-foot{font-size:.78rem;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:8px}
+    .auth-card{width:100%;background:#fff;padding:34px 38px;display:flex;flex-direction:column;justify-content:center;}
+    .auth-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+    .auth-head .dash-brand{color:var(--dash-forest);gap:9px}
+    .auth-head .dash-brand-mark{width:36px;height:36px}
+    .auth-head .dash-brand span{font-size:1.1rem}
+    .auth-head .site-search{width:170px;max-width:44%;margin:0;padding:8px 12px}
+    #authView .auth-head .site-search{height:36px;padding:0 10px}
+    #authView .auth-head .site-search input{flex:1;min-width:0;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;font-size:.86rem;color:#181614}
+    .auth-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dash-gold);margin-bottom:8px}
+    .auth-card h1{font:600 2.15rem/1.08 "Cormorant Garamond",serif;color:var(--dash-forest);margin:0 0 6px}
+    .auth-sub{margin:0;color:var(--dash-muted);font-size:.95rem;line-height:1.55}
     .field{margin:10px 0;} .field label{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dash-muted);margin-bottom:5px;}
     .field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid #d8d1c6;border-radius:10px;font:inherit;}
     .notice{display:none;padding:10px 12px;border-radius:10px;margin:10px 0;font-size:.92rem;}.notice.show{display:block;}.notice.err{background:#fdeeee;color:#8b2e2e;}.notice.ok{background:#eef6ef;color:#1f5a3d;}
-    .tabs{display:flex;gap:8px;margin:14px 0;}.tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--dash-border);background:#f6f3ed;cursor:pointer;font:inherit;}
-    .tab[aria-selected="true"]{background:var(--dash-forest);color:#fff;border-color:var(--dash-forest);}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:22px 0 18px;padding:5px;background:#f3efe8;border:1px solid rgba(30,58,47,.08);border-radius:14px}
+    .tab{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border-radius:10px;border:0;background:transparent;color:#5d574e;cursor:pointer;font:600 .92rem Outfit,sans-serif;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+    .tab[aria-selected="true"]{background:#fff;color:var(--dash-forest);box-shadow:0 4px 14px rgba(30,58,47,.12)}
+    #authView .auth-card .field{margin:0 0 14px;gap:7px}
+    #authView .auth-card .field label{font-size:.73rem;letter-spacing:.08em;color:#5d574e !important;margin-bottom:0}
+    #authView .auth-card .field input{background:#fbfaf7 !important;border:1px solid #d9d1c4 !important;border-radius:12px !important;padding:13px 15px !important;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+    #authView .auth-card .field input:focus{background:#fff !important;border:1px solid var(--dash-gold) !important;box-shadow:0 0 0 3px rgba(163,124,76,.16) !important}
+    .auth-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    .auth-input{position:relative}
+    .auth-input>.auth-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9a9285;font-size:.88rem;pointer-events:none;z-index:1}
+    #authView .auth-input input{padding-left:42px !important}
+    #authView .auth-input .pw-wrap input{padding-right:46px !important}
+    .auth-input .pw-toggle{right:4px}
+    .auth-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 16px;font-size:.85rem}
+    .auth-remember{display:inline-flex;gap:8px;align-items:center;color:#5d574e;cursor:pointer;font-size:.85rem}
+    .auth-remember input{width:16px !important;height:16px !important;padding:0 !important;accent-color:#1e3a2f;flex:0 0 auto;border-radius:4px !important}
+    .auth-link{color:var(--dash-gold);font-weight:600;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:.85rem}
+    .auth-submit{width:100%;padding:14px 16px;border-radius:12px;font-size:.98rem;letter-spacing:.01em;transition:transform .15s ease,box-shadow .15s ease}
+    .auth-submit:hover{box-shadow:0 10px 24px rgba(30,58,47,.2)}
+    .auth-submit.loading{pointer-events:none;opacity:.92}
+    .auth-submit::after{content:"";width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;display:none;animation:utkSpin .7s linear infinite}
+    .auth-submit.loading::after{display:inline-block}
+    .auth-foot{margin:18px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.76rem;color:#8a8378;text-align:center}
+    .auth-loading{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:linear-gradient(165deg,#12271e,#1e3a2f 55%,#2c4a3b);color:#fff;transition:opacity .25s ease,visibility .25s ease}
+    .auth-loading[hidden]{display:none}
+    .auth-loading-card{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;max-width:360px}
+    .auth-loading-logo{width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid rgba(240,217,181,.7);box-shadow:0 14px 34px rgba(0,0,0,.3);background:#fff}
+    .auth-loading-logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .auth-spinner{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#f0d9b5;animation:utkSpin .8s linear infinite}
+    .auth-loading strong{font:600 1.45rem "Cormorant Garamond",serif;letter-spacing:.03em}
+    .auth-loading span{font-size:.88rem;color:rgba(255,255,255,.78);line-height:1.5}
+    .auth-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#173126;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 18px 44px rgba(10,20,16,.28);font-size:.9rem;display:flex;gap:10px;align-items:center;z-index:2500;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:calc(100vw - 32px)}
+    .auth-toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:980px){.auth-toast{bottom:92px}}
+    body.auth-mode .utakah-global-install-btn{display:none!important}
+    @keyframes utkSpin{to{transform:rotate(360deg)}}
+    @media(max-width:900px){.auth-shell{grid-template-columns:1fr;max-width:520px}.auth-visual{display:none}.auth-card{padding:26px 22px}.auth-wrap{padding:16px}}
+    @media(max-width:560px){.auth-card{padding:22px 18px}.auth-head{gap:8px;margin-bottom:16px}.auth-head .dash-brand{min-width:0}.auth-head .dash-brand-mark{width:32px;height:32px}.auth-head .dash-brand span{font-size:.95rem;white-space:nowrap}.auth-head .site-search{flex:0 0 136px;width:136px;max-width:none;padding:7px 10px}.auth-card h1{font-size:1.85rem}.tabs{margin:18px 0 14px}.auth-grid-2{grid-template-columns:1fr}.auth-foot{font-size:.72rem}}
     .mobile-nav{display:none;}
     .res-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:14px;}
     .res-modal.open{display:flex;}
@@ -178,41 +235,76 @@
       .mobile-nav button{all:unset;flex:1;min-width:64px;text-align:center;color:rgba(255,255,255,.82);padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;}.mobile-nav button.active{background:rgba(255,255,255,.14);color:#fff;}.mobile-nav i{display:block;font-size:1rem;margin-bottom:2px;}
       .dash-main{padding:14px 14px 86px;}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
     @media (min-width:981px) and (max-width:1180px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}}
-    .auth-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-    .auth-head .dash-brand{margin-bottom:0}
   </style>
   <link rel="stylesheet" href="/forms.css">
 </head>
-<body>
-  <div id="authView" class="auth-wrap">
-    <div class="auth-card">
-      <div class="auth-head">
-        <a class="dash-brand" href="/" style="color:var(--dash-forest);"><span class="dash-brand-mark"><img src="/logo.jfif" alt="UTAKAH"></span><span>UTAKAH EVENTS</span></a>
-        <form class="site-search" data-site-search role="search" aria-label="Search UTAKAH">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-          <input type="search" placeholder="Search" aria-label="Search experiences" autocomplete="off">
-        </form>
-      </div>
-      <h1>Customer Dashboard</h1>
-      <p class="muted">Sign in to discover experiences, request reservations, and track your requests, messages, and reviews.</p>
-      <div id="authNotice" class="notice err"></div><div id="authOk" class="notice ok"></div>
-      <div class="tabs" role="tablist"><button class="tab" id="tabLogin" aria-selected="true" type="button">Sign in</button><button class="tab" id="tabRegister" aria-selected="false" type="button">Create account</button></div>
-      <form id="loginForm">
-        <div class="field"><label for="loginEmail">Username or Email</label><input id="loginEmail" type="text" autocomplete="username" required placeholder="username or email@example.com"></div>
-        <div class="field"><label for="loginPassword">Password</label><div class="pw-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required><button class="pw-toggle" type="button" data-toggle-pw="loginPassword" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button></div></div>
-        <button class="btn primary" type="submit" style="width:100%">Sign in</button>
-        <p style="margin:10px 0 0;text-align:center"><a href="/reset-password.html" id="forgotBtn" class="btn" style="border:0;background:none;color:var(--dash-gold);padding:0;text-decoration:none">Forgot password? Email or WhatsApp</a></p>
-      </form>
-      <form id="registerForm" style="display:none">
-        <div class="field"><label for="regName">Full name</label><input id="regName" required></div>
-        <div class="field"><label for="regUsername">Username <span class="muted" style="text-transform:none">(for login)</span></label><input id="regUsername" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" placeholder="e.g. amina_events"></div>
-        <div class="field"><label for="regPhone">Phone</label><input id="regPhone" required placeholder="078..."></div>
-        <div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" required></div>
-        <div class="field"><label for="regPassword">Password</label><div class="pw-wrap"><input id="regPassword" type="password" minlength="6" autocomplete="new-password" required><button class="pw-toggle" type="button" data-toggle-pw="regPassword" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button></div></div>
-        <button class="btn primary" type="submit" style="width:100%">Create account</button>
-      </form>
+<body class="auth-mode">
+  <div id="authLoading" class="auth-loading" role="status" aria-live="polite">
+    <div class="auth-loading-card">
+      <div class="auth-loading-logo"><img src="/logo.jfif" alt="UTAKAH"></div>
+      <div class="auth-spinner" aria-hidden="true"></div>
+      <strong id="authLoadingTitle">Checking your session…</strong>
+      <span id="authLoadingText">Signing you in automatically if you are already a member.</span>
     </div>
   </div>
+  <noscript><style>#authLoading{display:none!important}</style></noscript>
+  <script>setTimeout(function(){var s=document.getElementById('authLoading');if(s)s.hidden=true;},8000);</script>
+  <div id="authView" class="auth-wrap">
+    <div class="auth-shell">
+      <aside class="auth-visual" aria-hidden="true">
+        <a class="dash-brand" href="/" tabindex="-1"><span class="dash-brand-mark"><img src="/logo.jfif" alt=""></span><span>UTAKAH EVENTS</span></a>
+        <div>
+          <h2>Every celebration, beautifully organised.</h2>
+          <p>Your private space to request reservations, follow updates, and speak directly with the UTAKAH team.</p>
+          <ul class="auth-points">
+            <li><i class="fa-solid fa-calendar-check"></i> Track every reservation request</li>
+            <li><i class="fa-solid fa-comments"></i> Message the team privately</li>
+            <li><i class="fa-solid fa-star"></i> Rate services and workers</li>
+          </ul>
+        </div>
+        <div class="auth-visual-foot"><i class="fa-solid fa-shield-halved"></i> Secure sign-in powered by Firebase</div>
+      </aside>
+      <div class="auth-card">
+        <div class="auth-head">
+          <a class="dash-brand" href="/"><span class="dash-brand-mark"><img src="/logo.jfif" alt="UTAKAH"></span><span>UTAKAH EVENTS</span></a>
+          <form class="site-search" data-site-search role="search" aria-label="Search UTAKAH">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+            <input type="search" placeholder="Search" aria-label="Search experiences" autocomplete="off">
+          </form>
+        </div>
+        <span class="auth-eyebrow"><i class="fa-solid fa-key"></i> Customer portal</span>
+        <h1>Welcome back</h1>
+        <p class="auth-sub" id="authSubtitle">Sign in to manage your reservations, messages, and reviews.</p>
+        <div id="authNotice" class="notice err"></div><div id="authOk" class="notice ok"></div>
+        <div class="tabs" role="tablist">
+          <button class="tab" id="tabLogin" aria-selected="true" type="button"><i class="fa-solid fa-right-to-bracket"></i> Sign in</button>
+          <button class="tab" id="tabRegister" aria-selected="false" type="button"><i class="fa-solid fa-user-plus"></i> Create account</button>
+        </div>
+        <form id="loginForm">
+          <div class="field"><label for="loginEmail">Username or email</label><div class="auth-input"><i class="fa-regular fa-user auth-ico"></i><input id="loginEmail" type="text" autocomplete="username" required placeholder="username or you@example.com"></div></div>
+          <div class="field"><label for="loginPassword">Password</label><div class="auth-input"><i class="fa-solid fa-lock auth-ico"></i><div class="pw-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"><button class="pw-toggle" type="button" data-toggle-pw="loginPassword" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button></div></div></div>
+          <div class="auth-row"><label class="auth-remember"><input type="checkbox" id="rememberMe" checked> Keep me signed in</label><a class="auth-link" href="/reset-password.html" id="forgotBtn">Forgot password?</a></div>
+          <button class="btn primary auth-submit" type="submit">Sign in</button>
+          <p class="auth-foot"><i class="fa-solid fa-lock"></i> Your details stay private and encrypted.</p>
+        </form>
+        <form id="registerForm" style="display:none">
+          <div class="auth-grid-2">
+            <div class="field"><label for="regName">Full name</label><input id="regName" autocomplete="name" required placeholder="Amina Uwase"></div>
+            <div class="field"><label for="regUsername">Username</label><input id="regUsername" autocomplete="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" placeholder="amina_events"></div>
+          </div>
+          <div class="auth-grid-2">
+            <div class="field"><label for="regPhone">Phone</label><input id="regPhone" type="tel" autocomplete="tel" required placeholder="078 000 0000"></div>
+            <div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          </div>
+          <div class="field"><label for="regPassword">Password</label><div class="auth-input"><i class="fa-solid fa-lock auth-ico"></i><div class="pw-wrap"><input id="regPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="At least 6 characters"><button class="pw-toggle" type="button" data-toggle-pw="regPassword" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button></div></div></div>
+          <label class="auth-remember" style="margin:0 0 14px"><input type="checkbox" id="regRemember" checked> Keep me signed in</label>
+          <button class="btn primary auth-submit" type="submit">Create my account</button>
+          <p class="auth-foot"><i class="fa-solid fa-shield-halved"></i> Create your account in seconds — no card required.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="authToast" class="auth-toast" role="status" aria-live="polite"></div>
 
   <div id="dashView" class="dash-shell" style="display:none">
     <aside class="dash-sidebar">
@@ -310,7 +402,8 @@
           <div class="field"><label for="rmLocation">Location</label><input id="rmLocation" required placeholder="Area / venue"></div>
           <div class="field full"><label for="rmRequirements">Special requests (optional)</label><textarea id="rmRequirements" rows="3" placeholder="Theme, colors, accessibility, notes…"></textarea></div>
         </div>
-        <p class="muted" style="margin:10px 0 0;font-size:.84rem">Request only. Not confirmed until our team reviews and contacts you. Available from 5 days ahead.</p>
+        <p class="muted" id="rmContactLine" style="margin:10px 0 0;font-size:.84rem"></p>
+        <p class="muted" style="margin:6px 0 0;font-size:.84rem">Request only. Not confirmed until our team reviews and contacts you. Available from 5 days ahead.</p>
         <div class="res-actions"><button class="btn primary" id="rmSubmitBtn" type="submit">Send Request</button><button class="btn" type="button" data-close-res-modal>Cancel</button></div>
       </form>
     </div>
@@ -354,6 +447,8 @@
   </footer>
 
   <script>
+  (function(){
+  function __utkStart(){
   (function(){ var y=document.getElementById('dashYear'); if(y) y.textContent=new Date().getFullYear(); })();
   (function(){
     'use strict';
@@ -377,9 +472,21 @@
     function notice(id,msg,type){var n=el(id);if(!n)return;n.textContent=msg||'';n.className='notice show '+(type==='ok'?'ok':'err');}
     function clearNotices(){el('authNotice').className='notice';el('authOk').className='notice';}
     function fbError(err){var c=err&&err.code||''; if(c.indexOf('auth/invalid-credential')===0||c==='auth/wrong-password'||c==='auth/user-not-found') return 'Email or password is incorrect.'; if(c==='auth/email-already-in-use') return 'An account with that email already exists.'; if(c==='auth/invalid-email') return 'Please enter a valid email address.'; if(c==='auth/missing-email') return 'Enter your email (or username that resolves to an email) first.'; if(c==='auth/user-disabled') return 'This account has been disabled.'; if(c==='auth/too-many-requests') return 'Too many attempts. Please wait a few minutes and try again.'; if(c==='auth/unauthorized-continue-uri'||c==='auth/invalid-continue-uri'||c==='auth/missing-continue-uri') return 'Password reset link settings are not configured correctly in Firebase. Contact support.'; if(c==='auth/configuration-not-found'||c==='auth/operation-not-allowed') return 'Email/Password or password reset is not enabled in Firebase Authentication (Console > Authentication > Sign-in method / Templates).'; if(c==='permission-denied') return 'Permission denied by Firestore rules.'; return (err&&err.message)||'Something went wrong.';}
-    function setAuthTab(login){ var lf=el('loginForm'), rf=el('registerForm'); if(lf) lf.style.display=login?'':'none'; if(rf) rf.style.display=login?'none':''; var tl=el('tabLogin'), tr=el('tabRegister'); if(tl) tl.setAttribute('aria-selected',login?'true':'false'); if(tr) tr.setAttribute('aria-selected',login?'false':'true'); clearNotices(); }
+    function setAuthTab(login){ var lf=el('loginForm'), rf=el('registerForm'); if(lf) lf.style.display=login?'':'none'; if(rf) rf.style.display=login?'none':''; var tl=el('tabLogin'), tr=el('tabRegister'); if(tl) tl.setAttribute('aria-selected',login?'true':'false'); if(tr) tr.setAttribute('aria-selected',login?'false':'true'); var head=document.querySelector('#authView .auth-card > h1'), sub=el('authSubtitle'); if(head) head.textContent=login?'Welcome back':'Create your account'; if(sub) sub.textContent=login?'Sign in to manage your reservations, messages, and reviews.':'Join UTAKAH to request reservations and follow every update.'; clearNotices(); }
+    var PROFILE_CACHE_PREFIX='utakah_profile_', UNAME_EMAIL_CACHE='utakah_username_emails';
+    function cacheProfile(uid,p){ if(!uid||!p) return; try{ var copy={}; Object.keys(p).forEach(function(k){ var v=p[k]; if(v&&typeof v==='object'&&(v.seconds!==undefined||v._methodName)) return; copy[k]=v; }); localStorage.setItem(PROFILE_CACHE_PREFIX+uid,JSON.stringify(copy)); }catch(_){} }
+    function readCachedProfile(uid){ try{ return JSON.parse(localStorage.getItem(PROFILE_CACHE_PREFIX+uid)||'null'); }catch(_){ return null; } }
+    function profileFromUser(user,extra){ return Object.assign({uid:user&&user.uid,role:'customer',fullName:(user&&user.displayName)||'',phone:'',email:((user&&user.email)||'').toLowerCase()},extra||{}); }
+    function displayNameOf(p,user){ var n=String((p&&p.fullName)||(user&&user.displayName)||(user&&user.email)||'Customer'); return n.split('@')[0].split(' ')[0]||'Customer'; }
+    function showAuthSplash(title,text){ var s=el('authLoading'); if(!s) return; if(title&&el('authLoadingTitle')) el('authLoadingTitle').textContent=title; if(text&&el('authLoadingText')) el('authLoadingText').textContent=text; s.hidden=false; s.removeAttribute('aria-hidden'); }
+    function hideAuthSplash(delay){ var s=el('authLoading'); if(!s) return; clearTimeout(hideAuthSplash._t); hideAuthSplash._t=setTimeout(function(){ s.hidden=true; s.setAttribute('aria-hidden','true'); },delay||0); }
+    function toast(msg){ var t=el('authToast'); if(!t) return; t.innerHTML='<i class="fa-solid fa-circle-check" style="color:#f0d9b5"></i>'; var span=document.createElement('span'); span.textContent=msg; t.appendChild(span); t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); },4500); }
+    function setAuthBusy(btn,busy,label){ if(!btn) return; btn.disabled=!!busy; btn.classList.toggle('loading',!!busy); if(label) btn.textContent=label; }
+    function keepSignedIn(){ var lf=el('loginForm'), box=(lf&&lf.style.display!=='none')?el('rememberMe'):el('regRemember'); return box?!!box.checked:true; }
+    function applyAuthPersistence(keep){ try{ if(!auth()||!auth().setPersistence||!firebase.auth.Auth.Persistence) return Promise.resolve(); return auth().setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION).catch(function(){}); }catch(_){ return Promise.resolve(); } }
+    function rememberUsernameEmail(username,email){ if(!username||!email) return; var map=readStore(UNAME_EMAIL_CACHE,{})||{}; map[username]=email; var keys=Object.keys(map); if(keys.length>60) delete map[keys[0]]; writeStore(UNAME_EMAIL_CACHE,map); }
     function normUsername(v){ return String(v||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,''); }
-    async function resolveLoginEmail(input){ var v=String(input||'').trim(); if(!v) throw new Error('Enter username or email.'); if(v.indexOf('@')!==-1) return v; var id=normUsername(v); if(id.length<3) throw new Error('Enter a valid username or email.'); var snap=await db().collection('usernames').doc(id).get(); if(!snap.exists) throw new Error('Username not found. Try your email address.'); var data=snap.data()||{}; if(!data.email) throw new Error('Username record is incomplete. Please sign in with your email.'); return data.email; }
+    async function resolveLoginEmail(input){ var v=String(input||'').trim(); if(!v) throw new Error('Enter username or email.'); if(v.indexOf('@')!==-1) return v.toLowerCase(); var id=normUsername(v); if(id.length<3) throw new Error('Enter a valid username or email.'); var map=readStore(UNAME_EMAIL_CACHE,{})||{}; if(map[id]&&map[id].indexOf('@')!==-1) return map[id]; var snap=await db().collection('usernames').doc(id).get(); if(!snap.exists) throw new Error('Username not found. Try your email address.'); var data=snap.data()||{}; if(!data.email) throw new Error('Username record is incomplete. Please sign in with your email.'); rememberUsernameEmail(id,data.email); return data.email; }
     function normPhone(p){ return String(p||'').replace(/\D/g,'').slice(-9); }
     var STATUS_LABEL={pending:'Pending',under_review:'Under Review',price_discussion:'Price Discussion',approved:'Approved',confirmed:'Confirmed',rejected:'Rejected',completed:'Completed',cancelled:'Cancelled',awaiting_response:'Action Required',alternative_proposed:'Alternative Proposed'};
     function statusText(s){ return STATUS_LABEL[s]||s||'Update'; }
@@ -474,7 +581,10 @@
         var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===val.toLowerCase()){ sel.selectedIndex=i; found=true; break; } }
         if(!found){ var opt=document.createElement('option'); opt.value=val; opt.textContent=val; opt.setAttribute('data-dynamic','1'); sel.appendChild(opt); sel.value=val; }
       } else { sel.selectedIndex=0; }
-    } notice('resModalNotice','',''); m.classList.add('open'); m.setAttribute('aria-hidden','false'); try{ (el('rmDate')||el('rmLocation')).focus(); }catch(_){} }
+    } notice('resModalNotice','','');
+    var contact=el('rmContactLine'), profPhone=(state.profile&&state.profile.phone)||'';
+    if(contact){ contact.innerHTML=normPhone(profPhone).length>=9?('We will contact you on <strong>'+esc(profPhone)+'</strong> (your account phone).'):'No phone number on your profile yet — add it in <a href="#profile" id="rmAddPhoneLink" style="color:#a37c4c;font-weight:600">My Profile</a> so we can reach you.'; var addPhone=el('rmAddPhoneLink'); if(addPhone) addPhone.onclick=function(ev){ ev.preventDefault(); closeResModal(); showPanel('profile'); }; }
+    m.classList.add('open'); m.setAttribute('aria-hidden','false'); try{ (el('rmDate')||el('rmLocation')).focus(); }catch(_){} }
     function closeResModal(){ var m=el('reservationModal'); if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); } }
     function closeItemDetail(){ var m=el('itemModal'); if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); } }
     function openItemDetail(kind, id){
@@ -520,44 +630,96 @@
       var forgotLink=el('forgotBtn'); if(forgotLink) forgotLink.addEventListener('click', function(){ var v=(el('loginEmail')&&el('loginEmail').value||'').trim(); if(v.indexOf('@')!==-1) forgotLink.href='/reset-password.html?email='+encodeURIComponent(v); });
       if(lf && !lf._bound){ lf._bound=true; lf.addEventListener('submit', async function(e){
         e.preventDefault(); clearNotices();
-        var btn=e.submitter||this.querySelector('button[type="submit"]'); if(btn){btn.disabled=true; btn.textContent='Signing in...';}
+        var btn=e.submitter||this.querySelector('button[type="submit"]');
+        setAuthBusy(btn,true,'Signing in…');
+        var signedIn=false;
         try{
           var raw=(el('loginEmail')&&el('loginEmail').value||'').trim();
-          var email=raw.indexOf('@')!==-1 ? raw : await resolveLoginEmail(raw);
-          await auth().signInWithEmailAndPassword(email, (el('loginPassword')&&el('loginPassword').value)||'');
-        }catch(err){ notice('authNotice', err&&err.code?fbError(err):(err&&err.message?err.message:fbError(err)), 'err'); }
-        finally{ if(btn){btn.disabled=false; btn.textContent='Sign in';} }
+          var password=(el('loginPassword')&&el('loginPassword').value)||'';
+          var email=raw.indexOf('@')!==-1 ? raw.toLowerCase() : await resolveLoginEmail(raw);
+          await applyAuthPersistence(keepSignedIn());
+          var cred=await auth().signInWithEmailAndPassword(email, password);
+          signedIn=true;
+          if(state.bootUid===cred.user.uid){ hideAuthSplash(120); }
+          else { showAuthSplash('Signing you in…','Opening your dashboard.'); boot(cred.user,{}).catch(function(err){ console.error(err); hideAuthSplash(); notice('authNotice', fbError(err), 'err'); }); }
+        }catch(err){
+          hideAuthSplash();
+          notice('authNotice', err&&err.code?fbError(err):(err&&err.message?err.message:fbError(err)), 'err');
+        }finally{ if(!signedIn) setAuthBusy(btn,false,'Sign in'); }
       }); }
       if(rf && !rf._bound){ rf._bound=true; rf.addEventListener('submit', async function(e){
         e.preventDefault(); clearNotices();
-        var btn=e.submitter||this.querySelector('button[type="submit"]'); if(btn){btn.disabled=true; btn.textContent='Creating account...';}
+        var btn=e.submitter||this.querySelector('button[type="submit"]');
         var fullName=(el('regName')&&el('regName').value||'').trim(), username=normUsername(el('regUsername')&&el('regUsername').value), phone=(el('regPhone')&&el('regPhone').value||'').trim(), email=(el('regEmail')&&el('regEmail').value||'').trim().toLowerCase(), password=(el('regPassword')&&el('regPassword').value)||'';
-        if(!fullName||!phone||!email||!password){ notice('authNotice','Please fill in all required fields.','err'); if(btn){btn.disabled=false; btn.textContent='Create account';} return; }
-        if(username.length<3){ notice('authNotice','Username must be at least 3 characters (letters, numbers, . _ -).','err'); if(btn){btn.disabled=false; btn.textContent='Create account';} return; }
+        if(!fullName||!phone||!email||!password){ notice('authNotice','Please fill in all required fields.','err'); return; }
+        if(username.length<3){ notice('authNotice','Username must be at least 3 characters (letters, numbers, . _ -).','err'); return; }
+        setAuthBusy(btn,true,'Creating account…');
+        showAuthSplash('Creating your account…','This only takes a moment.');
         try{
-          var unameRef=db().collection('usernames').doc(username), existing=await unameRef.get();
-          if(existing.exists){ notice('authNotice','That username is already taken. Please choose another.','err'); return; }
+          var unameRef=db().collection('usernames').doc(username), existing=null;
+          try{ existing=await unameRef.get(); }catch(readErr){ console.warn('username check',readErr); }
+          if(existing && existing.exists){ hideAuthSplash(); setAuthBusy(btn,false,'Create my account'); notice('authNotice','That username is already taken. Please choose another.','err'); return; }
+          await applyAuthPersistence(keepSignedIn());
+          var extra={fullName:fullName,username:username,phone:phone,email:email};
+          state.pendingSignup=extra;
           var cred=await auth().createUserWithEmailAndPassword(email, password);
-          try{ await cred.user.updateProfile({displayName:fullName}); }catch(_){}
-          await ensureProfile(cred.user,{fullName:fullName,phone:phone,email:email}); try{ await db().collection('users').doc(cred.user.uid).set({username:username,usernameChangedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); }catch(_){}
-          try{ await unameRef.set({uid:cred.user.uid,email:email,createdAt:FV().serverTimestamp()}); }catch(_){ }
-          notice('authOk','Account created. Welcome to UTAKAH!','ok');
-        }catch(err){ notice('authNotice', fbError(err), 'err'); }
-        finally{ if(btn){btn.disabled=false; btn.textContent='Create account';} }
+          if(state.bootUid===cred.user.uid){ hideAuthSplash(120); }
+          else { showAuthSplash('Almost there…','Setting up your dashboard.'); boot(cred.user,{profile:extra,signup:true}).catch(function(err){ console.error(err); hideAuthSplash(); notice('authNotice', fbError(err), 'err'); }); }
+          toast('Account created — welcome, '+displayNameOf(extra,cred.user)+'!');
+          cred.user.updateProfile({displayName:fullName}).catch(function(){});
+          db().collection('users').doc(cred.user.uid).set({fullName:fullName,phone:phone,email:email,username:username,usernameChangedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(function(err){ console.warn('profile save',err); });
+          unameRef.set({uid:cred.user.uid,email:email,createdAt:FV().serverTimestamp()}).catch(function(err){ console.warn('username index',err); });
+          rememberUsernameEmail(username,email);
+        }catch(err){
+          state.pendingSignup=null;
+          hideAuthSplash();
+          setAuthBusy(btn,false,'Create my account');
+          notice('authNotice', fbError(err), 'err');
+        }
       }); }
     }
     bindAuthUi();
     function showPanel(name){state.active=name||'home';document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+state.active);});document.querySelectorAll('[data-panel]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-panel')===state.active);}); if(location.hash!=='#'+state.active) try{history.replaceState(null,'','#'+state.active);}catch(_){} if(state.active==='messages') loadMessages(); }
     document.body.addEventListener('click',function(e){var a=e.target.closest('[data-panel]'); if(a){e.preventDefault(); showPanel(a.getAttribute('data-panel'));}});
 
-    async function ensureProfile(user, extra){var ref=db().collection('users').doc(user.uid), snap=await ref.get(); var base={role:'customer',fullName:(extra&&extra.fullName)||user.displayName||'',phone:(extra&&extra.phone)||'',email:(user.email||'').toLowerCase(),updatedAt:FV().serverTimestamp()}; if(extra&&extra.username) base.username=extra.username; if(!snap.exists){base.createdAt=FV().serverTimestamp(); await ref.set(base,{merge:true}); snap=await ref.get();} return Object.assign({uid:user.uid},snap.data()||{});}    
+    async function ensureProfile(user, extra){
+      var ref=db().collection('users').doc(user.uid);
+      var fallback=profileFromUser(user,extra);
+      var cached=readCachedProfile(user.uid);
+      if(cached) fallback=Object.assign({},fallback,cached);
+      try{
+        var snap=await ref.get();
+        if(!snap.exists){
+          var base=Object.assign({},fallback,{createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()});
+          delete base.uid;
+          try{ await ref.set(base,{merge:true}); }catch(writeErr){ console.warn('profile create',writeErr); }
+          var created=Object.assign({},fallback);
+          cacheProfile(user.uid,created);
+          return created;
+        }
+        var data=Object.assign({uid:user.uid},snap.data()||{});
+        cacheProfile(user.uid,data);
+        return data;
+      }catch(err){
+        console.warn('profile read',err);
+        cacheProfile(user.uid,fallback);
+        return fallback;
+      }
+    }
+
+    var PUBLIC_CACHE_KEY='utakah_public_content_v1', PUBLIC_CACHE_TTL=10*60*1000, PUBLIC_CACHE_FRESH=2*60*1000;
+    function readPublicCache(maxAge){ try{ var c=JSON.parse(localStorage.getItem(PUBLIC_CACHE_KEY)||'null'); if(c&&c.ts&&(!maxAge||Date.now()-c.ts<maxAge)) return c; }catch(_){} return null; }
+    function applyPublicCache(c){ if(!c) return; ['services','gallery','announcements','reviews','workers'].forEach(function(k){ if(Array.isArray(c[k])) state[k]=c[k]; }); }
+    function writePublicCache(){ try{ localStorage.setItem(PUBLIC_CACHE_KEY,JSON.stringify({ts:Date.now(),services:state.services,gallery:state.gallery,announcements:state.announcements,reviews:state.reviews,workers:state.workers})); }catch(_){} }
 
     async function loadPublicContent(){
-      try { var ss=await db().collection('services').where('active','==',true).limit(18).get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ state.services=[]; }
-      try { var gs=await db().collection('gallery').where('active','!=',false).limit(120).get(); state.gallery=gs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ state.gallery=[]; }
-      try { var pub=await db().collection('settings').doc('public').get(); var pd=pub.exists?pub.data():{}; state.announcements=Array.isArray(pd.announcements)?pd.announcements.filter(function(a){return a&&a.active!==false;}):[]; } catch(e){ state.announcements=[]; }
-      try { var rs=await db().collection('companyReviews').where('status','==','approved').limit(8).get(); state.reviews=rs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ state.reviews=[]; }
-      try { var ws=await db().collection('workers').where('active','==',true).limit(60).get(); state.workers=ws.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ state.workers=[]; }
+      var cache=readPublicCache(PUBLIC_CACHE_TTL);
+      if(cache){ applyPublicCache(cache); if(Date.now()-cache.ts<PUBLIC_CACHE_FRESH) return; }
+      try { var ss=await db().collection('services').where('active','==',true).limit(18).get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.services||[]).length) state.services=[]; }
+      try { var gs=await db().collection('gallery').where('active','!=',false).limit(120).get(); state.gallery=gs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.gallery||[]).length) state.gallery=[]; }
+      try { var pub=await db().collection('settings').doc('public').get(); var pd=pub.exists?pub.data():{}; state.announcements=Array.isArray(pd.announcements)?pd.announcements.filter(function(a){return a&&a.active!==false;}):[]; } catch(e){ if(!(state.announcements||[]).length) state.announcements=[]; }
+      try { var rs=await db().collection('companyReviews').where('status','==','approved').limit(8).get(); state.reviews=rs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.reviews||[]).length) state.reviews=[]; }
+      try { var ws=await db().collection('workers').where('active','==',true).limit(60).get(); state.workers=ws.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.workers||[]).length) state.workers=[]; }
       state.workerReviews=[];
       if((state.workers||[]).some(function(w){ return typeof w.ratingCount!=='number'; })){ try { var wr=await db().collection('workerReviews').where('status','==','approved').limit(300).get(); state.workerReviews=wr.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ state.workerReviews=[]; } }
       state.systemGallery=[
@@ -578,6 +740,7 @@
       var seen={}, merged=[];
       [].concat(state.gallery||[], state.systemGallery).forEach(function(g){ var url=g&& (g.imageUrl||g.image||g.img||g.url); if(!url||seen[url]) return; seen[url]=1; merged.push(g); });
       state.gallery=merged;
+      writePublicCache();
     }
     function renderCarousel(){ var c=el('heroCarousel'); var imgs=(state.gallery.length?state.gallery:[{imageUrl:'chatgpt.png',title:'Luxury picnic experiences',description:'Bespoke setups crafted with care.'},{imageUrl:'hero.png',title:'Beautiful event styling',description:'Request your reservation and discuss details privately.'}]).slice(0,5);
       c.innerHTML=imgs.map(function(it,i){var src=esc(fastImage(it.imageUrl||it.image||it.img||'chatgpt.png'));return '<div class="hero-slide'+(i===0?' active':'')+'"><img '+(i===0?'src="'+src+'" fetchpriority="high"':'data-src="'+src+'"')+' alt="'+esc(it.title||'UTAKAH')+'" decoding="async"><div class="hero-copy"><span class="eyebrow">UTAKAH Events</span><h2>Welcome, '+esc((state.profile&&state.profile.fullName)||'Guest')+'</h2><p>'+esc(it.description||'Discover services, browse our gallery, and request your next experience. Pricing is confirmed privately with our team.')+'</p><a class="dash-cta" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a></div></div>';}).join('')+'<div class="hero-dots">'+imgs.map(function(_,i){return '<button aria-label="Slide '+(i+1)+'" class="'+(i===0?'active':'')+'" data-slide="'+i+'"></button>';}).join('')+'</div>';
@@ -924,8 +1087,60 @@
     }
     function getStarRating(containerId){ var c=el(containerId); if(!c) return 0; return +c._rating||0; }
 
-    async function boot(user){ state.user=user; state.profile=await ensureProfile(user,{}); loadNotifs(); renderNotifs(); el('authView').style.display='none'; el('dashView').style.display=''; el('mobileNav').style.display=''; el('welcomeTitle').textContent='Welcome, '+((state.profile.fullName||user.email||'Customer').split('@')[0]); try{ var d=new Date(); d.setDate(d.getDate()+5); var min=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(el('rmDate')) el('rmDate').min=min; }catch(_){} await Promise.all([loadPublicContent(), loadBookings()]); startBookingCountdownTicker(); renderContent(); renderProfile(); renderMessages(); renderReviews(); showPanel((location.hash||'#home').replace('#','')||'home'); if(state.active==='messages' || location.hash==='#messages') loadMessages(true); }
-    auth().onAuthStateChanged(function(user){ if(!user){ state.user=null; state.profile=null; state.notifs=[]; state.bookingStatus={}; closeNotifPanel(); var nb=el('custNotifBanner'); if(nb){ nb.hidden=true; nb.innerHTML=''; } hideTopSearch(); stopBookingsListener(); clearInterval(state.carouselTimer); el('dashView').style.display='none'; el('mobileNav').style.display='none'; el('authView').style.display=''; return; } var next=''; try{next=new URLSearchParams(location.search).get('next')||'';}catch(_){} if(next && /^\/(?!\/)/.test(next)){ location.replace(next); return; } boot(user).catch(function(e){console.error(e); notice('authNotice', fbError(e), 'err');}); });
+    function updateWelcomeText(){ var w=el('welcomeTitle'); if(w) w.textContent='Welcome, '+displayNameOf(state.profile,state.user); }
+    function showDashboardShell(user,profile){
+      state.user=user; state.profile=profile||profileFromUser(user);
+      document.body.classList.remove('auth-mode');
+      var av=el('authView'); if(av) av.style.display='none';
+      var dv=el('dashView'); if(dv) dv.style.display='';
+      var mn=el('mobileNav'); if(mn) mn.style.display='';
+      updateWelcomeText();
+    }
+    async function boot(user,opts){
+      if(!user) return;
+      if(state.bootUid===user.uid) return;
+      state.bootUid=user.uid;
+      opts=opts||{};
+      var extra=opts.profile||state.pendingSignup||{};
+      state.pendingSignup=null;
+      var initial=Object.assign({},profileFromUser(user,extra),readCachedProfile(user.uid)||{},extra);
+      showDashboardShell(user,initial);
+      loadNotifs(); renderNotifs();
+      try{ renderProfile(); }catch(_){}
+      try{ renderMessages(); renderReviews(); }catch(_){}
+      try{ var d=new Date(); d.setDate(d.getDate()+5); var min=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(el('rmDate')) el('rmDate').min=min; }catch(_){}
+      showPanel((location.hash||'#home').replace('#','')||'home');
+      var publicCache=readPublicCache();
+      if(publicCache){ try{ applyPublicCache(publicCache); renderContent(); }catch(_){} }
+      hideAuthSplash(250);
+      ensureProfile(user,extra).then(function(p){
+        state.profile=p; updateWelcomeText();
+        try{ renderProfile(); }catch(_){}
+      }).catch(function(e){ console.warn('profile hydrate',e); });
+      loadPublicContent().then(function(){ try{ renderContent(); }catch(_){} }).catch(function(e){ console.warn('content load',e); try{ renderContent(); }catch(_){} });
+      loadBookings().catch(function(e){ console.warn('bookings load',e); });
+      startBookingCountdownTicker();
+      if((location.hash||'')==='#messages') loadMessages(true);
+    }
+    auth().onAuthStateChanged(function(user){
+      if(!user){
+        state.user=null; state.profile=null; state.bootUid=null; state.pendingSignup=null; state.notifs=[]; state.bookingStatus={};
+        closeNotifPanel();
+        var nb=el('custNotifBanner'); if(nb){ nb.hidden=true; nb.innerHTML=''; }
+        hideTopSearch(); stopBookingsListener(); clearInterval(state.carouselTimer);
+        var dv=el('dashView'); if(dv) dv.style.display='none';
+        var mn=el('mobileNav'); if(mn) mn.style.display='none';
+        var av=el('authView'); if(av) av.style.display='';
+        document.body.classList.add('auth-mode');
+        hideAuthSplash();
+        return;
+      }
+      var next=''; try{next=new URLSearchParams(location.search).get('next')||'';}catch(_){}
+      if(next && /^\/(?!\/)/.test(next)){ hideAuthSplash(); location.replace(next); return; }
+      if(state.bootUid===user.uid){ hideAuthSplash(120); return; }
+      showAuthSplash('Welcome back','Opening your dashboard.');
+      boot(user,{}).catch(function(e){ console.error(e); state.bootUid=null; hideAuthSplash(); notice('authNotice', fbError(e), 'err'); });
+    });
 
     function doLogout(e){ if(e) e.preventDefault(); auth().signOut().then(function(){ location.href='/'; }).catch(function(){ location.href='/'; }); }
     document.body.addEventListener('click',async function(e){
@@ -1159,6 +1374,7 @@ var cb=e.target.closest('[data-cancel-booking]');
         var chosen=new Date(eventDate+'T00:00:00'), min=new Date(); min.setHours(0,0,0,0); min.setDate(min.getDate()+5);
         if(chosen<min){ notice('resModalNotice','Reservations can be requested from 5 days ahead.','err'); return; }
         var prof=state.profile||{}; var phone=prof.phone||''; var phoneNorm=normPhone(phone);
+        if(phoneNorm.length<9){ try{ prof=await ensureProfile(state.user,{}); state.profile=prof; phone=prof.phone||''; phoneNorm=normPhone(phone); }catch(_){} }
         if(phoneNorm.length<9){ notice('resModalNotice','Please add your phone number in Profile first so we can contact you.','err'); return; }
         var bookingRef=generateBookingRef(); var now=firebase.firestore.Timestamp.now(); var uid=state.user.uid;
         var guestsValue=guests!==''?parseInt(guests,10):null;
@@ -1185,7 +1401,11 @@ var cb=e.target.closest('[data-cancel-booking]');
     };
 
     var __origBoot=boot;
-    boot=async function(user){ await __origBoot(user); if(window.__openReserveAfterBoot){ window.__openReserveAfterBoot=false; var svc=''; try{svc=new URLSearchParams(location.search).get('service')||'';}catch(_){} setTimeout(function(){ openResModal(svc || window.__openReserveService || ''); }, 150); } };
+    boot=async function(user,opts){ await __origBoot(user,opts); if(window.__openReserveAfterBoot){ window.__openReserveAfterBoot=false; var svc=''; try{svc=new URLSearchParams(location.search).get('service')||'';}catch(_){} setTimeout(function(){ openResModal(svc || window.__openReserveService || ''); }, 150); } };
+  })();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', __utkStart);
+  else __utkStart();
   })();
   </script>
 

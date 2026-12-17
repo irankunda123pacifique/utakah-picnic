@@ -662,17 +662,21 @@
               <span class="field-error" id="fullNameError" role="alert">Please enter your full name.</span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="phoneGroup">
               <label for="phone">Phone Number <span class="required-star" aria-hidden="true">*</span></label>
-              <input type="tel" id="phone" name="phone" placeholder="+254 7XX XXX XXX" required autocomplete="tel" />
+              <input type="tel" id="phone" name="phone" placeholder="078 000 0000" required autocomplete="tel" />
               <span class="field-error" id="phoneError" role="alert">Please enter a valid phone number (min. 9 digits).</span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" id="whatsappGroup">
               <label for="whatsapp">WhatsApp Number <span class="required-star" aria-hidden="true">*</span></label>
-              <input type="tel" id="whatsapp" name="whatsapp" placeholder="+254 7XX XXX XXX" required autocomplete="tel" />
+              <input type="tel" id="whatsapp" name="whatsapp" placeholder="078 000 0000" required autocomplete="tel" />
               <span class="field-hint">We'll send confirmation details here</span>
               <span class="field-error" id="whatsappError" role="alert">Please enter a valid WhatsApp number (min. 9 digits).</span>
+            </div>
+
+            <div class="form-group full" id="phoneProfileNote" style="display:none">
+              <span class="field-hint" style="font-size:.9rem"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> We'll contact you on the phone number saved in your account: <strong id="phoneProfileValue"></strong></span>
             </div>
 
             <div class="form-group full">
@@ -950,7 +954,21 @@
       }
       try { sessionStorage.removeItem('utakah_res_redirect'); } catch(_){}
       if(user){
-        try { window.db.collection('users').doc(user.uid).get().then(function(s){ var p=s.exists?s.data():{}; if(p.fullName && !document.getElementById('fullName').value) document.getElementById('fullName').value=p.fullName; if(p.phone && !document.getElementById('phone').value) document.getElementById('phone').value=p.phone; if(p.phone && !document.getElementById('whatsapp').value) document.getElementById('whatsapp').value=p.phone; if((p.email||user.email) && !document.getElementById('email').value) document.getElementById('email').value=p.email||user.email; }).catch(function(){}); } catch(_){}
+        try { window.db.collection('users').doc(user.uid).get().then(function(s){
+          var p=s.exists?s.data():{};
+          if(p.fullName && !document.getElementById('fullName').value) document.getElementById('fullName').value=p.fullName;
+          if((p.email||user.email) && !document.getElementById('email').value) document.getElementById('email').value=p.email||user.email;
+          var ph=String(p.phone||'').trim();
+          if(!ph){ try{ var c=JSON.parse(localStorage.getItem('utakah_profile_'+user.uid)||'null'); if(c&&c.phone) ph=String(c.phone).trim(); }catch(_){} }
+          if(ph){ document.getElementById('phone').value=ph; document.getElementById('whatsapp').value=ph; }
+          if(ph && normalisePhone(ph).length>=9){
+            var pg=document.getElementById('phoneGroup'), wg=document.getElementById('whatsappGroup'), note=document.getElementById('phoneProfileNote'), val=document.getElementById('phoneProfileValue');
+            if(pg) pg.style.display='none';
+            if(wg) wg.style.display='none';
+            if(val) val.textContent=ph;
+            if(note) note.style.display='';
+          }
+        }).catch(function(){}); } catch(_){}
         try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; } } } } catch(_){}
       }
     }); }

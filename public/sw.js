@@ -7,7 +7,7 @@
  *  - Everything else: Network-first
  */
 
-const CACHE_NAME = 'utakah-v43-single-search-update-001';
+const CACHE_NAME = 'utakah-v45-phone-whatsapp-001';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to pre-cache on install. Every entry must exist — cache.addAll() is
