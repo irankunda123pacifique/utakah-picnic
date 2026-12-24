@@ -39,7 +39,7 @@
     btn.id = 'utakahGlobalInstallBtn';
     btn.type = 'button';
     btn.className = 'utakah-global-install-btn';
-    btn.setAttribute('aria-label', 'Install or download UTAKAH app');
+    btn.setAttribute('aria-label', 'Install or download Sorella Picnics app');
     btn.innerHTML = '<span class="utakah-gi" aria-hidden="true">⬇</span><span class="utakah-gl">Get App</span>';
     btn.style.display = 'none';
     document.body.appendChild(btn);
@@ -50,7 +50,7 @@
     if (isStandalone()) { btn.style.display = 'none'; return; }
     btn.style.display = 'inline-flex';
     var span = btn.querySelector('.utakah-gl') || btn.querySelector('span');
-    if (isInstallable()) { if (span) span.textContent = 'Install App'; btn.className = 'utakah-global-install-btn ready'; btn.title='Install UTAKAH on your device'; }
+    if (isInstallable()) { if (span) span.textContent = 'Install App'; btn.className = 'utakah-global-install-btn ready'; btn.title='Install Sorella Picnics on your device'; }
     else { if (span) span.textContent = 'Download App'; btn.className = 'utakah-global-install-btn'; btn.title='Download / install instructions'; }
   }
   function onPrompt(e) {
@@ -103,12 +103,12 @@
     registerSW: registerSW,
     on: function (fn) { if (typeof fn === 'function') listeners.push(fn); return api; },
     downloadHelp: function () {
-      if (isStandalone()) return 'UTAKAH is already installed and running as an app.';
+      if (isStandalone()) return 'Sorella Picnics is already installed and running as an app.';
       if (isInstallable()) return 'Install is available now. Tap Install App.';
       var p = platform();
       if (p === 'ios') return 'iPhone/iPad: Safari does not show an automatic install prompt. Tap Share (square with arrow), then “Add to Home Screen”.';
       if (p === 'android') return 'Android: if Install App does not appear, open the browser menu (⋮) and tap “Install app” or “Add to Home screen”. Make sure you are using Chrome/Edge over HTTPS.';
-      return 'Desktop: use the browser install icon in the address bar, or menu → “Install UTAKAH / Install app”. If unavailable, reload the page and wait a few seconds.';
+      return 'Desktop: use the browser install icon in the address bar, or menu → “Install Sorella Picnics / Install app”. If unavailable, reload the page and wait a few seconds.';
     }
   };
   global.UtakahInstall = api;
