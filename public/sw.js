@@ -7,7 +7,7 @@
  *  - Everything else: Network-first
  */
 
-const CACHE_NAME = 'utakah-v45-phone-whatsapp-001';
+const CACHE_NAME = 'sorella-v1-brand-refresh-001';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to pre-cache on install. Every entry must exist — cache.addAll() is
