@@ -1,5 +1,5 @@
 ﻿/**
- * Sorella Picnics Service Worker v1.0
+ * SORELLA PICNICS Service Worker v1.0
  * Strategy:
  *  - Static assets (CSS, JS, images): Cache-first with background revalidation
  *  - Navigation (HTML): Network-first, fall back to offline.html
@@ -7,7 +7,7 @@
  *  - Everything else: Network-first
  */
 
-const CACHE_NAME = 'sorella-v2-brand-refresh-002';
+const CACHE_NAME = 'sorella-v3-content-only-001';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to pre-cache on install. Every entry must exist — cache.addAll() is
@@ -22,8 +22,8 @@ const PRECACHE_URLS = [
   '/bookings.html',
   '/track.html',
   '/install.html',
-  '/download/UTAKAH-App.html',
-  '/download/UTAKAH-Install.url',
+  '/download/SORELLA PICNICS-App.html',
+  '/download/SORELLA PICNICS-Install.url',
   '/styles.css',
   '/home.css',
   '/app.js',
@@ -35,7 +35,7 @@ const PRECACHE_URLS = [
   '/js/app-update.js',
   '/js/utakah-install-sdk.js',
   '/js/utakah-media.js',
-  '/sorella-mark.svg',
+  '/logo.jfif',
   '/mainimage.jpg',
   '/icon-192.svg',
   '/icon-512.svg',
