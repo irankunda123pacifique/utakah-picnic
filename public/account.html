@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#1e3a2f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <meta name="apple-mobile-web-app-title" content="Sorella">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customer Dashboard — UTAKAH Events & Experiences</title>
-  <meta name="description" content="Your UTAKAH customer dashboard: discover experiences, manage reservations, messages, reviews, and profile." />
+  <title>Customer Dashboard — Sorella Picnics</title>
+  <meta name="description" content="Your Sorella Picnics customer dashboard: discover experiences, manage reservations, messages, reviews, and profile." />
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,7 +27,7 @@
   <script defer src="/firebase-config.js"></script>
   <script defer src="/js/utakah-media.js"></script>
   <style>
-    :root{--dash-bg:#f8f6f0;--dash-card:#fff;--dash-forest:#1e3a2f;--dash-gold:#a37c4c;--dash-muted:#6b6258;--dash-border:rgba(30,58,47,.12);--dash-radius:18px;--dash-shadow:0 12px 34px rgba(30,58,47,.08);}
+    :root{--dash-bg:#f8f6f0;--dash-card:#fff;--dash-forest:#2b2024;--dash-gold:#c5a77c;--dash-muted:#6b6258;--dash-border:rgba(73,54,61,.12);--dash-radius:18px;--dash-shadow:0 12px 34px rgba(43,32,36,.08);}
     body{background:var(--dash-bg);margin:0;font-family:Outfit,sans-serif;color:#181614;}
     .dash-shell{min-height:100vh;display:grid;grid-template-columns:260px 1fr;}
     .dash-sidebar{background:linear-gradient(180deg,#173126,#234437);color:#fff;padding:20px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px;}
@@ -132,9 +132,9 @@
     .field{margin:10px 0;} .field label{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dash-muted);margin-bottom:5px;}
     .field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid #d8d1c6;border-radius:10px;font:inherit;}
     .notice{display:none;padding:10px 12px;border-radius:10px;margin:10px 0;font-size:.92rem;}.notice.show{display:block;}.notice.err{background:#fdeeee;color:#8b2e2e;}.notice.ok{background:#eef6ef;color:#1f5a3d;}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:22px 0 18px;padding:5px;background:#f3efe8;border:1px solid rgba(30,58,47,.08);border-radius:14px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:22px 0 18px;padding:5px;background:#f3efe8;border:1px solid rgba(43,32,36,.08);border-radius:14px}
     .tab{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border-radius:10px;border:0;background:transparent;color:#5d574e;cursor:pointer;font:600 .92rem Outfit,sans-serif;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
-    .tab[aria-selected="true"]{background:#fff;color:var(--dash-forest);box-shadow:0 4px 14px rgba(30,58,47,.12)}
+    .tab[aria-selected="true"]{background:#fff;color:var(--dash-forest);box-shadow:0 4px 14px rgba(73,54,61,.12)}
     #authView .auth-card .field{margin:0 0 14px;gap:7px}
     #authView .auth-card .field label{font-size:.73rem;letter-spacing:.08em;color:#5d574e !important;margin-bottom:0}
     #authView .auth-card .field input{background:#fbfaf7 !important;border:1px solid #d9d1c4 !important;border-radius:12px !important;padding:13px 15px !important;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
@@ -195,7 +195,7 @@
     .rate-stars{display:flex;gap:4px;font-size:1.5rem;color:#d1d5db;cursor:pointer;margin-top:10px;letter-spacing:1px;user-select:none}
     .msg-shell{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;min-height:560px}
     .msg-sidebar,.msg-main{background:#fff;border:1px solid rgba(30,58,47,.1);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(30,58,47,.05)}
-    .msg-side-head{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px;border-bottom:1px solid rgba(30,58,47,.08)}
+    .msg-side-head{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px;border-bottom:1px solid rgba(43,32,36,.08)}
     .msg-search{padding:10px 14px;border-bottom:1px solid rgba(30,58,47,.06)}
     .msg-search input,.msg-compose input{width:100%;padding:11px 12px;border:1px solid rgba(30,58,47,.14);border-radius:12px;font:inherit}
     .msg-conv-list{max-height:430px;overflow:auto}
@@ -207,12 +207,12 @@
     .msg-dot{width:9px;height:9px;border-radius:50%;background:var(--dash-gold)}
     .msg-avatar{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--dash-forest),var(--dash-forest-2));color:#fff;font-weight:700;flex:0 0 auto}
     .msg-avatar.lg{width:44px;height:44px}.msg-avatar.sm{width:30px;height:30px;font-size:.8rem}
-    .msg-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(30,58,47,.08);background:linear-gradient(180deg,#fff,#fbfaf7)}
+    .msg-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(43,32,36,.08);background:linear-gradient(180deg,#fff,#fbfaf7)}
     .msg-thread{height:390px;overflow:auto;padding:16px;background:linear-gradient(180deg,#faf8f3,#f4f1ea)}
     .msg-empty{display:grid;place-items:center;text-align:center;gap:8px;height:100%;padding:24px}
     .msg-row{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end}
     .msg-row.mine{flex-direction:row-reverse}
-    .msg-bubble{max-width:min(78%,560px);padding:10px 12px;border-radius:16px;background:#fff;border:1px solid rgba(30,58,47,.08);box-shadow:0 4px 14px rgba(30,58,47,.04)}
+    .msg-bubble{max-width:min(78%,560px);padding:10px 12px;border-radius:16px;background:#fff;border:1px solid rgba(43,32,36,.08);box-shadow:0 4px 14px rgba(30,58,47,.04)}
     .msg-row.mine .msg-bubble{background:var(--dash-forest);color:#fff;border-color:transparent;border-bottom-right-radius:6px}
     .msg-row.theirs .msg-bubble{border-bottom-left-radius:6px}
     .msg-meta{font-size:.78rem;margin-bottom:4px;opacity:.9}
@@ -221,7 +221,7 @@
     .msg-time,.msg-status{font-size:.72rem;opacity:.75;margin-top:6px}
     .msg-row.mine .msg-time,.msg-row.mine .msg-status{color:rgba(255,255,255,.82)}
     .msg-attach img{max-width:220px;max-height:220px;border-radius:12px;display:block;margin-top:8px;border:1px solid rgba(0,0,0,.06)}
-    .msg-compose{display:flex;gap:8px;align-items:center;padding:12px;border-top:1px solid rgba(30,58,47,.08);background:#fff}
+    .msg-compose{display:flex;gap:8px;align-items:center;padding:12px;border-top:1px solid rgba(43,32,36,.08);background:#fff}
     .msg-compose .btn{white-space:nowrap}
     .msg-attach-preview{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#f7f4ed;border-top:1px solid rgba(30,58,47,.06);font-size:.88rem}
     @media(max-width:900px){.msg-shell{grid-template-columns:1fr}.msg-thread{height:320px}.msg-conv-list{max-height:180px}}
@@ -241,7 +241,7 @@
 <body class="auth-mode">
   <div id="authLoading" class="auth-loading" role="status" aria-live="polite">
     <div class="auth-loading-card">
-      <div class="auth-loading-logo"><img src="/logo.jfif" alt="UTAKAH"></div>
+      <div class="auth-loading-logo"><img src="/logo.jfif" alt="Sorella Picnics"></div>
       <div class="auth-spinner" aria-hidden="true"></div>
       <strong id="authLoadingTitle">Checking your session…</strong>
       <span id="authLoadingText">Signing you in automatically if you are already a member.</span>
@@ -252,10 +252,10 @@
   <div id="authView" class="auth-wrap">
     <div class="auth-shell">
       <aside class="auth-visual" aria-hidden="true">
-        <a class="dash-brand" href="/" tabindex="-1"><span class="dash-brand-mark"><img src="/logo.jfif" alt=""></span><span>UTAKAH EVENTS</span></a>
+        <a class="dash-brand" href="/" tabindex="-1"><span class="dash-brand-mark"><img src="/logo.jfif" alt=""></span><span>SORELLA PICNICS</span></a>
         <div>
           <h2>Every celebration, beautifully organised.</h2>
-          <p>Your private space to request reservations, follow updates, and speak directly with the UTAKAH team.</p>
+          <p>Your private space to plan Sorella experiences, manage reservations, follow updates and message our team.</p>
           <ul class="auth-points">
             <li><i class="fa-solid fa-calendar-check"></i> Track every reservation request</li>
             <li><i class="fa-solid fa-comments"></i> Message the team privately</li>
@@ -266,8 +266,8 @@
       </aside>
       <div class="auth-card">
         <div class="auth-head">
-          <a class="dash-brand" href="/"><span class="dash-brand-mark"><img src="/logo.jfif" alt="UTAKAH"></span><span>UTAKAH EVENTS</span></a>
-          <form class="site-search" data-site-search role="search" aria-label="Search UTAKAH">
+          <a class="dash-brand" href="/"><span class="dash-brand-mark"><img src="/logo.jfif" alt="Sorella Picnics"></span><span>SORELLA PICNICS</span></a>
+          <form class="site-search" data-site-search role="search" aria-label="Search Sorella Picnics">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
             <input type="search" placeholder="Search" aria-label="Search experiences" autocomplete="off">
           </form>
@@ -308,7 +308,7 @@
 
   <div id="dashView" class="dash-shell" style="display:none">
     <aside class="dash-sidebar">
-      <a class="dash-brand" href="https://utakah-picnic.web.app/"><span class="dash-brand-mark"><img src="/logo.jfif" alt="UTAKAH"></span><span>UTAKAH EVENTS</span></a>
+      <a class="dash-brand" href="https://utakah-picnic.web.app/"><span class="dash-brand-mark"><img src="/logo.jfif" alt="Sorella Picnics"></span><span>SORELLA PICNICS</span></a>
       <nav class="dash-nav" aria-label="Customer dashboard">
         <a href="#home" data-panel="home" class="active"><i class="fa-solid fa-house"></i> Home</a>
         <a href="#" data-open-reservation-modal style="background:rgba(163,124,76,.22);color:#fff"><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a>
@@ -324,7 +324,7 @@
     </aside>
     <main class="dash-main">
       <div class="dash-top">
-        <div class="dash-hello"><h1 id="welcomeTitle">Welcome</h1><p id="welcomeSub">Discover UTAKAH experiences and manage your requests in one place.</p></div>
+        <div class="dash-hello"><h1 id="welcomeTitle">Welcome</h1><p id="welcomeSub">Discover Sorella experiences and manage your requests in one place.</p></div>
         <div class="dash-top-tools">
           <div class="dash-search">
             <i class="fa-solid fa-magnifying-glass" style="color:#a37c4c"></i>
@@ -353,11 +353,11 @@
           <div class="card"><h2>Announcements & Offers</h2><div id="homeAnnouncements"><p class="muted">Loading updates…</p></div></div>
         </div>
         <div class="card" style="margin-top:16px"><h2>Gallery Preview</h2><div id="homeGallery" class="grid grid-3" style="margin-top:12px"></div></div>
-        <div class="card" style="margin-top:16px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap"><div><h2 style="margin:0 0 4px">Get the UTAKAH app</h2><p class="muted" style="margin:0">Install UTAKAH on your phone for quicker access. On Android you can also download the APK.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="dashInstallAppBtn">Install app</button><a class="btn" href="/install.html">Install help</a></div></div>
+        <div class="card" style="margin-top:16px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap"><div><h2 style="margin:0 0 4px">Get the Sorella app</h2><p class="muted" style="margin:0">Install Sorella on your phone for quicker access. On Android you can also download the APK.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="dashInstallAppBtn">Install app</button><a class="btn" href="/install.html">Install help</a></div></div>
         <div class="card" style="margin-top:16px"><h2>Customer Testimonials</h2><div id="homeTestimonials"><p class="muted">Approved customer reviews appear here.</p></div></div>
       </section>
 
-      <section id="panel-services" class="panel"><div class="card"><h2>Explore Services</h2><p class="muted">Browse active services published by UTAKAH. Prices are discussed privately after you request a reservation.</p></div><div id="servicesList" class="services-pair" style="margin-top:16px"></div></section>
+      <section id="panel-services" class="panel"><div class="card"><h2>Explore Services</h2><p class="muted">Browse active experiences published by Sorella Picnics. Prices are discussed privately after you request a reservation.</p></div><div id="servicesList" class="services-pair" style="margin-top:16px"></div></section>
       <section id="panel-gallery" class="panel"><div class="card"><h2>Company Gallery</h2><p class="muted">Photographs uploaded by the administrator. Tap an image to view full size.</p></div><div id="galleryList" class="grid grid-3" style="margin-top:16px"></div></section>
       <section id="panel-reservations" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2>My Reservations</h2><p class="muted" style="margin-bottom:0">Create a reservation request here and track status, admin feedback, and decisions. Reservations can be requested from 5 days ahead.</p></div><a class="btn primary" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Create Reservation</a></div></div>
         <div id="bookingFilters" class="booking-filters" aria-label="Filter reservations by status">
@@ -369,7 +369,7 @@
         <div id="reservationsList"></div>
         <div class="card" id="feedbackCard" style="margin-top:16px;box-shadow:none;border-style:dashed">
           <h3 style="margin:0 0 6px"><i class="fa-regular fa-comment-dots"></i> Share your feeling, idea or problem</h3>
-          <p class="muted" style="margin:0 0 10px;font-size:.9rem">This goes privately to UTAKAH administration and appears in your Messages conversation, so the team can follow up.</p>
+          <p class="muted" style="margin:0 0 10px;font-size:.9rem">This goes privately to Sorella Picnics and appears in your Messages conversation, so the team can follow up.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
             <select id="feedbackType" style="padding:10px 12px;border:1px solid var(--dash-border);border-radius:10px;font:inherit"><option value="Feeling">My feeling</option><option value="Idea">An idea</option><option value="Problem">A problem</option></select>
             <button class="btn primary" type="button" id="feedbackSendBtn"><i class="fa-solid fa-paper-plane"></i> Send to admin</button>
@@ -380,7 +380,7 @@
       </section>
       <section id="panel-messages" class="panel"><div class="card"><h2>Messages</h2><p class="muted">Private messages are linked to your reservations. Select a reservation below to view/send private messages with the administrator.</p></div><div id="messagesArea" style="margin-top:16px"></div></section>
       <section id="panel-reviews" class="panel"><div class="card"><h2>My Reviews</h2><p class="muted">Rate the company, a specific service, or a worker at any time. Reviews are saved as pending and published after moderation.</p></div><div id="reviewsArea" style="margin-top:16px"></div></section>
-      <section id="panel-workers" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2>Explore Workers</h2><p class="muted" style="margin-bottom:0">Browse active UTAKAH workers by specialization and rating. You can rate any worker at any time; completed reservations help us verify the feedback.</p></div></div></div><div id="workersList" class="grid grid-3" style="margin-top:16px"></div></section>
+      <section id="panel-workers" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2>Explore Workers</h2><p class="muted" style="margin-bottom:0">Meet the Sorella event team and explore available specialists. You can rate any worker at any time; completed reservations help us verify the feedback.</p></div></div></div><div id="workersList" class="grid grid-3" style="margin-top:16px"></div></section>
       <section id="panel-profile" class="panel"><div class="card"><h2>My Profile</h2><div id="profileArea"></div></div></section>
     </main>
   </div>
@@ -432,17 +432,17 @@
     <button data-panel="profile"><i class="fa-solid fa-user"></i>Profile</button>
   </nav>
 
-  <footer class="site-social-footer" aria-label="UTAKAH social media">
+  <footer class="site-social-footer" aria-label="Sorella Picnics social media">
     <div style="max-width:1100px;margin:0 auto;padding:18px 14px 86px;text-align:center">
-      <div style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:#1e3a2f;margin-bottom:6px">Follow UTAKAH Events</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:#1e3a2f;margin-bottom:6px">Follow Sorella Picnics</div>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 8px">
         <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:#1877f2;color:#fff;text-decoration:none"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;text-decoration:none"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://www.instagram.com/sorellapicnics/" target="_blank" rel="noopener" aria-label="Instagram" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;text-decoration:none"><i class="fa-brands fa-instagram"></i></a>
         <a href="https://x.com" target="_blank" rel="noopener" aria-label="X" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:#111;color:#fff;text-decoration:none"><i class="fa-brands fa-x-twitter"></i></a>
         <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:#ff0000;color:#fff;text-decoration:none"><i class="fa-brands fa-youtube"></i></a>
-        <a href="https://wa.me/250798644524" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:#25d366;color:#fff;text-decoration:none"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="https://wa.me/250795140786" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:#25d366;color:#fff;text-decoration:none"><i class="fa-brands fa-whatsapp"></i></a>
       </div>
-      <div style="font-size:.84rem;color:#6b6258">&copy; <span id="dashYear"></span> UTAKAH Events &amp; Experiences · <a href="/" style="color:#a37c4c">Home</a> · <a href="/account.html?openReserve=1" style="color:#a37c4c">Reserve</a></div>
+      <div style="font-size:.84rem;color:#6b6258">&copy; <span id="dashYear"></span> Sorella Picnics · <a href="/" style="color:#a37c4c">Home</a> · <a href="/account.html?openReserve=1" style="color:#a37c4c">Reserve</a></div>
     </div>
   </footer>
 
@@ -472,7 +472,7 @@
     function notice(id,msg,type){var n=el(id);if(!n)return;n.textContent=msg||'';n.className='notice show '+(type==='ok'?'ok':'err');}
     function clearNotices(){el('authNotice').className='notice';el('authOk').className='notice';}
     function fbError(err){var c=err&&err.code||''; if(c.indexOf('auth/invalid-credential')===0||c==='auth/wrong-password'||c==='auth/user-not-found') return 'Email or password is incorrect.'; if(c==='auth/email-already-in-use') return 'An account with that email already exists.'; if(c==='auth/invalid-email') return 'Please enter a valid email address.'; if(c==='auth/missing-email') return 'Enter your email (or username that resolves to an email) first.'; if(c==='auth/user-disabled') return 'This account has been disabled.'; if(c==='auth/too-many-requests') return 'Too many attempts. Please wait a few minutes and try again.'; if(c==='auth/unauthorized-continue-uri'||c==='auth/invalid-continue-uri'||c==='auth/missing-continue-uri') return 'Password reset link settings are not configured correctly in Firebase. Contact support.'; if(c==='auth/configuration-not-found'||c==='auth/operation-not-allowed') return 'Email/Password or password reset is not enabled in Firebase Authentication (Console > Authentication > Sign-in method / Templates).'; if(c==='permission-denied') return 'Permission denied by Firestore rules.'; return (err&&err.message)||'Something went wrong.';}
-    function setAuthTab(login){ var lf=el('loginForm'), rf=el('registerForm'); if(lf) lf.style.display=login?'':'none'; if(rf) rf.style.display=login?'none':''; var tl=el('tabLogin'), tr=el('tabRegister'); if(tl) tl.setAttribute('aria-selected',login?'true':'false'); if(tr) tr.setAttribute('aria-selected',login?'false':'true'); var head=document.querySelector('#authView .auth-card > h1'), sub=el('authSubtitle'); if(head) head.textContent=login?'Welcome back':'Create your account'; if(sub) sub.textContent=login?'Sign in to manage your reservations, messages, and reviews.':'Join UTAKAH to request reservations and follow every update.'; clearNotices(); }
+    function setAuthTab(login){ var lf=el('loginForm'), rf=el('registerForm'); if(lf) lf.style.display=login?'':'none'; if(rf) rf.style.display=login?'none':''; var tl=el('tabLogin'), tr=el('tabRegister'); if(tl) tl.setAttribute('aria-selected',login?'true':'false'); if(tr) tr.setAttribute('aria-selected',login?'false':'true'); var head=document.querySelector('#authView .auth-card > h1'), sub=el('authSubtitle'); if(head) head.textContent=login?'Welcome back':'Create your account'; if(sub) sub.textContent=login?'Sign in to manage your reservations, messages, and reviews.':'Join Sorella Picnics to plan your experience and follow every update.'; clearNotices(); }
     var PROFILE_CACHE_PREFIX='utakah_profile_', UNAME_EMAIL_CACHE='utakah_username_emails';
     function cacheProfile(uid,p){ if(!uid||!p) return; try{ var copy={}; Object.keys(p).forEach(function(k){ var v=p[k]; if(v&&typeof v==='object'&&(v.seconds!==undefined||v._methodName)) return; copy[k]=v; }); localStorage.setItem(PROFILE_CACHE_PREFIX+uid,JSON.stringify(copy)); }catch(_){} }
     function readCachedProfile(uid){ try{ return JSON.parse(localStorage.getItem(PROFILE_CACHE_PREFIX+uid)||'null'); }catch(_){ return null; } }
@@ -540,7 +540,7 @@
       var svc=b.service?(' ('+b.service+')'):'';
       var note=String(b.adminFeedback||b.lastAdminNote||'').trim();
       var n={reservationId:String(b.reservationId||b.id||''),bookingRef:b.bookingRef||'',status:cur,action:''};
-      if(cur==='completed'){ n.title='Reservation completed'; n.message=ref+svc+' is complete. Rate UTAKAH and your worker(s) now.'; n.action='rate'; }
+      if(cur==='completed'){ n.title='Reservation completed'; n.message=ref+svc+' is complete. Rate Sorella Picnics and your worker(s) now.'; n.action='rate'; }
       else if(cur==='approved'||cur==='confirmed'){ n.title='Reservation '+statusText(cur).toLowerCase(); n.message=ref+svc+' is '+statusText(cur).toLowerCase()+'. We look forward to your event.'; n.action='reservations'; }
       else if(cur==='rejected'||cur==='cancelled'){ n.title='Reservation '+statusText(cur).toLowerCase(); n.message=ref+svc+' was '+statusText(cur).toLowerCase()+(note?'. Note: '+note:'.'); }
       else { n.title='Reservation updated'; n.message=ref+svc+' is now '+statusText(cur)+'.'; n.action='reservations'; }
@@ -598,7 +598,7 @@
         title.textContent=nm;
         body.innerHTML='<img class="item-detail-img" src="'+esc(fastImage(s.imageUrl||s.image||'hero.png'))+'" alt="'+esc(nm)+'" loading="lazy" decoding="async">'+
           '<div class="item-detail-meta"><span class="pill">'+esc(s.category||'Experience')+'</span><span class="pill">'+esc(s.priceRange||s.price||'Price discussed privately')+'</span></div>'+
-          '<p class="muted" style="line-height:1.6;margin:0 0 8px">'+esc(s.description||'Contact UTAKAH for full details about this experience.')+'</p>'+
+          '<p class="muted" style="line-height:1.6;margin:0 0 8px">'+esc(s.description||'Contact Sorella Picnics for full details about this experience.')+'</p>'+
           '<div class="res-actions"><button class="btn primary" type="button" data-detail-reserve="'+esc(nm)+'">Reserve this service</button><button class="btn" type="button" data-close-item-modal>Close</button></div>';
       } else {
         var w=(state.workers||[]).filter(function(x){return String(x.id||x._id)===String(id);})[0];
@@ -726,8 +726,8 @@
         {imageUrl:'chatgpt.png',title:'Signature Experience',category:'System gallery'},
         {imageUrl:'hero.png',title:'Event Styling',category:'System gallery'},
         {imageUrl:'main-hero-image.jpg',title:'Featured Setup',category:'System gallery'},
-        {imageUrl:'gallery1.png',title:'UTAKAH Gallery',category:'System gallery'},
-        {imageUrl:'gallery2.png',title:'UTAKAH Gallery',category:'System gallery'},
+        {imageUrl:'gallery1.png',title:'Sorella Gallery',category:'System gallery'},
+        {imageUrl:'gallery2.png',title:'Sorella Gallery',category:'System gallery'},
         {imageUrl:'SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg',title:'Event Moment',category:'System gallery'},
         {imageUrl:'SaveClip.App_652678572_17964969255049674_4365298592662604547_n.jpg',title:'Event Moment',category:'System gallery'},
         {imageUrl:'SaveClip.App_655573242_18081283250373992_5678729420767959907_n.jpg',title:'Event Moment',category:'System gallery'},
@@ -761,7 +761,7 @@
       if(s.indexOf('birthday')>-1) return 'A festive setup for birthdays and milestones. Tap to reserve and personalize your celebration.';
       return 'Use this style as inspiration for your event. Tap Reserve to open the reservation form with this service preselected.';
     }
-    function galleryCard(g){ var svc=esc(g.serviceName||g.title||'Custom Event'); var title=esc(g.title||'UTAKAH Gallery'); var desc=esc(g.description||galleryDesc(g)); var cat=esc(g.category||'Inspiration'); return '<article class="gallery-card-d"><img loading="lazy" decoding="async" src="'+esc(fastImage(g.imageUrl||g.image||g.img||''))+'" alt="'+title+'" onclick="window.open(this.src,\'_blank\')"><div class="body"><strong>'+title+'</strong><div class="muted" style="font-size:.9rem">'+cat+'</div><div class="muted" style="margin-top:6px;line-height:1.45">'+desc+'</div><div style="margin-top:10px"><a class="btn primary" href="#" data-open-reservation-modal data-res-service="'+svc+'">Reserve this style</a></div></div></article>';}
+    function galleryCard(g){ var svc=esc(g.serviceName||g.title||'Custom Event'); var title=esc(g.title||'Sorella Gallery'); var desc=esc(g.description||galleryDesc(g)); var cat=esc(g.category||'Inspiration'); return '<article class="gallery-card-d"><img loading="lazy" decoding="async" src="'+esc(fastImage(g.imageUrl||g.image||g.img||''))+'" alt="'+title+'" onclick="window.open(this.src,\'_blank\')"><div class="body"><strong>'+title+'</strong><div class="muted" style="font-size:.9rem">'+cat+'</div><div class="muted" style="margin-top:6px;line-height:1.45">'+desc+'</div><div style="margin-top:10px"><a class="btn primary" href="#" data-open-reservation-modal data-res-service="'+svc+'">Reserve this style</a></div></div></article>';}
     function renderServicesList(){
       var q=(el('dashServiceSearch')&&el('dashServiceSearch').value||'').toLowerCase().trim();
       var rows=(state.services||[]).filter(function(s){ if(!q) return true; var hay=[s.name,s.title,s.description,s.category,s.type].filter(Boolean).join(' ').toLowerCase(); return hay.indexOf(q)!==-1; });
@@ -913,7 +913,7 @@
     function renderMessages(){
       var area=el('messagesArea'); if(!area) return;
       var c=state.conversation||{};
-      area.innerHTML='<div class="msg-shell"><div class="msg-sidebar"><div class="msg-side-head"><strong>Conversations</strong><span class="badge b-pending" id="msgUnreadBadge" style="display:none">0 new</span></div><div class="msg-search"><input id="msgSearch" placeholder="Search messages..." /></div><div class="msg-conv-list" id="msgConvList"><button class="msg-conv active" type="button"><span class="msg-avatar">U</span><span class="msg-conv-body"><strong>UTAKAH Administration</strong><span class="muted" id="msgConvPreview">'+esc(c.lastMessage||'Start a conversation about your reservation')+'</span></span><span class="msg-conv-meta"><span id="msgConvTime">'+fmtTs(c.lastMessageAt)+'</span><span class="msg-dot" id="msgConvDot" style="display:none"></span></span></button></div><div class="muted" style="padding:10px 12px;font-size:.82rem">Linked reservation: '+esc(c.bookingRef|| (state.bookings[0]&&state.bookings[0].bookingRef) || '—')+'</div></div><div class="msg-main"><div class="msg-head"><div style="display:flex;gap:10px;align-items:center"><span class="msg-avatar lg">U</span><div><strong>UTAKAH Administration</strong><div class="muted" style="font-size:.84rem">Private reservation & event support</div></div></div><button class="btn" type="button" id="msgRefreshBtn">Refresh</button></div><div class="msg-thread" id="msgThread"><p class="muted">Loading conversation...</p></div><div id="msgAttachPreview" class="msg-attach-preview" style="display:none"></div><form id="msgForm" class="msg-compose"><label class="btn" style="cursor:pointer" title="Attach event reference picture"><i class="fa-solid fa-paperclip"></i><input id="msgFile" type="file" accept="image/*" style="display:none"></label><input id="msgInput" placeholder="Write a message to administration..." maxlength="4000" autocomplete="off" /><button class="btn primary" id="msgSendBtn" type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button></form><div id="msgAttachUrlRow" style="display:none;padding:0 12px 10px;background:#fff"><input id="msgAttachUrl" placeholder="Optional: paste image URL if upload is unavailable" style="width:100%;padding:10px 12px;border:1px solid rgba(30,58,47,.14);border-radius:10px;font:inherit" /></div><div style="padding:0 12px 10px;background:#fff"><button type="button" class="btn" id="msgAttachUrlToggle" style="font-size:.82rem;padding:6px 10px">Use image URL instead</button></div><div id="msgNotice" class="notice" style="margin:0 12px 10px"></div></div></div>';
+      area.innerHTML='<div class="msg-shell"><div class="msg-sidebar"><div class="msg-side-head"><strong>Conversations</strong><span class="badge b-pending" id="msgUnreadBadge" style="display:none">0 new</span></div><div class="msg-search"><input id="msgSearch" placeholder="Search messages..." /></div><div class="msg-conv-list" id="msgConvList"><button class="msg-conv active" type="button"><span class="msg-avatar">U</span><span class="msg-conv-body"><strong>Sorella Teamistration</strong><span class="muted" id="msgConvPreview">'+esc(c.lastMessage||'Start a conversation about your reservation')+'</span></span><span class="msg-conv-meta"><span id="msgConvTime">'+fmtTs(c.lastMessageAt)+'</span><span class="msg-dot" id="msgConvDot" style="display:none"></span></span></button></div><div class="muted" style="padding:10px 12px;font-size:.82rem">Linked reservation: '+esc(c.bookingRef|| (state.bookings[0]&&state.bookings[0].bookingRef) || '—')+'</div></div><div class="msg-main"><div class="msg-head"><div style="display:flex;gap:10px;align-items:center"><span class="msg-avatar lg">U</span><div><strong>Sorella Teamistration</strong><div class="muted" style="font-size:.84rem">Private reservation & event support</div></div></div><button class="btn" type="button" id="msgRefreshBtn">Refresh</button></div><div class="msg-thread" id="msgThread"><p class="muted">Loading conversation...</p></div><div id="msgAttachPreview" class="msg-attach-preview" style="display:none"></div><form id="msgForm" class="msg-compose"><label class="btn" style="cursor:pointer" title="Attach event reference picture"><i class="fa-solid fa-paperclip"></i><input id="msgFile" type="file" accept="image/*" style="display:none"></label><input id="msgInput" placeholder="Write a message to administration..." maxlength="4000" autocomplete="off" /><button class="btn primary" id="msgSendBtn" type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button></form><div id="msgAttachUrlRow" style="display:none;padding:0 12px 10px;background:#fff"><input id="msgAttachUrl" placeholder="Optional: paste image URL if upload is unavailable" style="width:100%;padding:10px 12px;border:1px solid rgba(30,58,47,.14);border-radius:10px;font:inherit" /></div><div style="padding:0 12px 10px;background:#fff"><button type="button" class="btn" id="msgAttachUrlToggle" style="font-size:.82rem;padding:6px 10px">Use image URL instead</button></div><div id="msgNotice" class="notice" style="margin:0 12px 10px"></div></div></div>';
       bindMessageUi();
       renderThread();
     }
@@ -925,7 +925,7 @@
         var mine=m.senderRole==='customer';
         var att=m.attachmentUrl?'<div class="msg-attach"><a href="'+esc(m.attachmentUrl)+'" target="_blank" rel="noopener"><img src="'+esc(m.attachmentUrl)+'" alt="Attachment" loading="lazy"></a></div>':'';
         var status=mine?'<span class="msg-status">'+esc(msgStatus(m))+'</span>':'';
-        return '<div class="msg-row '+(mine?'mine':'theirs')+'"><span class="msg-avatar sm">'+(mine?esc(((state.profile&&state.profile.fullName)||'C').charAt(0).toUpperCase()):'U')+'</span><div class="msg-bubble"><div class="msg-meta"><strong>'+esc(mine?(state.profile&&state.profile.fullName||'You'):'UTAKAH Admin')+'</strong></div>'+(m.message?'<div class="msg-text">'+esc(m.message).replace(/\n/g,'<br>')+'</div>':'')+att+'<div class="msg-time">'+fmtTs(m.createdAt)+' '+status+'</div></div></div>';
+        return '<div class="msg-row '+(mine?'mine':'theirs')+'"><span class="msg-avatar sm">'+(mine?esc(((state.profile&&state.profile.fullName)||'C').charAt(0).toUpperCase()):'U')+'</span><div class="msg-bubble"><div class="msg-meta"><strong>'+esc(mine?(state.profile&&state.profile.fullName||'You'):'Sorella Team')+'</strong></div>'+(m.message?'<div class="msg-text">'+esc(m.message).replace(/\n/g,'<br>')+'</div>':'')+att+'<div class="msg-time">'+fmtTs(m.createdAt)+' '+status+'</div></div></div>';
       }).join('');
       t.scrollTop=t.scrollHeight;
       var prev=el('msgConvPreview'); if(prev) prev.textContent=(msgs[msgs.length-1]&&(msgs[msgs.length-1].message||'Photo attachment'))||'';
@@ -1013,9 +1013,9 @@
       var workers=(state.workers||[]).slice().sort(function(a,b){ return String(a.name||a.fullName||'').localeCompare(String(b.name||b.fullName||'')); });
       var latest=latestCompletedBooking();
       var inputStyle='width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--dash-border);border-radius:8px;font:inherit;background:#fff';
-      var html='<div class="card"><h2>Rate UTAKAH</h2><p class="muted">Choose what you want to rate — the company, a service, or a worker. You can rate at any time; a completed reservation is not required. Ratings are saved as pending and appear publicly after moderation.</p></div>';
+      var html='<div class="card"><h2>Rate Sorella Picnics</h2><p class="muted">Choose what you want to rate — the company, a service, or a worker. You can rate at any time; a completed reservation is not required. Ratings are saved as pending and appear publicly after moderation.</p></div>';
       html+='<div class="grid grid-3" style="margin-top:14px;align-items:start">';
-      html+='<div class="card review-rate-card"><h3>Rate the company</h3><p class="muted" style="font-size:.9rem">Overall experience with UTAKAH.</p><div id="rateCompanyStars" class="rate-stars" role="radiogroup" aria-label="Company star rating"></div><textarea id="rateCompanyText" rows="3" maxlength="2000" placeholder="Share your experience or suggestion (optional)" style="'+inputStyle+';resize:vertical"></textarea><button class="btn primary" type="button" data-submit-rate="company" style="margin-top:8px">Submit company rating</button><div class="muted rate-lock-note">'+(latest?'Your rating will be linked to your completed reservation '+(latest.bookingRef||'')+'.':'No completed reservation is required.')+'</div></div>';
+      html+='<div class="card review-rate-card"><h3>Rate the company</h3><p class="muted" style="font-size:.9rem">Overall experience with Sorella Picnics.</p><div id="rateCompanyStars" class="rate-stars" role="radiogroup" aria-label="Company star rating"></div><textarea id="rateCompanyText" rows="3" maxlength="2000" placeholder="Share your experience or suggestion (optional)" style="'+inputStyle+';resize:vertical"></textarea><button class="btn primary" type="button" data-submit-rate="company" style="margin-top:8px">Submit company rating</button><div class="muted rate-lock-note">'+(latest?'Your rating will be linked to your completed reservation '+(latest.bookingRef||'')+'.':'No completed reservation is required.')+'</div></div>';
       if(services.length){
         html+='<div class="card review-rate-card"><h3>Rate a service</h3><p class="muted" style="font-size:.9rem">How was the service you experienced?</p><select id="rateServiceSelect" style="'+inputStyle+'">'+services.map(function(s){ return '<option value="'+esc(s.id||s._id)+'">'+esc(s.name||s.title||'Service')+'</option>'; }).join('')+'</select><div id="rateServiceStars" class="rate-stars" role="radiogroup" aria-label="Service star rating"></div><textarea id="rateServiceText" rows="3" maxlength="2000" placeholder="What did you like or want improved? (optional)" style="'+inputStyle+';resize:vertical"></textarea><button class="btn primary" type="button" data-submit-rate="service" style="margin-top:8px">Submit service rating</button></div>';
       } else {
@@ -1200,7 +1200,7 @@
           try{
             await postCustomerMessage('['+fbType+'] '+fbText);
             if(el('feedbackText')) el('feedbackText').value='';
-            notice('feedbackNotice','Sent to UTAKAH administration. You can follow the reply in Messages.','ok');
+            notice('feedbackNotice','Sent to Sorella Picnics team. You can follow the reply in Messages.','ok');
           }catch(err){ console.warn('feedback',err); notice('feedbackNotice', fbError(err)||'Could not send feedback.','err'); }
           finally{ fbBtn.disabled=false; fbBtn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Send to admin'; }
         })();
