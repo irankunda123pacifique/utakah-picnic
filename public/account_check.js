@@ -58,7 +58,7 @@
             source: 'account-login',
             createdAt: FV().serverTimestamp()
           });
-          if(channel==='whatsapp') notice('resetHelpNotice','WhatsApp verification request submitted. The UTAKAH team will follow up after confirming your account. For automated WhatsApp codes, a configured backend provider is required.','ok');
+          if(channel==='whatsapp') notice('resetHelpNotice','WhatsApp verification request submitted. The Sorella Picnics team will follow up after confirming your account. For automated WhatsApp codes, a configured backend provider is required.','ok');
         }catch(err){ console.warn('reset request',err); notice('resetHelpNotice', err&&err.code?fbError(err):(err&&err.message?err.message:fbError(err)), 'err'); }
         finally{ if(btn){btn.disabled=false;btn.textContent=old||'Send request';} }
       }
@@ -103,7 +103,7 @@
           try{ await cred.user.updateProfile({displayName:fullName}); }catch(_){}
           await ensureProfile(cred.user,{fullName:fullName,phone:phone,email:email}); try{ await db().collection('users').doc(cred.user.uid).set({username:username,usernameChangedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); }catch(_){}
           try{ await unameRef.set({uid:cred.user.uid,email:email,createdAt:FV().serverTimestamp()}); }catch(_){ }
-          notice('authOk','Account created. Welcome to UTAKAH!','ok');
+          notice('authOk','Account created. Welcome to Sorella Picnics!','ok');
         }catch(err){ notice('authNotice', fbError(err), 'err'); }
         finally{ if(btn){btn.disabled=false; btn.textContent='Create account';} }
       }); }
@@ -123,8 +123,8 @@
         {imageUrl:'chatgpt.png',title:'Signature Experience',category:'System gallery'},
         {imageUrl:'hero.png',title:'Event Styling',category:'System gallery'},
         {imageUrl:'main-hero-image.jpg',title:'Featured Setup',category:'System gallery'},
-        {imageUrl:'gallery1.png',title:'UTAKAH Gallery',category:'System gallery'},
-        {imageUrl:'gallery2.png',title:'UTAKAH Gallery',category:'System gallery'},
+        {imageUrl:'gallery1.png',title:'Sorella Picnics Gallery',category:'System gallery'},
+        {imageUrl:'gallery2.png',title:'Sorella Picnics Gallery',category:'System gallery'},
         {imageUrl:'SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg',title:'Event Moment',category:'System gallery'},
         {imageUrl:'SaveClip.App_652678572_17964969255049674_4365298592662604547_n.jpg',title:'Event Moment',category:'System gallery'},
         {imageUrl:'SaveClip.App_655573242_18081283250373992_5678729420767959907_n.jpg',title:'Event Moment',category:'System gallery'},
@@ -139,7 +139,7 @@
       state.gallery=merged;
     }
     function renderCarousel(){ var c=el('heroCarousel'); var imgs=(state.gallery.length?state.gallery:[{imageUrl:'chatgpt.png',title:'Luxury picnic experiences',description:'Bespoke setups crafted with care.'},{imageUrl:'hero.png',title:'Beautiful event styling',description:'Request your reservation and discuss details privately.'}]).slice(0,5);
-      c.innerHTML=imgs.map(function(it,i){return '<div class="hero-slide'+(i===0?' active':'')+'"><img src="'+esc(it.imageUrl||it.image||it.img||'chatgpt.png')+'" alt="'+esc(it.title||'UTAKAH')+'"><div class="hero-copy"><span class="eyebrow">UTAKAH Events</span><h2>Welcome, '+esc((state.profile&&state.profile.fullName)||'Guest')+'</h2><p>'+esc(it.description||'Discover services, browse our gallery, and request your next experience. Pricing is confirmed privately with our team.')+'</p><a class="dash-cta" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a></div></div>';}).join('')+'<div class="hero-dots">'+imgs.map(function(_,i){return '<button aria-label="Slide '+(i+1)+'" class="'+(i===0?'active':'')+'" data-slide="'+i+'"></button>';}).join('')+'</div>';
+      c.innerHTML=imgs.map(function(it,i){return '<div class="hero-slide'+(i===0?' active':'')+'"><img src="'+esc(it.imageUrl||it.image||it.img||'chatgpt.png')+'" alt="'+esc(it.title||'UTAKAH')+'"><div class="hero-copy"><span class="eyebrow">SORELLA PICNICS</span><h2>Welcome, '+esc((state.profile&&state.profile.fullName)||'Guest')+'</h2><p>'+esc(it.description||'Discover services, browse our gallery, and request your next experience. Pricing is confirmed privately with our team.')+'</p><a class="dash-cta" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a></div></div>';}).join('')+'<div class="hero-dots">'+imgs.map(function(_,i){return '<button aria-label="Slide '+(i+1)+'" class="'+(i===0?'active':'')+'" data-slide="'+i+'"></button>';}).join('')+'</div>';
       var idx=0; clearInterval(state.carouselTimer); clearInterval(state.countdownTimer); state.carouselTimer=setInterval(function(){idx=(idx+1)%imgs.length; setSlide(idx);},4500);
       c.onclick=function(e){var b=e.target.closest('[data-slide]'); if(b){idx=+b.getAttribute('data-slide'); setSlide(idx);}};
       function setSlide(i){c.querySelectorAll('.hero-slide').forEach(function(s,j){s.classList.toggle('active',j===i);}); c.querySelectorAll('.hero-dots button').forEach(function(b,j){b.classList.toggle('active',j===i);});}
@@ -155,7 +155,7 @@
       if(s.indexOf('birthday')>-1) return 'A festive setup for birthdays and milestones. Tap to reserve and personalize your celebration.';
       return 'Use this style as inspiration for your event. Tap Reserve to open the reservation form with this service preselected.';
     }
-    function galleryCard(g){ var svc=esc(g.serviceName||g.title||'Custom Event'); var title=esc(g.title||'UTAKAH Gallery'); var desc=esc(g.description||galleryDesc(g)); var cat=esc(g.category||'Inspiration'); return '<article class="gallery-card-d"><img loading="lazy" src="'+esc(g.imageUrl||g.image||g.img||'')+'" alt="'+title+'" onclick="window.open(this.src,\'_blank\')"><div class="body"><strong>'+title+'</strong><div class="muted" style="font-size:.9rem">'+cat+'</div><div class="muted" style="margin-top:6px;line-height:1.45">'+desc+'</div><div style="margin-top:10px"><a class="btn primary" href="#" data-open-reservation-modal data-res-service="'+svc+'">Reserve this style</a></div></div></article>';}
+    function galleryCard(g){ var svc=esc(g.serviceName||g.title||'Custom Event'); var title=esc(g.title||'Sorella Picnics Gallery'); var desc=esc(g.description||galleryDesc(g)); var cat=esc(g.category||'Inspiration'); return '<article class="gallery-card-d"><img loading="lazy" src="'+esc(g.imageUrl||g.image||g.img||'')+'" alt="'+title+'" onclick="window.open(this.src,\'_blank\')"><div class="body"><strong>'+title+'</strong><div class="muted" style="font-size:.9rem">'+cat+'</div><div class="muted" style="margin-top:6px;line-height:1.45">'+desc+'</div><div style="margin-top:10px"><a class="btn primary" href="#" data-open-reservation-modal data-res-service="'+svc+'">Reserve this style</a></div></div></article>';}
     function renderServicesList(){
       var q=(el('dashServiceSearch')&&el('dashServiceSearch').value||'').toLowerCase().trim();
       var rows=(state.services||[]).filter(function(s){ if(!q) return true; var hay=[s.name,s.title,s.description,s.category,s.type].filter(Boolean).join(' ').toLowerCase(); return hay.indexOf(q)!==-1; });
@@ -327,14 +327,14 @@
 
     function renderReviews(){
       var completed=(state.bookings||[]).filter(function(b){return b.status==='completed';});
-      var html='<div class="card"><h2>Submit Reviews</h2><p class="muted">Rate UTAKAH (company) and any workers involved in your completed reservations. Reviews are saved as pending for moderation and become visible publicly only after approval.</p>';
+      var html='<div class="card"><h2>Submit Reviews</h2><p class="muted">Rate Sorella Picnics (company) and any workers involved in your completed reservations. Reviews are saved as pending for moderation and become visible publicly only after approval.</p>';
       if(!completed.length){ html+='<p class="muted">No completed reservations found yet. Reviews can be submitted after your reservation is marked completed.</p></div>'; el('reviewsArea').innerHTML=html; return; }
       html+='<div style="margin-top:14px;display:flex;flex-direction:column;gap:14px">';
       completed.forEach(function(b){
         var rid=b.reservationId||b.id;
         var workers=Array.isArray(b.assignedWorkers)?b.assignedWorkers:[];
         html+='<div class="card" style="box-shadow:none;border:1px dashed var(--dash-border)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><strong>'+esc(b.bookingRef||rid)+'</strong><span class="badge b-completed">Completed</span></div><div class="muted" style="margin-top:6px">'+esc(b.service||'—')+' · '+esc(b.eventDate||'—')+' · '+esc(b.location||'—')+'</div>';
-        html+='<div style="margin-top:12px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">Rate UTAKAH (company review)</div><div id="companyStars-'+esc(rid)+'" style="display:flex;gap:4px;font-size:1.4rem;color:#d1d5db;cursor:pointer"></div><textarea id="companyText-'+esc(rid)+'" placeholder="Share your experience (optional)" rows="2" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--dash-border);border-radius:8px;font:inherit;resize:vertical"></textarea><button class="btn primary" style="margin-top:8px" data-submit-company-review="'+esc(rid)+'">Submit company review</button></div>';
+        html+='<div style="margin-top:12px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">Rate Sorella Picnics (company review)</div><div id="companyStars-'+esc(rid)+'" style="display:flex;gap:4px;font-size:1.4rem;color:#d1d5db;cursor:pointer"></div><textarea id="companyText-'+esc(rid)+'" placeholder="Share your experience (optional)" rows="2" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--dash-border);border-radius:8px;font:inherit;resize:vertical"></textarea><button class="btn primary" style="margin-top:8px" data-submit-company-review="'+esc(rid)+'">Submit company review</button></div>';
         if(workers.length){
           html+='<div style="margin-top:14px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">Rate workers</div><div style="display:flex;flex-direction:column;gap:10px">';
           workers.forEach(function(w){
