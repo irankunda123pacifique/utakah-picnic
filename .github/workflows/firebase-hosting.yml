@@ -1,11 +1,7 @@
 name: Deploy Sorella Picnics to Firebase Hosting
-# One-time approved release trigger
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - sorella-rebrand
 
 permissions:
   contents: read
