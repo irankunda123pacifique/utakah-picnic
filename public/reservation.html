@@ -3,14 +3,14 @@
 <head>
   <link rel="manifest" href="/manifest.webmanifest">
   <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
-  <meta name="theme-color" content="#1e3a2f">
+  <meta name="theme-color" content="#2b2024">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="UTAKAH">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Request a Reservation — UTAKAH Events & Experiences</title>
+  <title>Request a Reservation — Sorella Picnics</title>
   <meta name="description" content="Request a bespoke UTAKAH event experience. Submit your reservation and our team will contact you to confirm availability and discuss pricing privately." />
 
   <link rel="icon" type="image/jpeg" href="/logo.jfif">
@@ -30,10 +30,10 @@
   <style>
     /* â”€â”€â”€ CSS Custom Properties â”€â”€â”€ */
     :root {
-      --forest:  #1e3a2f;
+      --forest:  #2b2024;
       --forest-light: #2a5040;
-      --gold:    #a37c4c;
-      --gold-light: #c4a06d;
+      --gold:    #c5a77c;
+      --gold-light: #ead9bd;
       --cream:   #f8f6f0;
       --cream-dark: #ede9e0;
       --white:   #ffffff;
@@ -42,7 +42,7 @@
       --text-light: #7a7a7a;
       --error:   #c0392b;
       --error-bg: #fdf0ee;
-      --success: #1e3a2f;
+      --success: #2b2024;
       --border:  #d6cfc4;
       --shadow-sm: 0 2px 8px rgba(30,58,47,0.08);
       --shadow-md: 0 6px 24px rgba(30,58,47,0.12);
@@ -138,7 +138,7 @@
       width: clamp(150px, 18vw, 210px); min-width: 0;
     }
     .navbar-right .site-search:focus-within { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(163,124,76,.25); }
-    .navbar-right .site-search svg { width: 15px; height: 15px; flex: none; stroke: #a37c4c; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .navbar-right .site-search svg { width: 15px; height: 15px; flex: none; stroke: #c5a77c; fill: none; stroke-width: 2; stroke-linecap: round; }
     .navbar-right .site-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: .9rem; color: #181614; }
     .navbar-right .site-search input::placeholder { color: #8a7f73; }
     @media (max-width: 700px) {
@@ -577,12 +577,12 @@
 
   <!-- â”€â”€â”€ Navbar â”€â”€â”€ -->
   <nav class="navbar" role="navigation" aria-label="Main navigation">
-    <a href="/" class="navbar-logo" aria-label="UTAKAH home">
+    <a href="/" class="navbar-logo" aria-label="Sorella Picnics home">
       <div class="navbar-logo-mark">
-        <img src="/logo.jfif" alt="UTAKAH logo">
+        <img src="/logo.jfif" alt="Sorella Picnics logo">
       </div>
       <div class="navbar-brand-text">
-        <span class="navbar-brand-name">UTAKAH</span>
+        <span class="navbar-brand-name">SORELLA</span>
         <span class="navbar-brand-tagline">Events &amp; Experiences</span>
       </div>
     </a>
@@ -794,7 +794,7 @@
             A member of our team will contact you to confirm availability, discuss details, and agree on pricing.
           </div>
 
-          <div id="authGateMsg" style="display:none;margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#fff5d8;color:#7a5a12;font-size:13px;">Please sign in to submit a reservation request. <a href="/account.html?next=/reservation.html" style="color:#1e3a2f;font-weight:600">Go to Login / Customer Dashboard</a></div>
+          <div id="authGateMsg" style="display:none;margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#fff5d8;color:#7a5a12;font-size:13px;">Please sign in to submit a reservation request. <a href="/account.html?next=/reservation.html" style="color:#2b2024;font-weight:600">Go to Login / Customer Dashboard</a></div>
           <button type="submit" class="btn-submit" id="submitBtn">
             <div class="spinner" aria-hidden="true"></div>
             <span class="btn-text">Send Reservation Request</span>
@@ -815,12 +815,12 @@
     </p>
     <div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
       <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#1877f2;color:#fff;text-decoration:none"><i class="fa-brands fa-facebook-f"></i></a>
-      <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;text-decoration:none"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://www.instagram.com/sorellapicnics/" target="_blank" rel="noopener" aria-label="Instagram" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;text-decoration:none"><i class="fa-brands fa-instagram"></i></a>
       <a href="https://x.com" target="_blank" rel="noopener" aria-label="X" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#111;color:#fff;text-decoration:none"><i class="fa-brands fa-x-twitter"></i></a>
       <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#ff0000;color:#fff;text-decoration:none"><i class="fa-brands fa-youtube"></i></a>
-      <a href="https://wa.me/250798644524" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#25d366;color:#fff;text-decoration:none"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="https://wa.me/250795140786" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#25d366;color:#fff;text-decoration:none"><i class="fa-brands fa-whatsapp"></i></a>
     </div>
-    <p style="margin-top:10px;font-size:11px;color:rgba(255,255,255,.45)">Follow UTAKAH for updates, inspiration, and event highlights.</p>
+    <p style="margin-top:10px;font-size:11px;color:rgba(255,255,255,.45)">Follow Sorella Picnics for updates, inspiration, and event highlights.</p>
   </footer>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -928,7 +928,7 @@
         document.getElementById('successCard').classList.add('visible');
         document.getElementById('successCard').scrollIntoView({behavior:'smooth',block:'start'});
       } catch(err){
-        console.error('[UTAKAH reservation]', err);
+        console.error('[Sorella reservation]', err);
         var duplicate=false;
         if(err && (err.code==='already-exists' || err.code==='failed-precondition')) duplicate=true;
         else if(err && err.code==='permission-denied'){
