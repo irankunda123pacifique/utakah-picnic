@@ -1,8 +1,8 @@
 {
-  "name": "UTAKAH Events & Experiences",
-  "short_name": "UTAKAH",
+  "name": "Sorella Picnics",
+  "short_name": "Sorella",
   "id": "/index.html",
-  "description": "Luxury picnics, bespoke table settings, floral styling and garden cinema nights in Kigali, Rwanda.",
+  "description": "Luxury proposal planning, picnics and beautifully styled celebrations in Kigali, Rwanda.",
   "start_url": "/index.html?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -12,7 +12,7 @@
     "browser"
   ],
   "background_color": "#f8f6f0",
-  "theme_color": "#1e3a2f",
+  "theme_color": "#2b2024",
   "orientation": "any",
   "prefer_related_applications": false,
   "categories": [
