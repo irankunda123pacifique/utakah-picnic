@@ -3,7 +3,7 @@
 <head>
   <link rel="manifest" href="/manifest.webmanifest">
   <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
-  <meta name="theme-color" content="#1e3a2f">
+  <meta name="theme-color" content="#2b2024">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sorella">
@@ -13,8 +13,8 @@
   <title>Sorella Picnics — Admin Dashboard</title>
   <meta name="description" content="Admin dashboard for Sorella Picnics reservations and operations." />
   <meta name="deploy-version" content="v20261114-ratings-002" />
-  <link rel="icon" type="image/jpeg" href="/logo.jfif">
-  <link rel="apple-touch-icon" href="/logo.jfif">
+  <link rel="icon" type="image/jpeg" href="/sorella-mark.svg">
+  <link rel="apple-touch-icon" href="/sorella-mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -31,7 +31,7 @@
   <div id="appShell">
     <div id="loginView" class="auth-screen hidden">
       <div class="auth-panel">
-        <div class="auth-brand"><div class="brand-mark" style="overflow:hidden;background:#fff;border-radius:50%"><img src="/logo.jfif" alt="Sorella Picnics" style="width:100%;height:100%;object-fit:cover;display:block"></div><div><div class="brand-name">SORELLA PICNICS</div><div class="brand-sub">LUXURY EXPERIENCES</div></div></div>
+        <div class="auth-brand"><div class="brand-mark" style="overflow:hidden;background:#fff;border-radius:50%"><img src="/sorella-mark.svg" alt="Sorella Picnics" style="width:100%;height:100%;object-fit:cover;display:block"></div><div><div class="brand-name">SORELLA PICNICS</div><div class="brand-sub">LUXURY EXPERIENCES</div></div></div>
         <h1>Admin Access</h1>
         <p class="auth-subtitle">Sign in with Firebase Auth. Your Firestore <code>users/{uid}</code> record must have role <code>admin</code> or <code>super_admin</code>.</p>
         <div id="loginError" class="notice error hidden" role="alert"></div>
@@ -48,7 +48,7 @@
     <div id="adminSidebarOverlay" class="admin-sidebar-overlay" aria-hidden="true"></div>
     <div id="dashboardView" class="admin-layout hidden">
       <aside class="admin-sidebar" id="adminSidebar">
-        <div class="sidebar-logo"><div class="logo-mark" style="display:flex;align-items:center;gap:10px"><img src="/logo.jfif" alt="Sorella Picnics" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid rgba(163,124,76,.6);background:#fff" >SORELLA PICNICS</div><div class="logo-sub">ADMIN</div><div class="logo-badge">Firebase</div></div>
+        <div class="sidebar-logo"><div class="logo-mark" style="display:flex;align-items:center;gap:10px"><img src="/sorella-mark.svg" alt="Sorella Picnics" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid rgba(163,124,76,.6);background:#fff" >SORELLA PICNICS</div><div class="logo-sub">ADMIN</div><div class="logo-badge">Firebase</div></div>
         <button id="adminSidebarClose" class="secondary-button small" type="button" style="margin:0 14px 10px;display:none">Close menu</button>
         <ul class="sidebar-nav">
           <li><a href="#" data-section="dashboard" class="active"><span class="nav-icon">â—Ž</span> Dashboard</a></li>
@@ -87,7 +87,7 @@
         <!-- Admin horizontal menu bar — styled like the customer navbar -->
         <nav class="admin-menubar" id="adminMenubar">
           <div class="menubar-brand">
-            <img src="/logo.jfif" alt="Sorella Picnics" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(163,124,76,.6);background:#fff">
+            <img src="/sorella-mark.svg" alt="Sorella Picnics" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(163,124,76,.6);background:#fff">
             <span class="menubar-brand-text">SORELLA <span class="menubar-brand-sub">ADMIN</span></span>
           </div>
           <button class="admin-mobile-toggle" id="adminMobileToggle" aria-label="Toggle Menu">
