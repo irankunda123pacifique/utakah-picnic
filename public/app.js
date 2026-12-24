@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Dynamic Contact Numbers & Default Theme Override from Admin
-  const savedContacts = JSON.parse(localStorage.getItem('utakah_contacts') || '{"phone1":"078 881 7660","phone2":"078 464 4524","phone3":"079 199 9529"}');
+  const savedContacts = JSON.parse(localStorage.getItem('utakah_contacts') || '{"phone1":"+250 795 140 786","phone2":"+250 795 140 786","phone3":"+250 795 140 786"}');
   
   const waNum1 = document.getElementById('waNum1');
   const waNum2 = document.getElementById('waNum2');
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return {
       id: item.id || item._id || (source + '-' + Math.random().toString(36).slice(2)),
       category: item.category || 'tables',
-      title: item.title || item.name || 'UTAKAH Gallery',
+      title: item.title || item.name || 'Sorella Picnics Gallery',
       tag: item.tag || item.categoryLabel || (item.category ? String(item.category) : 'Gallery'),
       img: item.img || item.imageUrl || item.image || '',
     };
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.setAttribute('data-category', item.category || 'all');
       const img = document.createElement('img');
       img.src = fastImage(item.img);
-      img.alt = item.title || 'UTAKAH gallery image';
+      img.alt = item.title || 'Sorella Picnics gallery image';
       img.loading = 'lazy';
       img.decoding = 'async';
       const overlay = document.createElement('div');
