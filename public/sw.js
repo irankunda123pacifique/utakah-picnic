@@ -36,7 +36,6 @@ const PRECACHE_URLS = [
   '/js/utakah-install-sdk.js',
   '/js/utakah-media.js',
   '/sorella-mark.svg',
-  '/logo.jfif',
   '/mainimage.jpg',
   '/icon-192.svg',
   '/icon-512.svg',
