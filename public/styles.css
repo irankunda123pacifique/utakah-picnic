@@ -3,11 +3,11 @@
   --color-bg: #f8f6f0; /* Ultra-soft cream */
   --color-surface: rgba(255, 255, 255, 0.7);
   --color-card-bg: rgba(255, 255, 255, 0.85);
-  --color-card-border: rgba(197, 167, 124, 0.3);
+  --color-card-border: rgba(193, 166, 128, 0.3);
   
-  --color-primary: #c5a77c; /* Refined Gold / Bronze */
-  --color-primary-dark: #806448;
-  --color-accent: #2b2024; /* Deep Forest Green */
+  --color-primary: #a37c4c; /* Refined Gold / Bronze */
+  --color-primary-dark: #7a5a35;
+  --color-accent: #1e3a2f; /* Deep Forest Green */
   
   --color-text-main: #181614;
   --color-text-muted: #5e574f;
@@ -21,7 +21,7 @@
   --radius-lg: 24px;
   --radius-md: 16px;
   
-  --shadow-soft: 0 15px 40px rgba(197, 167, 124, 0.08);
+  --shadow-soft: 0 15px 40px rgba(163, 124, 76, 0.08);
   --shadow-hover: 0 25px 60px rgba(163, 124, 76, 0.15);
   --shadow-glow: 0 0 30px rgba(163, 124, 76, 0.3);
 }
