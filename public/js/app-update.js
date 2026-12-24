@@ -1,5 +1,5 @@
 /**
- * UTAKAH app update notice.
+ * Sorella Picnics app update notice.
  * Detects a new service worker version and offers a prominent Update button.
  * Works on every page and inside the installed PWA.
  */
