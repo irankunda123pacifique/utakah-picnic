@@ -106,7 +106,7 @@
     .b-pending,.b-under_review{background:#fff5d8;color:#8a6510;}.b-price_discussion,.b-alternative_proposed,.b-awaiting_response{background:#eef3ff;color:#294c8f;}
     .b-approved,.b-confirmed{background:#eaf5ee;color:#1f5a3d;}.b-completed{background:#e7f2ea;color:#17492f;}.b-rejected,.b-cancelled{background:#fdeeee;color:#9a3636;}
     /* Auth experience */
-    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(1100px 520px at 12% 0%,rgba(163,124,76,.16),transparent 60%),radial-gradient(900px 520px at 100% 100%,rgba(30,58,47,.13),transparent 55%),linear-gradient(180deg,#f8f6f0,#efe8db);}
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(1100px 520px at 12% 0%,rgba(197,167,124,.18),transparent 60%),radial-gradient(900px 520px at 100% 100%,rgba(30,58,47,.13),transparent 55%),linear-gradient(180deg,#f8f6f0,#efe8db);}
     .auth-shell{width:min(1040px,100%);display:grid;grid-template-columns:.92fr 1.08fr;background:#fff;border:1px solid rgba(30,58,47,.1);border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(23,49,38,.16);}
     .auth-visual{position:relative;min-height:660px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:32px;color:#fff;background:#173126 url('/hero.webp') center/cover no-repeat;}
     .auth-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(165deg,rgba(12,26,20,.55),rgba(12,26,20,.86) 58%,rgba(12,26,20,.95));}
@@ -138,7 +138,7 @@
     #authView .auth-card .field{margin:0 0 14px;gap:7px}
     #authView .auth-card .field label{font-size:.73rem;letter-spacing:.08em;color:#5d574e !important;margin-bottom:0}
     #authView .auth-card .field input{background:#fbfaf7 !important;border:1px solid #d9d1c4 !important;border-radius:12px !important;padding:13px 15px !important;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
-    #authView .auth-card .field input:focus{background:#fff !important;border:1px solid var(--dash-gold) !important;box-shadow:0 0 0 3px rgba(163,124,76,.16) !important}
+    #authView .auth-card .field input:focus{background:#fff !important;border:1px solid var(--dash-gold) !important;box-shadow:0 0 0 3px rgba(197,167,124,.18) !important}
     .auth-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
     .auth-input{position:relative}
     .auth-input>.auth-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9a9285;font-size:.88rem;pointer-events:none;z-index:1}
@@ -743,7 +743,7 @@
       writePublicCache();
     }
     function renderCarousel(){ var c=el('heroCarousel'); var imgs=(state.gallery.length?state.gallery:[{imageUrl:'chatgpt.png',title:'Luxury picnic experiences',description:'Bespoke setups crafted with care.'},{imageUrl:'hero.png',title:'Beautiful event styling',description:'Request your reservation and discuss details privately.'}]).slice(0,5);
-      c.innerHTML=imgs.map(function(it,i){var src=esc(fastImage(it.imageUrl||it.image||it.img||'chatgpt.png'));return '<div class="hero-slide'+(i===0?' active':'')+'"><img '+(i===0?'src="'+src+'" fetchpriority="high"':'data-src="'+src+'"')+' alt="'+esc(it.title||'UTAKAH')+'" decoding="async"><div class="hero-copy"><span class="eyebrow">UTAKAH Events</span><h2>Welcome, '+esc((state.profile&&state.profile.fullName)||'Guest')+'</h2><p>'+esc(it.description||'Discover services, browse our gallery, and request your next experience. Pricing is confirmed privately with our team.')+'</p><a class="dash-cta" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a></div></div>';}).join('')+'<div class="hero-dots">'+imgs.map(function(_,i){return '<button aria-label="Slide '+(i+1)+'" class="'+(i===0?'active':'')+'" data-slide="'+i+'"></button>';}).join('')+'</div>';
+      c.innerHTML=imgs.map(function(it,i){var src=esc(fastImage(it.imageUrl||it.image||it.img||'chatgpt.png'));return '<div class="hero-slide'+(i===0?' active':'')+'"><img '+(i===0?'src="'+src+'" fetchpriority="high"':'data-src="'+src+'"')+' alt="'+esc(it.title||'Sorella Picnics')+'" decoding="async"><div class="hero-copy"><span class="eyebrow">Sorella Picnics</span><h2>Welcome, '+esc((state.profile&&state.profile.fullName)||'Guest')+'</h2><p>'+esc(it.description||'Discover services, browse our gallery, and request your next experience. Pricing is confirmed privately with our team.')+'</p><a class="dash-cta" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a></div></div>';}).join('')+'<div class="hero-dots">'+imgs.map(function(_,i){return '<button aria-label="Slide '+(i+1)+'" class="'+(i===0?'active':'')+'" data-slide="'+i+'"></button>';}).join('')+'</div>';
       var idx=0; clearInterval(state.carouselTimer); clearInterval(state.countdownTimer); state.carouselTimer=setInterval(function(){idx=(idx+1)%imgs.length; setSlide(idx);},4500);
       c.onclick=function(e){var b=e.target.closest('[data-slide]'); if(b){idx=+b.getAttribute('data-slide'); setSlide(idx);}};
       function ensureSlideImage(i){var sl=c.querySelectorAll('.hero-slide')[i]; if(!sl) return; var im=sl.querySelector('img'); if(im && !im.getAttribute('src')){var ds=im.getAttribute('data-src'); if(ds) im.src=ds;}}
