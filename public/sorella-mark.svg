@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Sorella Picnics monogram</title>
+  <desc id="desc">An elegant champagne S inside a fine circular border on a deep plum background.</desc>
+  <rect width="512" height="512" rx="112" fill="#2b2024"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#c5a77c" stroke-width="3"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#c5a77c" stroke-opacity=".28" stroke-width="1.5"/>
+  <text x="256" y="330" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="250" font-style="italic" fill="#ead9bd">S</text>
+  <path d="M166 374h180" stroke="#c5a77c" stroke-width="2" stroke-linecap="round"/>
+</svg>
