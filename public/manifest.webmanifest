@@ -56,7 +56,7 @@
     {
       "name": "Install / Get App",
       "short_name": "Install",
-      "description": "Install the UTAKAH app",
+      "description": "Install the Sorella app",
       "url": "/install.html",
       "icons": [
         {
