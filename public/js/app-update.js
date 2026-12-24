@@ -38,7 +38,7 @@
     bar.id = 'utkUpdateBar';
     bar.setAttribute('role', 'status');
     bar.setAttribute('aria-live', 'polite');
-    bar.innerHTML = '<span class="utk-update-text"><strong>Update ready</strong><span>A new UTAKAH version is available.</span></span>' +
+    bar.innerHTML = '<span class="utk-update-text"><strong>Update ready</strong><span>A new Sorella Picnics version is available.</span></span>' +
       '<button type="button" class="utk-update-apply">Update now</button>' +
       '<button type="button" class="utk-update-later" aria-label="Remind me later">&#10005;</button>';
     bar.querySelector('.utk-update-apply').addEventListener('click', applyUpdate);
