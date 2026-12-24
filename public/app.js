@@ -172,7 +172,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Dynamic Contact Numbers & Default Theme Override from Admin
-  const savedContacts = JSON.parse(localStorage.getItem('utakah_contacts') || '{"phone1":"+250 795 140 786","phone2":"+250 795 140 786","phone3":"+250 795 140 786"}');
+  const savedContacts = JSON.parse(localStorage.getItem('utakah_contacts') || '{}');
+  savedContacts.phone1 = '+250 795 140 786';
+  savedContacts.phone2 = '+250 795 140 786';
+  savedContacts.phone3 = '+250 795 140 786';
   
   const waNum1 = document.getElementById('waNum1');
   const waNum2 = document.getElementById('waNum2');
