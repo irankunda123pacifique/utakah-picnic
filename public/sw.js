@@ -7,7 +7,7 @@
  *  - Everything else: Network-first
  */
 
-const CACHE_NAME = 'sorella-v1-brand-refresh-001';
+const CACHE_NAME = 'sorella-v1-brand-refresh-002';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to pre-cache on install. Every entry must exist — cache.addAll() is
@@ -22,8 +22,6 @@ const PRECACHE_URLS = [
   '/bookings.html',
   '/track.html',
   '/install.html',
-  '/download/UTAKAH-App.html',
-  '/download/UTAKAH-Install.url',
   '/styles.css',
   '/home.css',
   '/app.js',
@@ -35,7 +33,7 @@ const PRECACHE_URLS = [
   '/js/app-update.js',
   '/js/utakah-install-sdk.js',
   '/js/utakah-media.js',
-  '/logo.jfif',
+  '/sorella-logo.svg',
   '/mainimage.jpg',
   '/icon-192.svg',
   '/icon-512.svg',
