@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <link rel="manifest" href="/manifest.webmanifest">
-  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__SORELLADeferredPrompt=e;});</script>
   <meta name="theme-color" content="#1e3a2f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <meta name="apple-mobile-web-app-title" content="SORELLA">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>You're Offline — UTAKAH Events & Experiences</title>
+  <title>You're Offline — Sorella Picnics</title>
   <style>
     :root {
       --green: #1e3a2f;
@@ -129,7 +129,7 @@
 </head>
 <body>
   <div class="brand">
-    <div class="brand-name">UTAKAH</div>
+    <div class="brand-name">SORELLA</div>
     <div class="brand-sub">Events &amp; Experiences</div>
   </div>
 
@@ -141,7 +141,7 @@
 
   <h1>You're Offline</h1>
   <div class="divider"></div>
-  <p>It looks like you've lost your internet connection. UTAKAH requires an active connection to load your reservations and event information.</p>
+  <p>It looks like you've lost your internet connection. SORELLA requires an active connection to load your reservations and event information.</p>
 
   <button class="retry-btn" id="retryBtn" onclick="retryConnection()">
     <span class="spinner" id="spinner"></span>
@@ -175,8 +175,8 @@
     });
   </script>
 
-  <script src="/js/utakah-install-sdk.js"></script>
-  <script>try{if(window.UtakahInstall)window.UtakahInstall.init({});}catch(_){}</script>
+  <script src="/js/SORELLA-install-sdk.js"></script>
+  <script>try{if(window.SORELLAInstall)window.SORELLAInstall.init({});}catch(_){}</script>
   <script src="/js/app-update.js"></script>
 </body>
 </html>
