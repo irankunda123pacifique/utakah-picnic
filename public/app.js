@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return {
       id: item.id || item._id || (source + '-' + Math.random().toString(36).slice(2)),
       category: item.category || 'tables',
-      title: item.title || item.name || 'UTAKAH Gallery',
+      title: item.title || item.name || 'Sorella Picnics Gallery',
       tag: item.tag || item.categoryLabel || (item.category ? String(item.category) : 'Gallery'),
       img: item.img || item.imageUrl || item.image || '',
     };
@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const rows = snap.docs.map(d => normalizeGalleryItem(Object.assign({ id: d.id }, d.data()), 'fs')).filter(x => x.img);
       return rows.length ? rows : null;
     } catch (e) {
-      console.warn('[UTAKAH gallery]', e);
+      console.warn('[Sorella Picnics Gallery]', e);
       return null;
     }
   }
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.setAttribute('data-category', item.category || 'all');
       const img = document.createElement('img');
       img.src = fastImage(item.img);
-      img.alt = item.title || 'UTAKAH gallery image';
+      img.alt = item.title || 'Sorella Picnics Gallery image';
       img.loading = 'lazy';
       img.decoding = 'async';
       const overlay = document.createElement('div');
@@ -375,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .filter(s => (s.image || s.imageUrl) && String(s.description || '').trim().length > 15);
       return rows.length ? rows : null;
     } catch (e) {
-      console.warn('[UTAKAH services]', e);
+      console.warn('[Sorella Picnics services]', e);
       return null;
     }
   }
