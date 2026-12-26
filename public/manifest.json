@@ -1,6 +1,6 @@
 {
-  "name": "UTAKAH Events & Experiences",
-  "short_name": "UTAKAH",
+  "name": "Sorella Picnics",
+  "short_name": "SORELLA",
   "id": "/index.html",
   "description": "Luxury picnics, bespoke table settings, floral styling and garden cinema nights in Kigali, Rwanda.",
   "start_url": "/index.html?source=pwa",
@@ -56,7 +56,7 @@
     {
       "name": "Install / Get App",
       "short_name": "Install",
-      "description": "Install the UTAKAH app",
+      "description": "Install the SORELLA app",
       "url": "/install.html",
       "icons": [
         {
