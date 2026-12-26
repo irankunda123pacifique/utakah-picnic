@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <link rel="manifest" href="/manifest.webmanifest">
-  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__utakahDeferredPrompt=e;});</script>
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__SORELLADeferredPrompt=e;});</script>
   <meta name="theme-color" content="#1e3a2f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="UTAKAH">
+  <meta name="apple-mobile-web-app-title" content="SORELLA">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Request a Reservation — UTAKAH Events & Experiences</title>
-  <meta name="description" content="Request a bespoke UTAKAH event experience. Submit your reservation and our team will contact you to confirm availability and discuss pricing privately." />
+  <title>Request a Reservation — Sorella Picnics</title>
+  <meta name="description" content="Request a bespoke SORELLA event experience. Submit your reservation and our team will contact you to confirm availability and discuss pricing privately." />
 
   <link rel="icon" type="image/jpeg" href="/logo.jfif">
   <link rel="apple-touch-icon" href="/logo.jfif">
@@ -577,17 +577,17 @@
 
   <!-- â”€â”€â”€ Navbar â”€â”€â”€ -->
   <nav class="navbar" role="navigation" aria-label="Main navigation">
-    <a href="/" class="navbar-logo" aria-label="UTAKAH home">
+    <a href="/" class="navbar-logo" aria-label="SORELLA home">
       <div class="navbar-logo-mark">
-        <img src="/logo.jfif" alt="UTAKAH logo">
+        <img src="/logo.jfif" alt="SORELLA logo">
       </div>
       <div class="navbar-brand-text">
-        <span class="navbar-brand-name">UTAKAH</span>
+        <span class="navbar-brand-name">SORELLA</span>
         <span class="navbar-brand-tagline">Events &amp; Experiences</span>
       </div>
     </a>
     <div class="navbar-right">
-      <form class="site-search" data-site-search role="search" aria-label="Search UTAKAH experiences">
+      <form class="site-search" data-site-search role="search" aria-label="Search SORELLA experiences">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
         <input type="search" placeholder="Search" aria-label="Search experiences" autocomplete="off">
       </form>
@@ -807,7 +807,7 @@
 
   <!-- ─── Footer ─── -->
   <footer>
-    <p>&copy; <span id="copyrightYear"></span> UTAKAH Events &amp; Experiences. All rights reserved.</p>
+    <p>&copy; <span id="copyrightYear"></span> Sorella Picnics. All rights reserved.</p>
     <p style="margin-top:6px;font-size:12px;">
       <a href="/">Home</a> &nbsp;·&nbsp;
       <a href="/reservation.html">Reservations</a> &nbsp;·&nbsp;
@@ -820,7 +820,7 @@
       <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#ff0000;color:#fff;text-decoration:none"><i class="fa-brands fa-youtube"></i></a>
       <a href="https://wa.me/250798644524" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:#25d366;color:#fff;text-decoration:none"><i class="fa-brands fa-whatsapp"></i></a>
     </div>
-    <p style="margin-top:10px;font-size:11px;color:rgba(255,255,255,.45)">Follow UTAKAH for updates, inspiration, and event highlights.</p>
+    <p style="margin-top:10px;font-size:11px;color:rgba(255,255,255,.45)">Follow SORELLA for updates, inspiration, and event highlights.</p>
   </footer>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -928,7 +928,7 @@
         document.getElementById('successCard').classList.add('visible');
         document.getElementById('successCard').scrollIntoView({behavior:'smooth',block:'start'});
       } catch(err){
-        console.error('[UTAKAH reservation]', err);
+        console.error('[SORELLA reservation]', err);
         var duplicate=false;
         if(err && (err.code==='already-exists' || err.code==='failed-precondition')) duplicate=true;
         else if(err && err.code==='permission-denied'){
@@ -943,23 +943,23 @@
 
     ['fullName','phone','whatsapp','email','service','eventDate','guests','location'].forEach(function(id){ var el=document.getElementById(id); if(!el) return; ['input','change'].forEach(function(evt){ el.addEventListener(evt,function(){ el.classList.remove('error'); var err=document.getElementById(id+'Error'); if(err) err.classList.remove('visible'); document.getElementById('globalError').classList.remove('visible'); }); }); });
     if(window.auth){ window.auth.onAuthStateChanged(function(user){
-      window.__utakahUser=user||null;
+      window.__SORELLAUser=user||null;
       var gate=document.getElementById('authGateMsg'), btn=document.getElementById('submitBtn');
       if(gate) gate.style.display = user ? 'none' : 'block';
       if(!user){
         // Reservation requires login: redirect to dashboard/login and return here after sign-in.
-        try { sessionStorage.setItem('utakah_res_redirect','1'); } catch(_){}
+        try { sessionStorage.setItem('SORELLA_res_redirect','1'); } catch(_){}
         window.location.replace('/account.html?next=' + encodeURIComponent('/reservation.html' + (location.search||'')));
         return;
       }
-      try { sessionStorage.removeItem('utakah_res_redirect'); } catch(_){}
+      try { sessionStorage.removeItem('SORELLA_res_redirect'); } catch(_){}
       if(user){
         try { window.db.collection('users').doc(user.uid).get().then(function(s){
           var p=s.exists?s.data():{};
           if(p.fullName && !document.getElementById('fullName').value) document.getElementById('fullName').value=p.fullName;
           if((p.email||user.email) && !document.getElementById('email').value) document.getElementById('email').value=p.email||user.email;
           var ph=String(p.phone||'').trim();
-          if(!ph){ try{ var c=JSON.parse(localStorage.getItem('utakah_profile_'+user.uid)||'null'); if(c&&c.phone) ph=String(c.phone).trim(); }catch(_){} }
+          if(!ph){ try{ var c=JSON.parse(localStorage.getItem('SORELLA_profile_'+user.uid)||'null'); if(c&&c.phone) ph=String(c.phone).trim(); }catch(_){} }
           if(ph){ document.getElementById('phone').value=ph; document.getElementById('whatsapp').value=ph; }
           if(ph && normalisePhone(ph).length>=9){
             var pg=document.getElementById('phoneGroup'), wg=document.getElementById('whatsappGroup'), note=document.getElementById('phoneProfileNote'), val=document.getElementById('phoneProfileValue');
@@ -976,8 +976,8 @@
 
 
   <script src="/js/site-search.js"></script>
-  <script src="/js/utakah-install-sdk.js"></script>
-  <script>try{if(window.UtakahInstall)window.UtakahInstall.init({});}catch(_){}</script>
+  <script src="/js/SORELLA-install-sdk.js"></script>
+  <script>try{if(window.SORELLAInstall)window.SORELLAInstall.init({});}catch(_){}</script>
   <script src="/js/app-update.js"></script>
 </body>
 </html>
