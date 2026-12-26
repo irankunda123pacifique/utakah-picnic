@@ -1,4 +1,4 @@
-/* UTAKAH homepage — public landing page interactions */
+/* SORELLA homepage — public landing page interactions */
 (function () {
   'use strict';
 
