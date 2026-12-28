@@ -174,10 +174,10 @@
     .rm-service-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px;}
     .rm-service-choice{border:1px solid var(--dash-border);border-radius:13px;overflow:hidden;background:#fff;padding:0;text-align:left;cursor:pointer;color:var(--dash-forest);}
     .rm-service-choice img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}
-    .rm-service-choice img{width:100%;height:150px;object-fit:cover;display:block;background:#eee;}
+    .rm-service-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:#eee;}.rm-service-photo-pair img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}.rm-service-photo-empty{grid-column:1/-1;min-height:112px;display:grid;place-items:center;color:#777;font-size:.78rem;}
     .rm-service-choice span{display:block;padding:8px 10px;font-size:.86rem;font-weight:600;}
     .rm-service-choice[aria-pressed="true"]{outline:3px solid rgba(163,124,76,.55);border-color:var(--dash-gold);}
-    @media(max-width:420px){.rm-service-choice img{height:88px}}
+    @media(max-width:420px){.rm-service-photo-pair img{height:82px}.rm-service-photo-empty{min-height:82px}}
     .res-card .field{margin:0;} .res-card label{font-size:.72rem;}
     .res-card input,.res-card select,.res-card textarea{padding:11px 12px;border-radius:10px;}
     .res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
@@ -302,7 +302,6 @@
       <nav class="dash-nav" aria-label="Customer dashboard">
         <a href="#home" data-panel="home" class="active"><i class="fa-solid fa-house"></i> Home</a>
         <a href="#" data-open-reservation-modal style="background:rgba(163,124,76,.22);color:#fff"><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a>
-        <a href="#services" data-panel="services"><i class="fa-solid fa-sparkles"></i> Explore Services</a>
         <a href="#gallery" data-panel="gallery"><i class="fa-solid fa-images"></i> Gallery</a>
         <a href="#reservations" data-panel="reservations"><i class="fa-solid fa-calendar-check"></i> My Reservations</a>
         <a href="#messages" data-panel="messages"><i class="fa-solid fa-envelope"></i> Messages</a>
@@ -336,7 +335,6 @@
           <div class="card"><h3>My Reservations</h3><p class="muted">Track status and history.</p><a class="btn" href="#reservations" data-panel="reservations">Open</a></div>
           <div class="card"><h3>Messages</h3><p class="muted">Private reservation messages.</p><a class="btn" href="#messages" data-panel="messages">Open</a></div>
           <div class="card"><h3>My Reviews</h3><p class="muted">Rate the company, a service, or a worker.</p><a class="btn" href="#reviews" data-panel="reviews">Open</a></div>
-          <div class="card"><h3>Explore</h3><p class="muted">Browse services and gallery.</p><a class="btn" href="#services" data-panel="services">Browse</a></div>
         </div>
         <div class="grid grid-2" style="margin-top:16px">
           <div class="card"><h2>Featured Services</h2><div id="homeServices" class="services-pair" style="margin-top:12px"></div></div>
@@ -347,7 +345,6 @@
         <div class="card" style="margin-top:16px"><h2>Customer Testimonials</h2><div id="homeTestimonials"><p class="muted">Approved customer reviews appear here.</p></div></div>
       </section>
 
-      <section id="panel-services" class="panel"><div class="card"><h2>Explore Services</h2><p class="muted">Browse active services published by SORELLA. Prices are discussed privately after you request a reservation.</p></div><div id="servicesList" class="services-pair" style="margin-top:16px"></div></section>
       <section id="panel-gallery" class="panel"><div class="card"><h2>Company Gallery</h2><p class="muted">Photographs uploaded by the administrator. Tap an image to view full size.</p></div><div id="galleryList" class="grid grid-3" style="margin-top:16px"></div></section>
       <section id="panel-reservations" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2>My Reservations</h2><p class="muted" style="margin-bottom:0">Create a reservation request here and track status, admin feedback, and decisions. Reservations can be requested from 5 days ahead.</p></div><a class="btn primary" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Create Reservation</a></div></div>
         <div id="bookingFilters" class="booking-filters" aria-label="Filter reservations by status">
@@ -416,7 +413,6 @@
   <nav id="mobileNav" class="mobile-nav" style="display:none" aria-label="Mobile dashboard">
     <button data-panel="home" class="active"><i class="fa-solid fa-house"></i>Home</button>
     <a href="#" data-open-reservation-modal style="all:unset;flex:1;min-width:64px;text-align:center;color:#fff;padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;background:rgba(163,124,76,.35)"><i class="fa-solid fa-calendar-plus" style="display:block;font-size:1rem;margin-bottom:2px"></i>Reserve</a>
-    <button data-panel="services"><i class="fa-solid fa-sparkles"></i>Services</button>
     <button data-panel="gallery"><i class="fa-solid fa-images"></i>Gallery</button>
     <button data-panel="reservations"><i class="fa-solid fa-calendar-check"></i>Bookings</button>
     <button data-panel="messages"><i class="fa-solid fa-envelope"></i>Messages</button>
@@ -577,10 +573,26 @@
         var exists=Array.from(sel.options).some(function(o){return String(o.value||o.text).toLowerCase()===String(name).toLowerCase();});
         if(!exists){var option=document.createElement('option');option.value=name;option.textContent=name;sel.appendChild(option);}
       });
+      function normServiceName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+      function servicePhotos(s){
+        var name=s.name||s.title||'Service', key=normServiceName(name), photos=[];
+        function add(url){if(!url)return;var value=String(url).trim();if(value&&!photos.some(function(p){return p===value;}))photos.push(value);}
+        [s.imageUrl,s.image,s.img].forEach(add);
+        [s.images,s.photos,s.gallery].forEach(function(list){
+          if(Array.isArray(list))list.forEach(function(item){add(typeof item==='string'?item:(item&&(item.imageUrl||item.image||item.url||item.src)));});
+        });
+        (state.gallery||[]).forEach(function(g){
+          var related=normServiceName(g.serviceName||g.service||g.serviceTitle||'');
+          if(related&& (related===key||related.indexOf(key)>-1||key.indexOf(related)>-1)) add(g.imageUrl||g.image||g.img||g.url);
+        });
+        return photos;
+      }
       grid.innerHTML=services.map(function(s){
-        var name=s.name||s.title||'Service';
-        var image=s.imageUrl||s.image||'hero.png';
-        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(String(name))+'" aria-pressed="'+(sel.value===name?'true':'false')+'"><img src="'+esc(fastImage(image))+'" alt="'+esc(name)+'" loading="lazy" decoding="async"><span>'+esc(name)+'</span></button>';
+        var name=s.name||s.title||'Service', photos=servicePhotos(s);
+        var photoMarkup=photos.map(function(image,index){
+          return '<img src="'+esc(fastImage(image))+'" alt="'+esc(name)+' photo '+(index+1)+'" loading="lazy" decoding="async">';
+        }).join('');
+        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(String(name))+'" aria-pressed="'+(sel.value===name?'true':'false')+'"><span class="rm-service-photo-pair">'+(photoMarkup||'<span class="rm-service-photo-empty">Photo coming soon</span>')+'</span><span>'+esc(name)+'</span></button>';
       }).join('');
     }
     function syncReservationServiceChoice(){var sel=el('rmService');document.querySelectorAll('[data-rm-service-choice]').forEach(function(card){card.setAttribute('aria-pressed',card.getAttribute('data-rm-service-choice')===sel.value?'true':'false');});}
@@ -692,7 +704,7 @@
       }); }
     }
     bindAuthUi();
-    function showPanel(name){state.active=name||'home';document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+state.active);});document.querySelectorAll('[data-panel]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-panel')===state.active);}); if(location.hash!=='#'+state.active) try{history.replaceState(null,'','#'+state.active);}catch(_){} if(state.active==='messages') loadMessages(); }
+    function showPanel(name){state.active=(name==='services'?'home':(name||'home'));document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+state.active);});document.querySelectorAll('[data-panel]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-panel')===state.active);}); if(location.hash!=='#'+state.active) try{history.replaceState(null,'','#'+state.active);}catch(_){} if(state.active==='messages') loadMessages(); }
     document.body.addEventListener('click',function(e){var a=e.target.closest('[data-panel]'); if(a){e.preventDefault(); showPanel(a.getAttribute('data-panel'));}});
 
     async function ensureProfile(user, extra){
@@ -779,7 +791,7 @@
       var q=(el('dashServiceSearch')&&el('dashServiceSearch').value||'').toLowerCase().trim();
       var rows=(state.services||[]).filter(function(s){ if(!q) return true; var hay=[s.name,s.title,s.description,s.category,s.type].filter(Boolean).join(' ').toLowerCase(); return hay.indexOf(q)!==-1; });
       var st=el('dashServiceSearchStatus'); if(st) st.textContent=q?('Showing '+rows.length+' service'+(rows.length===1?'':'s')+' for "'+q+'"'):'';
-      el('servicesList').innerHTML=(rows.map(serviceCard).join(''))||'<p class="muted">'+(q?'No services match your search.':'No active services published yet.')+'</p>';
+      var target=el('servicesList'); if(target) target.innerHTML=(rows.map(serviceCard).join(''))||'<p class="muted">'+(q?'No services match your search.':'No active services published yet.')+'</p>';
     }
     function renderGlobalSearch(){
       var box=el('dashGlobalResults'); if(!box) return;
