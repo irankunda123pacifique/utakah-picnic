@@ -386,7 +386,7 @@
         <p class="muted" style="margin:8px 0 6px;font-size:.86rem">Choose an experience and preview its photo.</p>
         <div id="rmServiceChoices" class="rm-service-choices" aria-label="Choose a service"></div>
         <div class="res-grid">
-          <div class="field full"><label for="rmService">Service</label><select id="rmService" required><option value="">Select a service…</option><option>Private Picnic</option><option>Bespoke Table Setting</option><option>Fresh Floral Styling</option><option>Garden Cinema Night</option><option>Celebration Styling</option><option>Custom Event</option></select></div>
+          <div class="field full"><label for="rmService">Service</label><select id="rmService" required><option value="">Select a service…</option><option>Private Picnic</option><option>Bespoke Table Setting</option><option>Fresh Floral Styling</option><option>Garden Cinema Night</option><option>Celebration Styling</option><option>Custom Event</option><option>Romantic Proposal Setup</option><option>Birthday Celebration Picnic</option><option>Anniversary Picnic</option><option>Bridal &amp; Baby Shower</option><option>Luxury Dinner Setup</option><option>Corporate Picnic</option><option>Kids Celebration</option></select></div>
           <div class="field"><label for="rmDate">Event date</label><input id="rmDate" type="date" required></div>
           <div class="field"><label for="rmTime">Preferred time</label><input id="rmTime" type="time"></div>
           <div class="field"><label for="rmGuests">Guests</label><input id="rmGuests" type="number" min="1" max="500" placeholder="e.g. 10"></div>
@@ -570,9 +570,37 @@
     function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
     function renderReservationServiceChoices(){
       var grid=el('rmServiceChoices'), sel=el('rmService'); if(!grid||!sel) return;
-      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title);});
-      if(!services.length) services=Array.from(sel.options).slice(1).map(function(o){return {name:o.value||o.text,imageUrl:'hero.png'};});
-      grid.innerHTML=services.map(function(s){var name=s.name||s.title||'Service';var value=String(name);var photo=fastImage(s.imageUrl||s.image||'hero.png');return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(value)+'" aria-pressed="'+(sel.value===value?'true':'false')+'"><img src="'+esc(photo)+'" alt="'+esc(value)+'" loading="lazy" decoding="async"><span>'+esc(value)+'</span></button>';}).join('');
+      var catalog=[
+        {name:'Private Picnic',imageUrl:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85'},
+        {name:'Bespoke Table Setting',imageUrl:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=85'},
+        {name:'Fresh Floral Styling',imageUrl:'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=85'},
+        {name:'Garden Cinema Night',imageUrl:'https://images.unsplash.com/photo-1489599849927-2ee91 bade?auto=format&fit=crop&w=900&q=85'},
+        {name:'Celebration Styling',imageUrl:'https://images.unsplash.com/photo-1530103862676-de8c9decbf5d?auto=format&fit=crop&w=900&q=85'},
+        {name:'Custom Event',imageUrl:'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85'},
+        {name:'Romantic Proposal Setup',imageUrl:'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85'},
+        {name:'Birthday Celebration Picnic',imageUrl:'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=85'},
+        {name:'Anniversary Picnic',imageUrl:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=900&q=85'},
+        {name:'Bridal & Baby Shower',imageUrl:'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=900&q=85'},
+        {name:'Luxury Dinner Setup',imageUrl:'https://images.unsplash.com/photo-1515003197210-e0cd7184f8b5?auto=format&fit=crop&w=900&q=85'},
+        {name:'Corporate Picnic',imageUrl:'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=85'},
+        {name:'Kids Celebration',imageUrl:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=900&q=85'}
+      ];
+      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title);}).slice();
+      catalog.forEach(function(item){
+        var exists=services.some(function(s){return String(s.name||s.title||'').toLowerCase()===item.name.toLowerCase();});
+        if(!exists) services.push(item);
+      });
+      services.forEach(function(s){
+        var name=s.name||s.title||'Service';
+        var exists=Array.from(sel.options).some(function(o){return String(o.value||o.text).toLowerCase()===String(name).toLowerCase();});
+        if(!exists){var option=document.createElement('option');option.value=name;option.textContent=name;sel.appendChild(option);}
+      });
+      grid.innerHTML=services.map(function(s){
+        var name=s.name||s.title||'Service', value=String(name);
+        var fallback=catalog.filter(function(item){return item.name.toLowerCase()===value.toLowerCase();})[0];
+        var photo=fastImage(s.imageUrl||s.image||(fallback&&fallback.imageUrl)||'hero.png');
+        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(value)+'" aria-pressed="'+(sel.value===value?'true':'false')+'"><img src="'+esc(photo)+'" alt="'+esc(value)+'" loading="lazy" decoding="async"><span>'+esc(value)+'</span></button>';
+      }).join('');
     }
     function syncReservationServiceChoice(){var sel=el('rmService');document.querySelectorAll('[data-rm-service-choice]').forEach(function(card){card.setAttribute('aria-pressed',card.getAttribute('data-rm-service-choice')===sel.value?'true':'false');});}
     function openResModal(serviceName){ if(!state.user){ showPanel('profile'); return; } var m=el('reservationModal'); if(!m) return; var sel=el('rmService'); if(sel){
