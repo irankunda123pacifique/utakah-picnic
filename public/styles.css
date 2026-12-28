@@ -1682,3 +1682,31 @@ body.admin-page .utakah-global-install-btn{bottom:14px}
 @media(max-width:700px){.navbar-right{gap:10px}.site-search{width:132px;height:36px;padding:0 10px}.site-search input{font-size:.86rem}}
 @media(max-width:560px){.navbar .navbar-back{display:none}}
 @media(max-width:420px){.site-search{width:118px}}
+
+
+/* Sorella customer multi-service reservation request */
+.sorella-reservation-panel{margin:30px 0 10px;padding:clamp(20px,4vw,34px);border:1px solid rgba(30,58,47,.16);border-radius:22px;background:linear-gradient(145deg,#fffdf9,#f5f0e8);box-shadow:0 16px 42px rgba(35,43,35,.07)}
+.sorella-reservation-head{max-width:680px;margin-bottom:20px}
+.sorella-reservation-eyebrow{display:inline-block;color:#a37c4c;font-size:.72rem;font-weight:700;letter-spacing:.16em;margin-bottom:8px}
+.sorella-reservation-head h3{margin:0 0 8px;color:#1e3a2f;font-family:inherit;font-size:clamp(1.35rem,3vw,1.9rem)}
+.sorella-reservation-head p{margin:0;color:#71685e;line-height:1.65}
+.sorella-selected-services{display:grid;gap:10px;margin:18px 0}
+.sorella-empty-selection{margin:0;padding:16px;border:1px dashed rgba(30,58,47,.25);border-radius:13px;color:#776e63;text-align:center}
+.sorella-selected-item{display:flex;align-items:center;gap:12px;padding:9px;background:#fff;border:1px solid rgba(30,58,47,.1);border-radius:13px}
+.sorella-selected-item img{width:66px;height:58px;object-fit:cover;border-radius:9px;background:#eee}
+.sorella-selected-item span{display:grid;gap:4px;flex:1;min-width:0;color:#26392f}
+.sorella-selected-item strong{font-size:.92rem}
+.sorella-selected-item small{font-size:.78rem;color:#81776b}
+.sorella-selected-item button{border:0;background:transparent;color:#8a5d43;font:600 .8rem inherit;cursor:pointer;padding:8px}
+.sorella-reservation-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sorella-reservation-form label{display:grid;gap:7px;color:#34483c;font-size:.86rem;font-weight:600}
+.sorella-reservation-form label:nth-child(3){grid-column:1/-1}
+.sorella-reservation-form input,.sorella-reservation-form textarea{width:100%;box-sizing:border-box;border:1px solid rgba(30,58,47,.2);border-radius:10px;background:#fff;padding:12px 13px;color:#28251f;font:400 .95rem inherit;outline:none}
+.sorella-reservation-form input:focus,.sorella-reservation-form textarea:focus{border-color:#a37c4c;box-shadow:0 0 0 3px rgba(163,124,76,.12)}
+.sorella-send-request{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;padding:14px 18px;border:0;border-radius:999px;background:#1e3a2f;color:#fff;font:600 .98rem inherit;cursor:pointer;transition:transform .2s,background .2s}
+.sorella-send-request:hover{background:#a37c4c;transform:translateY(-1px)}
+.sorella-send-request i{font-size:1.15rem}
+.sorella-reservation-form>small{grid-column:1/-1;color:#776e63;line-height:1.55;text-align:center}
+.sorella-reservation-feedback{grid-column:1/-1;margin:0;color:#1e3a2f;font-size:.88rem;text-align:center}
+.service-link.is-selected{background:#1e3a2f!important;color:#fff!important;border-color:#1e3a2f!important}
+@media(max-width:600px){.sorella-reservation-form{grid-template-columns:1fr}.sorella-reservation-form label:nth-child(3),.sorella-send-request,.sorella-reservation-form>small,.sorella-reservation-feedback{grid-column:1}.sorella-selected-item img{width:58px;height:54px}}
