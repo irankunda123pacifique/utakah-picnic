@@ -742,8 +742,28 @@
 
     async function loadPublicContent(){
       var cache=readPublicCache(PUBLIC_CACHE_TTL);
-      if(cache){ applyPublicCache(cache); if(Date.now()-cache.ts<PUBLIC_CACHE_FRESH) return; }
+      if(cache){ applyPublicCache(cache); /* Continue loading so the built-in reservation service choices are merged into cached content too. */ }
       try { var ss=await db().collection('services').get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data(),{active:true});}); } catch(e){ if(!(state.services||[]).length) state.services=[]; }
+      var defaultReservationServices=[
+        {name:'Romantic Proposal Setup',category:'Romantic Experiences',description:'A thoughtfully styled setting for a memorable proposal.',imageUrl:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Birthday Celebration Picnic',category:'Celebrations',description:'A beautiful picnic setup for birthday moments.',imageUrl:'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Anniversary Celebration',category:'Romantic Experiences',description:'Celebrate your story with an intimate styled experience.',imageUrl:'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Luxury Dinner Setup',category:'Dining Experiences',description:'An elegant dinner setting for a special evening.',imageUrl:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Bridal Shower',category:'Celebrations',description:'A charming setup for celebrating the bride-to-be.',imageUrl:'https://images.unsplash.com/photo-1519225421980-888cb4b9b5e3?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Baby Shower',category:'Celebrations',description:'A warm and welcoming celebration for a new arrival.',imageUrl:'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Garden Cinema Night',category:'Outdoor Experiences',description:'Enjoy a private open-air movie night under the stars.',imageUrl:'https://images.unsplash.com/photo-1489599849927-2ee91c4d6a9d?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Corporate Picnic',category:'Corporate Events',description:'A relaxed and polished outdoor gathering for teams.',imageUrl:'https://images.unsplash.com/photo-1511578314322-379afb476865?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Kids Celebration',category:'Celebrations',description:'A joyful, family-friendly celebration setup.',imageUrl:'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Graduation Celebration',category:'Celebrations',description:'Celebrate an achievement with a special gathering.',imageUrl:'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Family Picnic',category:'Outdoor Experiences',description:'Quality time together with a beautifully prepared picnic.',imageUrl:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Engagement Celebration',category:'Romantic Experiences',description:'A stylish gathering to celebrate your engagement.',imageUrl:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Surprise Date Setup',category:'Romantic Experiences',description:'A thoughtful surprise date styled for two.',imageUrl:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Wedding Reception Setup',category:'Wedding Experiences',description:'Elegant styling for an intimate wedding reception.',imageUrl:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1000&auto=format&fit=crop&q=85'},
+        {name:'Custom Event Decoration',category:'Event Styling',description:'Personalized decoration designed around your occasion.',imageUrl:'https://images.unsplash.com/photo-1507504031003-b417219a0e9a?w=1000&auto=format&fit=crop&q=85'}
+      ];
+      var knownServiceNames={};
+      (state.services||[]).forEach(function(x){knownServiceNames[String(x.name||x.title||'').toLowerCase()]=true;});
+      defaultReservationServices.forEach(function(x){if(!knownServiceNames[x.name.toLowerCase()]){x.id='default-'+x.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');x.active=true;state.services.push(x);}});
       try { var gs=await db().collection('gallery').where('active','!=',false).limit(120).get(); state.gallery=gs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.gallery||[]).length) state.gallery=[]; }
       try { var pub=await db().collection('settings').doc('public').get(); var pd=pub.exists?pub.data():{}; state.announcements=Array.isArray(pd.announcements)?pd.announcements.filter(function(a){return a&&a.active!==false;}):[]; } catch(e){ if(!(state.announcements||[]).length) state.announcements=[]; }
       try { var rs=await db().collection('companyReviews').where('status','==','approved').limit(8).get(); state.reviews=rs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.reviews||[]).length) state.reviews=[]; }
