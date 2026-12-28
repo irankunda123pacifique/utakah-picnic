@@ -742,7 +742,7 @@
 
     async function loadPublicContent(){
       var cache=readPublicCache(PUBLIC_CACHE_TTL);
-      if(cache){ applyPublicCache(cache); if(Date.now()-cache.ts<PUBLIC_CACHE_FRESH) return; }
+      if(cache){ applyPublicCache(cache); /* Continue loading so the built-in reservation service choices are merged into cached content too. */ }
       try { var ss=await db().collection('services').get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data(),{active:true});}); } catch(e){ if(!(state.services||[]).length) state.services=[]; }
       var defaultReservationServices=[
         {name:'Romantic Proposal Setup',category:'Romantic Experiences',description:'A thoughtfully styled setting for a memorable proposal.',imageUrl:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1000&auto=format&fit=crop&q=85'},
