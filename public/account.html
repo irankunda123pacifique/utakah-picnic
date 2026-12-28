@@ -173,11 +173,12 @@
     .res-grid .full{grid-column:1/-1;}
     .rm-service-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px;}
     .rm-service-choice{border:1px solid var(--dash-border);border-radius:13px;overflow:hidden;background:#fff;padding:0;text-align:left;cursor:pointer;color:var(--dash-forest);}
-    .rm-service-choice img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}
-    .rm-service-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:#eee;}.rm-service-photo-pair img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}.rm-service-photo-empty{grid-column:1/-1;min-height:112px;display:grid;place-items:center;color:#777;font-size:.78rem;}
+    .rm-service-photo-pair{display:block;width:100%;height:132px;overflow:hidden;background:#eee;}
+    .rm-service-photo-pair img{width:100%;height:100%;object-fit:cover;display:block;background:#eee;}
+    .rm-service-photo-empty{width:100%;min-height:132px;display:grid;place-items:center;color:#777;font-size:.78rem;}
     .rm-service-choice span{display:block;padding:8px 10px;font-size:.86rem;font-weight:600;}
     .rm-service-choice[aria-pressed="true"]{outline:3px solid rgba(163,124,76,.55);border-color:var(--dash-gold);}
-    @media(max-width:420px){.rm-service-photo-pair img{height:82px}.rm-service-photo-empty{min-height:82px}}
+    @media(max-width:420px){.rm-service-photo-pair{height:104px}.rm-service-photo-empty{min-height:104px}}
     .res-card .field{margin:0;} .res-card label{font-size:.72rem;}
     .res-card input,.res-card select,.res-card textarea{padding:11px 12px;border-radius:10px;}
     .res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
@@ -567,33 +568,35 @@
     function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
     function renderReservationServiceChoices(){
       var grid=el('rmServiceChoices'), sel=el('rmService'); if(!grid||!sel) return;
-      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title);}).slice();
+      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title)&&s.active!==false;}).slice();
       services.forEach(function(s){
         var name=s.name||s.title||'Service';
         var exists=Array.from(sel.options).some(function(o){return String(o.value||o.text).toLowerCase()===String(name).toLowerCase();});
         if(!exists){var option=document.createElement('option');option.value=name;option.textContent=name;sel.appendChild(option);}
       });
       function normServiceName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-      function servicePhotos(s){
-        var name=s.name||s.title||'Service', key=normServiceName(name), photos=[];
-        function add(url){if(!url)return;var value=String(url).trim();if(value&&!photos.some(function(p){return p===value;}))photos.push(value);}
-        [s.imageUrl,s.image,s.img].forEach(add);
+      function servicePhoto(s){
+        var name=s.name||s.title||'Service', key=normServiceName(name), own=[];
+        function add(list,url){if(!url)return;var value=String(url).trim();if(value&&!list.some(function(p){return p===value;}))list.push(value);}
+        [s.imageUrl,s.imageURL,s.image,s.img,s.photoUrl,s.photoURL,s.coverImage,s.coverImageUrl,s.thumbnail,s.thumbnailUrl,s.mainImage].forEach(function(url){add(own,url);});
         [s.images,s.photos,s.gallery].forEach(function(list){
-          if(Array.isArray(list))list.forEach(function(item){add(typeof item==='string'?item:(item&&(item.imageUrl||item.image||item.url||item.src)));});
+          if(Array.isArray(list))list.forEach(function(item){add(own,typeof item==='string'?item:(item&&(item.imageUrl||item.imageURL||item.image||item.url||item.src)));});
         });
+        if(own.length)return own[0];
+        var relatedPhotos=[];
         (state.gallery||[]).forEach(function(g){
-          var related=normServiceName(g.serviceName||g.service||g.serviceTitle||'');
-          if(related&& (related===key||related.indexOf(key)>-1||key.indexOf(related)>-1)) add(g.imageUrl||g.image||g.img||g.url);
+          var related=normServiceName(g.serviceName||g.service||g.serviceTitle||g.service_name||'');
+          if(related&&(related===key||related.indexOf(key)>-1||key.indexOf(related)>-1)){
+            add(relatedPhotos,g.imageUrl||g.imageURL||g.image||g.img||g.photoUrl||g.url||g.src);
+          }
         });
-        return photos;
+        return relatedPhotos[0]||'';
       }
       grid.innerHTML=services.map(function(s){
-        var name=s.name||s.title||'Service', photos=servicePhotos(s);
-        var photoMarkup=photos.map(function(image,index){
-          return '<img src="'+esc(fastImage(image))+'" alt="'+esc(name)+' photo '+(index+1)+'" loading="lazy" decoding="async">';
-        }).join('');
-        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(String(name))+'" aria-pressed="'+(sel.value===name?'true':'false')+'"><span class="rm-service-photo-pair">'+(photoMarkup||'<span class="rm-service-photo-empty">Photo coming soon</span>')+'</span><span>'+esc(name)+'</span></button>';
-      }).join('');
+        var name=s.name||s.title||'Service', photo=servicePhoto(s);
+        var photoMarkup=photo?'<img src="'+esc(fastImage(photo))+'" alt="'+esc(name)+'" loading="lazy" decoding="async">':'<span class="rm-service-photo-empty">Photo not available yet</span>';
+        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(String(name))+'" aria-pressed="'+(sel.value===name?'true':'false')+'"><span class="rm-service-photo-pair">'+photoMarkup+'</span><span>'+esc(name)+'</span></button>';
+      }).join('')||'<p class="muted">No active services are available yet. Please contact SORELLA.</p>';
     }
     function syncReservationServiceChoice(){var sel=el('rmService');document.querySelectorAll('[data-rm-service-choice]').forEach(function(card){card.setAttribute('aria-pressed',card.getAttribute('data-rm-service-choice')===sel.value?'true':'false');});}
     function openResModal(serviceName){ if(!state.user){ showPanel('profile'); return; } var m=el('reservationModal'); if(!m) return; var sel=el('rmService'); if(sel){
