@@ -337,6 +337,7 @@
           <div class="card"><h3>My Reviews</h3><p class="muted">Rate the company, a service, or a worker.</p><a class="btn" href="#reviews" data-panel="reviews">Open</a></div>
         </div>
         <div class="grid grid-2" style="margin-top:16px">
+          <div class="card"><h2>Featured Services</h2><div id="homeServices" class="services-pair" style="margin-top:12px"></div></div>
           <div class="card"><h2>Announcements & Offers</h2><div id="homeAnnouncements"><p class="muted">Loading updates…</p></div></div>
         </div>
         <div class="card" style="margin-top:16px"><h2>Gallery Preview</h2><div id="homeGallery" class="grid grid-3" style="margin-top:12px"></div></div>
@@ -412,7 +413,6 @@
   <nav id="mobileNav" class="mobile-nav" style="display:none" aria-label="Mobile dashboard">
     <button data-panel="home" class="active"><i class="fa-solid fa-house"></i>Home</button>
     <a href="#" data-open-reservation-modal style="all:unset;flex:1;min-width:64px;text-align:center;color:#fff;padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;background:rgba(163,124,76,.35)"><i class="fa-solid fa-calendar-plus" style="display:block;font-size:1rem;margin-bottom:2px"></i>Reserve</a>
-    <button data-panel="services"><i class="fa-solid fa-sparkles"></i>Services</button>
     <button data-panel="gallery"><i class="fa-solid fa-images"></i>Gallery</button>
     <button data-panel="reservations"><i class="fa-solid fa-calendar-check"></i>Bookings</button>
     <button data-panel="messages"><i class="fa-solid fa-envelope"></i>Messages</button>
@@ -791,7 +791,7 @@
       var q=(el('dashServiceSearch')&&el('dashServiceSearch').value||'').toLowerCase().trim();
       var rows=(state.services||[]).filter(function(s){ if(!q) return true; var hay=[s.name,s.title,s.description,s.category,s.type].filter(Boolean).join(' ').toLowerCase(); return hay.indexOf(q)!==-1; });
       var st=el('dashServiceSearchStatus'); if(st) st.textContent=q?('Showing '+rows.length+' service'+(rows.length===1?'':'s')+' for "'+q+'"'):'';
-      el('servicesList').innerHTML=(rows.map(serviceCard).join(''))||'<p class="muted">'+(q?'No services match your search.':'No active services published yet.')+'</p>';
+      var target=el('servicesList'); if(target) target.innerHTML=(rows.map(serviceCard).join(''))||'<p class="muted">'+(q?'No services match your search.':'No active services published yet.')+'</p>';
     }
     function renderGlobalSearch(){
       var box=el('dashGlobalResults'); if(!box) return;
