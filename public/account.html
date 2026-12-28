@@ -1372,6 +1372,7 @@ var cb=e.target.closest('[data-cancel-booking]');
     if(rmf) rmf.onsubmit=async function(e){
       e.preventDefault();
       if(!state.user){ notice('resModalNotice','Please sign in first.','err'); return; }
+      var whatsappTab=null; try{whatsappTab=window.open('about:blank','_blank');}catch(_){}
       var btn=el('rmSubmitBtn'); if(btn){btn.disabled=true; btn.textContent='Sending...';}
       notice('resModalNotice','','');
       try{
@@ -1395,13 +1396,14 @@ var cb=e.target.closest('[data-cancel-booking]');
         await batch.commit();
         var waText=['Hello Sorella Picnics Manager,','I have submitted a reservation request.','Booking reference: '+bookingRef,'Customer: '+reservationDoc.fullName,'Phone / WhatsApp: '+phone,'Service: '+service,'Date: '+eventDate,'Time: '+(eventTime||'Not specified'),'Guests: '+(guestsValue||'Not specified'),'Location: '+location,'Special requests: '+(requirements||'None'),'Please contact me to confirm availability. This is a request, not a confirmed reservation.'].join('\\n');
         var waUrl='https://wa.me/250787565758?text='+encodeURIComponent(waText);
-        try{window.open(waUrl,'_blank');}catch(waErr){console.warn('WhatsApp could not open automatically',waErr);}
+        if(whatsappTab&&!whatsappTab.closed){whatsappTab.location.href=waUrl;} else {var waLink=el('resModalNotice');notice('resModalNotice','Reservation saved. Open WhatsApp to send your request to the manager.','ok');}
         rmf.reset();
         closeResModal();
         await loadBookings();
         showPanel('reservations');
         alert('Reservation request sent. Reference: '+bookingRef);
       }catch(err){
+        if(whatsappTab&&!whatsappTab.closed){try{whatsappTab.close();}catch(_){}}
         console.error(err);
         var msg=fbError(err);
         if(err && (err.code==='already-exists'||err.code==='failed-precondition')) msg='You may already have a request for this date. Check My Reservations.';
