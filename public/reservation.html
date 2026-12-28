@@ -875,7 +875,7 @@
     function showFieldError(fieldId,errorId,show){ var field=document.getElementById(fieldId), error=document.getElementById(errorId); if(!field||!error) return; if(show){ field.classList.add('error'); error.classList.add('visible'); } else { field.classList.remove('error'); error.classList.remove('visible'); } }
     function clearErrors(){ document.querySelectorAll('.field-error.visible').forEach(function(el){ el.classList.remove('visible'); }); document.querySelectorAll('input.error, select.error, textarea.error').forEach(function(el){ el.classList.remove('error'); }); document.getElementById('globalError').classList.remove('visible'); var dw=document.getElementById('duplicateWarning'); if(dw) dw.classList.remove('visible'); }
     function showGlobalError(message){ var banner=document.getElementById('globalError'); document.getElementById('globalErrorText').textContent = message || 'Something went wrong. Please try again.'; banner.classList.add('visible'); banner.scrollIntoView({behavior:'smooth',block:'center'}); }
-    function normalisePhone(p){ return String(p||'').replace(/D/g,'').slice(-9); }
+    function normalisePhone(p){ return String(p||'').replace(/\D/g,'').slice(-9); }
     async function sha256Hex(text){ var bytes=new TextEncoder().encode(text); var digest=await crypto.subtle.digest('SHA-256',bytes); return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join(''); }
     function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
 
@@ -884,7 +884,7 @@
       if(!String(data.fullName||'').trim()){ showFieldError('fullName','fullNameError',true); valid=false; }
       if(!String(data.phone||'').trim() || normalisePhone(data.phone).length<9){ showFieldError('phone','phoneError',true); valid=false; }
       if(!String(data.whatsapp||'').trim() || normalisePhone(data.whatsapp).length<9){ showFieldError('whatsapp','whatsappError',true); valid=false; }
-      if(String(data.email||'').trim() && !/^[^s@]+@[^s@]+.[^s@]+$/.test(String(data.email).trim())){ showFieldError('email','emailError',true); valid=false; }
+      if(String(data.email||'').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email).trim())){ showFieldError('email','emailError',true); valid=false; }
       if(!data.service){ showFieldError('service','serviceError',true); valid=false; }
       if(!data.eventDate){ showFieldError('eventDate','eventDateError',true); valid=false; }
       else { var chosen=new Date(data.eventDate+'T00:00:00'), min=new Date(); min.setHours(0,0,0,0); min.setDate(min.getDate()+5); if(chosen<min){ showFieldError('eventDate','eventDateError',true); valid=false; } }
@@ -1024,7 +1024,7 @@
           'Special requests: '+(rawData.requirements||'None'),
           '',
           'Please contact me to confirm availability and details. This is a request, not a confirmed reservation.'
-        ].join('\\n');
+        ].join('\n');
         var managerLink=document.getElementById('managerWhatsappLink');
         if(managerLink) managerLink.href='https://wa.me/250787565758?text='+encodeURIComponent(managerMessage);
         document.getElementById('successRef').textContent=bookingRef;
