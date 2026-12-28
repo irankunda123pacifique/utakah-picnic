@@ -2165,3 +2165,134 @@ h1, h2, h3, h4 {
     transform: none;
   }
 }
+
+
+/* ============================================================
+   SORELLA RESPONSIVE FINISHING LAYER — phone, tablet and desktop
+   Keeps the existing visual identity, imagery and interactions.
+   ============================================================ */
+html { width:100%; overflow-x:clip; }
+body { width:100%; min-width:320px; overflow-x:clip; }
+main, section, header, footer, nav, .hp-wrap { min-width:0; }
+button, input, select, textarea { max-width:100%; }
+.hp-wrap { width:min(100%,1240px); }
+.hp-section, .hp-hero, .hp-footer { scroll-margin-top:88px; }
+.hp-nav { min-height:72px; }
+.hp-nav-links, .hp-nav-actions { min-width:0; }
+.hp-nav-actions .hp-btn { white-space:normal; }
+.hp-hero-grid > *, .hp-why-grid > *, .hp-footer-top > * { min-width:0; }
+.hp-hero-title { overflow-wrap:anywhere; text-wrap:balance; }
+.hp-hero-sub, .hp-section-lead { text-wrap:pretty; }
+.hp-hero-visual { min-width:0; }
+.hp-arch img, .hp-photo-sub img, .hp-why-arch img { display:block; }
+.services-row, .gallery-grid, .hp-occasion-grid, .hp-feature-grid,
+.hp-steps, .hp-footer-top { min-width:0; }
+.service-card-modern, .gallery-card, .hp-occasion, .hp-feature { min-width:0; }
+.service-body, .gallery-card-overlay { overflow-wrap:anywhere; }
+.hp-btn, .gallery-book-btn, .service-link { touch-action:manipulation; }
+.hp-btn { min-height:44px; }
+.hp-sticky-cta { padding-left:max(.9rem,env(safe-area-inset-left)); padding-right:max(.9rem,env(safe-area-inset-right)); }
+.hp-sticky-cta .hp-btn { min-width:0; white-space:normal; text-align:center; }
+.lightbox-content { max-width:min(100%,1000px); max-height:80dvh; object-fit:contain; }
+.auth-gate-dialog { max-height:calc(100dvh - 32px); overflow:auto; }
+
+@media (min-width: 861px) {
+  .hp-sticky-cta { display:none !important; }
+  body { padding-bottom:0 !important; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .services-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .services-row > .service-card-modern:last-child:nth-child(odd):not(:only-child) {
+    grid-column:auto; width:auto; justify-self:stretch;
+  }
+  .hp-occasion-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hp-feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hp-footer-top { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 860px) {
+  .hp-section { padding-left:5%; padding-right:5%; }
+  .hp-hero { padding-left:5%; padding-right:5%; }
+  .hp-footer { padding-left:5%; padding-right:5%; }
+  .hp-hero-grid { gap:2rem; }
+  .hp-hero-visual { min-height:clamp(350px,72vw,500px); }
+  .hp-arch { width:min(82%,440px); }
+  .hp-photo-sub { left:0; }
+  .hp-float-card--a { left:0; }
+  .hp-float-card--b { right:0; }
+  .hp-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hp-why-grid { gap:2rem; }
+}
+@media (max-width: 620px) {
+  html { scroll-padding-top:78px; }
+  .hp-nav { min-height:64px; padding:9px 14px; gap:8px; }
+  .hp-brand { gap:.5rem; }
+  .hp-brand-mark { width:38px; height:38px; }
+  .hp-brand-text { font-size:1.02rem; letter-spacing:.12em; }
+  .hp-brand-text small { font-size:.45rem; letter-spacing:.16em; }
+  .mobile-toggle, .hp-search-toggle { width:42px; height:42px; }
+  .hp-nav-links { padding:82px 22px 32px; }
+  .hp-hero { padding:100px 18px 0; }
+  .hp-hero-title { font-size:clamp(2.25rem,10.2vw,3.35rem); line-height:1.02; }
+  .hp-eyebrow { font-size:.62rem; letter-spacing:.12em; flex-wrap:wrap; }
+  .hp-hero-sub { font-size:.98rem; }
+  .hp-hero-note { align-items:flex-start; font-size:.78rem; }
+  .hp-trust-row { gap:.65rem; }
+  .hp-trust-row dd { line-height:1.35; }
+  .hp-hero-visual { min-height:clamp(330px,92vw,430px); }
+  .hp-arch { width:84%; border-radius:44% 44% 18px 18px; transform:none; }
+  .hp-arch::after { inset:8px; border-radius:inherit; }
+  .hp-arch-caption { right:10px; bottom:10px; max-width:calc(100% - 20px); font-size:.66rem; }
+  .hp-photo-sub { width:42%; bottom:0; left:-2px; border-width:4px; border-radius:14px; }
+  .hp-float-card { max-width:72%; padding:.55rem .65rem; }
+  .hp-float-card--a { top:1%; left:-2px; }
+  .hp-float-card strong { font-size:.7rem; }
+  .hp-float-card span:not(.hp-float-icon) { font-size:.6rem; }
+  .hp-float-icon { width:29px; height:29px; }
+  .hp-section { padding:58px 18px; }
+  .hp-section-title { font-size:clamp(2rem,9vw,2.7rem); }
+  .services-row, .hp-steps, .hp-occasion-grid, .hp-feature-grid,
+  .hp-footer-top { grid-template-columns:minmax(0,1fr); }
+  .services-row > .service-card-modern:last-child:nth-child(odd):not(:only-child) {
+    grid-column:auto; width:100%; justify-self:stretch;
+  }
+  .service-img-box { height:clamp(190px,58vw,270px); }
+  .service-body { padding:0 1.15rem 1.3rem; }
+  .category-filter { flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 10px; margin-right:-4px; scrollbar-width:thin; }
+  .cat-btn { flex:0 0 auto; min-height:42px; }
+  .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .gallery-card { border-radius:13px; }
+  .gallery-card-overlay { padding:.65rem; }
+  .gallery-card-tag { font-size:.56rem; letter-spacing:.1em; }
+  .gallery-card-title { font-size:clamp(.9rem,4vw,1.08rem); }
+  .gallery-book-btn { min-height:36px; }
+  .hp-why-visual { width:100%; }
+  .hp-why-arch { border-radius:38% 38% 18px 18px; }
+  .hp-why-badge { right:4px; bottom:12px; max-width:80%; }
+  .hp-inline-cta { padding:1rem; }
+  .hp-cta-band { padding:64px 18px; }
+  .hp-cta-inner h2 { font-size:clamp(2.1rem,9vw,3rem); }
+  .hp-cta-actions { flex-direction:column; align-items:stretch; }
+  .hp-cta-actions .hp-btn { width:100%; }
+  .hp-footer { padding:48px 18px 1.4rem; }
+  .hp-footer-top { gap:1.8rem; }
+  .hp-footer-bottom { padding-bottom:8px; }
+  .hp-sticky-cta { gap:8px; padding-top:9px; }
+  .hp-sticky-cta .hp-btn { padding:.78rem .7rem; font-size:.82rem; }
+}
+@media (max-width: 380px) {
+  .hp-brand-text { font-size:.9rem; }
+  .hp-brand-text small { font-size:.4rem; }
+  .hp-nav { padding-left:10px; padding-right:10px; }
+  .mobile-toggle, .hp-search-toggle { width:38px; height:38px; }
+  .hp-trust-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gallery-grid { grid-template-columns:minmax(0,1fr); }
+  .hp-sticky-cta { flex-direction:column; }
+  .hp-sticky-cta .hp-btn { width:100%; }
+  body { padding-bottom:124px; }
+}
+@media (hover:none) {
+  .service-card-modern:hover, .hp-occasion:hover, .gallery-card:hover > img { transform:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hp-orbit, .hp-marquee-track, .hp-float-card { animation:none !important; }
+}
