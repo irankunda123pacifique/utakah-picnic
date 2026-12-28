@@ -869,7 +869,7 @@
       var dateInput=document.getElementById('eventDate'), minDate=new Date();
       minDate.setDate(minDate.getDate()+5);
       dateInput.min = minDate.getFullYear()+'-'+String(minDate.getMonth()+1).padStart(2,'0')+'-'+String(minDate.getDate()).padStart(2,'0');
-      try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; } } } } catch(_){}
+      try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; syncServiceCards(); } } } } catch(_){}
     })();
 
     function showFieldError(fieldId,errorId,show){ var field=document.getElementById(fieldId), error=document.getElementById(errorId); if(!field||!error) return; if(show){ field.classList.add('error'); error.classList.add('visible'); } else { field.classList.remove('error'); error.classList.remove('visible'); } }
@@ -1075,7 +1075,7 @@
             if(note) note.style.display='';
           }
         }).catch(function(){}); } catch(_){}
-        try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; } } } } catch(_){}
+        try { var sp=new URLSearchParams(location.search).get('service'); if(sp){ var sel=document.getElementById('service'); if(sel){ var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===sp.toLowerCase()){ sel.selectedIndex=i; found=true; break; } } if(!found){ var opt=document.createElement('option'); opt.value=sp; opt.textContent=sp; sel.appendChild(opt); sel.value=sp; syncServiceCards(); } } } } catch(_){}
       }
     }); }
   </script>
