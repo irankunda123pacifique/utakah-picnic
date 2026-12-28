@@ -385,7 +385,7 @@
         <p class="muted" style="margin:8px 0 6px;font-size:.86rem">Choose an experience and preview its photo.</p>
         <div id="rmServiceChoices" class="rm-service-choices" aria-label="Choose a service"></div>
         <div class="res-grid">
-          <div class="field full"><label for="rmService">Service</label><select id="rmService" required><option value="">Select a service…</option><option>Private Picnic</option><option>Bespoke Table Setting</option><option>Fresh Floral Styling</option><option>Garden Cinema Night</option><option>Celebration Styling</option><option>Custom Event</option><option>Romantic Proposal Setup</option><option>Birthday Celebration Picnic</option><option>Anniversary Picnic</option><option>Bridal &amp; Baby Shower</option><option>Luxury Dinner Setup</option><option>Corporate Picnic</option><option>Kids Celebration</option></select></div>
+          <div class="field full" style="display:none" aria-hidden="true"><label for="rmService">Service</label><select id="rmService" required><option value="">Select a service…</option><option>Private Picnic</option><option>Bespoke Table Setting</option><option>Fresh Floral Styling</option><option>Garden Cinema Night</option><option>Celebration Styling</option><option>Custom Event</option><option>Romantic Proposal Setup</option><option>Birthday Celebration Picnic</option><option>Anniversary Picnic</option><option>Bridal &amp; Baby Shower</option><option>Luxury Dinner Setup</option><option>Corporate Picnic</option><option>Kids Celebration</option></select></div>
           <div class="field"><label for="rmDate">Event date</label><input id="rmDate" type="date" required></div>
           <div class="field"><label for="rmTime">Preferred time</label><input id="rmTime" type="time"></div>
           <div class="field"><label for="rmGuests">Guests</label><input id="rmGuests" type="number" min="1" max="500" placeholder="e.g. 10"></div>
@@ -568,7 +568,7 @@
     function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
     function renderReservationServiceChoices(){
       var grid=el('rmServiceChoices'), sel=el('rmService'); if(!grid||!sel) return;
-      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title)&&s.active!==false;}).slice();
+      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title);}).slice();
       services.forEach(function(s){
         var name=s.name||s.title||'Service';
         var exists=Array.from(sel.options).some(function(o){return String(o.value||o.text).toLowerCase()===String(name).toLowerCase();});
@@ -743,7 +743,7 @@
     async function loadPublicContent(){
       var cache=readPublicCache(PUBLIC_CACHE_TTL);
       if(cache){ applyPublicCache(cache); if(Date.now()-cache.ts<PUBLIC_CACHE_FRESH) return; }
-      try { var ss=await db().collection('services').where('active','==',true).limit(18).get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.services||[]).length) state.services=[]; }
+      try { var ss=await db().collection('services').get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data(),{active:true});}); } catch(e){ if(!(state.services||[]).length) state.services=[]; }
       try { var gs=await db().collection('gallery').where('active','!=',false).limit(120).get(); state.gallery=gs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.gallery||[]).length) state.gallery=[]; }
       try { var pub=await db().collection('settings').doc('public').get(); var pd=pub.exists?pub.data():{}; state.announcements=Array.isArray(pd.announcements)?pd.announcements.filter(function(a){return a&&a.active!==false;}):[]; } catch(e){ if(!(state.announcements||[]).length) state.announcements=[]; }
       try { var rs=await db().collection('companyReviews').where('status','==','approved').limit(8).get(); state.reviews=rs.docs.map(function(d){return Object.assign({id:d.id},d.data());}); } catch(e){ if(!(state.reviews||[]).length) state.reviews=[]; }
