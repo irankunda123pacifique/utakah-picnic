@@ -2,6 +2,11 @@ name: Deploy Sorella Picnics to Firebase Hosting
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/account.html'
 
 permissions:
   contents: read
