@@ -476,7 +476,7 @@
     .service-choice { border:1.5px solid var(--border); border-radius:12px; overflow:hidden; background:#fff; text-align:left; cursor:pointer; padding:0; transition:border-color .2s,box-shadow .2s,transform .2s; }
     .service-choice:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
     .service-choice.is-selected { border:2px solid var(--gold); box-shadow:0 0 0 3px rgba(163,124,76,.12); }
-    .service-choice img { display:block; width:100%; height:150px; object-fit:cover; }
+    .service-choice { width:100%; } .service-choice-photos { display:grid; grid-template-columns:1fr 1fr; gap:3px; height:170px; overflow:hidden; background:var(--cream); } .service-choice-photos img { display:block; width:100%; height:100%; min-width:0; object-fit:cover; } .service-choice-loading { grid-column:1/-1; padding:22px; color:var(--text-light); text-align:center; }
     .service-choice-copy { display:block; padding:12px; }
     .service-choice-copy strong { display:block; color:var(--forest); font-size:14px; margin-bottom:4px; }
     .service-choice-copy small { color:var(--text-light); font-size:11px; line-height:1.45; }
@@ -484,7 +484,7 @@
     .location-mode-help { margin-top:5px; }
     .btn-whatsapp-manager { display:inline-flex; align-items:center; justify-content:center; gap:9px; margin:12px 8px 0 0; padding:14px 22px; border-radius:var(--radius-sm); background:#168b50; color:#fff; text-decoration:none; font:500 14px 'Outfit',sans-serif; }
     .btn-whatsapp-manager:hover { background:#116d3e; }
-    @media (max-width:520px) { .service-choice-grid { grid-template-columns:1fr 1fr; gap:9px; } .service-choice img { height:112px; } .service-choice-copy { padding:9px; } .service-choice-copy strong { font-size:12px; } .service-choice-copy small { font-size:10px; } }
+    @media (max-width:520px) { .service-choice-grid { grid-template-columns:1fr 1fr; gap:9px; } .service-choice-photos { height:112px; } .service-choice-copy { padding:9px; } .service-choice-copy strong { font-size:12px; } .service-choice-copy small { font-size:10px; } }
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(24px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -720,27 +720,12 @@
             <div class="form-group full">
               <label>Choose a service and view its photos <span class="required-star" aria-hidden="true">*</span></label>
               <p class="service-choice-intro">Tap a photo card to select the experience you want to reserve.</p>
-              <div class="service-choice-grid" id="serviceChoiceGrid">
-                <button class="service-choice" type="button" data-service-choice="Private Picnic" aria-pressed="false"><img src="/SaveClip.App_681070861_18321655057264913_5078417580691169709_n.webp" alt="Private picnic table and outdoor setup" loading="lazy"><span class="service-choice-copy"><strong>Private Picnic</strong><small>A styled outdoor picnic for a special moment.</small><span class="service-choice-status">Tap to select</span></span></button>
-                <button class="service-choice" type="button" data-service-choice="Bespoke Table Setting" aria-pressed="false"><img src="/SaveClip.App_684999732_18321655084264913_480222557042428883_n.webp" alt="Elegant bespoke table setting" loading="lazy"><span class="service-choice-copy"><strong>Bespoke Table Setting</strong><small>Elegant table styling for intimate gatherings.</small><span class="service-choice-status">Tap to select</span></span></button>
-                <button class="service-choice" type="button" data-service-choice="Fresh Floral Styling" aria-pressed="false"><img src="/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.webp" alt="Fresh floral arch and styling" loading="lazy"><span class="service-choice-copy"><strong>Fresh Floral Styling</strong><small>Floral details and statement arrangements.</small><span class="service-choice-status">Tap to select</span></span></button>
-                <button class="service-choice" type="button" data-service-choice="Garden Cinema Night" aria-pressed="false"><img src="/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.webp" alt="Outdoor garden cinema setup" loading="lazy"><span class="service-choice-copy"><strong>Garden Cinema Night</strong><small>A cozy private movie night under the stars.</small><span class="service-choice-status">Tap to select</span></span></button>
-                <button class="service-choice" type="button" data-service-choice="Celebration Styling" aria-pressed="false"><img src="/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.webp" alt="Celebration event styling" loading="lazy"><span class="service-choice-copy"><strong>Celebration Styling</strong><small>Beautiful styling for birthdays and celebrations.</small><span class="service-choice-status">Tap to select</span></span></button>
-                <button class="service-choice" type="button" data-service-choice="Custom Event" aria-pressed="false"><img src="/main-hero-image.webp" alt="Custom Sorella event experience" loading="lazy"><span class="service-choice-copy"><strong>Custom Event</strong><small>Tell us about a unique event you have in mind.</small><span class="service-choice-status">Tap to select</span></span></button>
-              </div>
+              <div class="service-choice-grid" id="serviceChoiceGrid" aria-live="polite"><p class="service-choice-loading">Loading all experiences…</p></div>
             </div>
 
             <div class="form-group full">
               <label for="service">Selected Service <span class="required-star" aria-hidden="true">*</span></label>
-              <select id="service" name="service" required>
-                <option value="" disabled selected>Select a serviceâ€¦</option>
-                <option value="Private Picnic">Private Picnic</option>
-                <option value="Bespoke Table Setting">Bespoke Table Setting</option>
-                <option value="Fresh Floral Styling">Fresh Floral Styling</option>
-                <option value="Garden Cinema Night">Garden Cinema Night</option>
-                <option value="Celebration Styling">Celebration Styling</option>
-                <option value="Custom Event">Custom Event</option>
-              </select>
+              <select id="service" name="service" required aria-label="Selected service" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1"><option value="">Select a service</option></select>
               <span class="field-error" id="serviceError" role="alert">Please select a service.</span>
             </div>
 
@@ -903,28 +888,74 @@
       'Celebration Styling':'/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.webp',
       'Custom Event':'/main-hero-image.webp'
     };
-    function syncServiceCards(){
-      var selected=document.getElementById('service').value;
-      document.querySelectorAll('[data-service-choice]').forEach(function(card){
-        var active=card.getAttribute('data-service-choice')===selected;
-        card.classList.toggle('is-selected',active);
-        card.setAttribute('aria-pressed',active?'true':'false');
-        var status=card.querySelector('.service-choice-status');
-        if(status) status.textContent=active?'Selected':'Tap to select';
-      });
-    }
     var serviceSelect=document.getElementById('service');
     var serviceGrid=document.getElementById('serviceChoiceGrid');
-    if(serviceGrid){
-      serviceGrid.addEventListener('click',function(event){
-        var card=event.target.closest('[data-service-choice]');
-        if(!card) return;
-        serviceSelect.value=card.getAttribute('data-service-choice');
-        syncServiceCards();
-        showFieldError('service','serviceError',false);
+    var serviceRecords=[];
+    var fallbackPhotos=['/SaveClip.App_681070861_18321655057264913_5078417580691169709_n.webp','/SaveClip.App_684999732_18321655084264913_480222557042428883_n.webp','/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.webp','/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.webp','/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.webp','/SaveClip.App_681774402_18321655048264913_1100819700525904591_n.webp','/SaveClip.App_655573242_18081283250373992_5678729420767959907_n.webp','/SaveClip.App_652678572_17964969255049674_4365298592662604547_n.webp','/main-hero-image.webp','/hero.webp','/gallery1.webp','/gallery2.webp'];
+    function serviceName(x){return String(x.name||x.title||x.serviceName||'').trim();}
+    function serviceImages(x){
+      var out=[];
+      ['imageUrl','image','img','photo','coverImage','thumbnail'].forEach(function(k){if(typeof x[k]==='string'&&x[k].trim())out.push(x[k].trim());});
+      ['images','photos','gallery'].forEach(function(k){if(Array.isArray(x[k]))x[k].forEach(function(v){var u=typeof v==='string'?v:(v&&(v.url||v.imageUrl||v.image||v.src));if(u)out.push(u);});});
+      (x._relatedPhotos||[]).forEach(function(g){['imageUrl','image','img','photo','url'].forEach(function(k){if(g[k])out.push(g[k]);});});
+      return out.filter(function(v,i,a){return a.indexOf(v)===i;});
+    }
+    function syncServiceCards(){
+      var selected=serviceSelect.value;
+      document.querySelectorAll('[data-service-choice]').forEach(function(card){
+        var active=card.getAttribute('data-service-choice')===selected;
+        card.classList.toggle('is-selected',active);card.setAttribute('aria-pressed',active?'true':'false');
+        var status=card.querySelector('.service-choice-status');if(status)status.textContent=active?'Selected':'Tap to select';
       });
     }
-    if(serviceSelect) serviceSelect.addEventListener('change',syncServiceCards);
+    function renderServiceChoices(){
+      serviceGrid.innerHTML='';serviceSelect.innerHTML='<option value="">Select a service</option>';
+      serviceRecords.forEach(function(item){
+        var title=serviceName(item);if(!title)return;
+        var photos=serviceImages(item).concat(fallbackPhotos).filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+        var card=document.createElement('button');card.type='button';card.className='service-choice';card.setAttribute('data-service-choice',title);card.setAttribute('aria-pressed','false');
+        var wrap=document.createElement('span');wrap.className='service-choice-photos';
+        photos.slice(0,2).forEach(function(src,i){var img=document.createElement('img');img.src=src;img.alt=title+' photo '+(i+1);img.loading='lazy';img.decoding='async';wrap.appendChild(img);});
+        var copy=document.createElement('span');copy.className='service-choice-copy';
+        var strong=document.createElement('strong');strong.textContent=title;
+        var small=document.createElement('small');small.textContent=item.description||'Explore this Sorella experience.';
+        var status=document.createElement('span');status.className='service-choice-status';status.textContent='Tap to select';
+        copy.append(strong,small,status);card.append(wrap,copy);serviceGrid.appendChild(card);
+        var opt=document.createElement('option');opt.value=title;opt.textContent=title;serviceSelect.appendChild(opt);
+      });
+      syncServiceCards();
+    }
+    async function loadAllServiceChoices(){
+      var fallback=[
+        {name:'Private Picnic',description:'A styled outdoor picnic for a special moment.',image:fallbackPhotos[0]},
+        {name:'Bespoke Table Setting',description:'Elegant table styling for intimate gatherings.',image:fallbackPhotos[1]},
+        {name:'Fresh Floral Styling',description:'Floral details and statement arrangements.',image:fallbackPhotos[2]},
+        {name:'Garden Cinema Night',description:'A cozy private movie night under the stars.',image:fallbackPhotos[3]},
+        {name:'Celebration Styling',description:'Beautiful styling for birthdays and celebrations.',image:fallbackPhotos[4]},
+        {name:'Custom Event',description:'Tell us about a unique event you have in mind.',image:fallbackPhotos[8]}
+      ];
+      try{
+        if(window.db){
+          var results=await Promise.all([window.db.collection('services').where('active','==',true).limit(100).get(),window.db.collection('gallery').where('active','==',true).limit(200).get()]);
+          var gallery=results[1].docs.map(function(d){return Object.assign({_id:d.id},d.data());});
+          var rows=results[0].docs.map(function(d){return Object.assign({_id:d.id},d.data());}).filter(function(x){return serviceName(x);});
+          if(rows.length)serviceRecords=rows.map(function(s){
+            var n=serviceName(s).toLowerCase();
+            s._relatedPhotos=gallery.filter(function(g){var label=String(g.serviceName||g.service||g.serviceTitle||'').toLowerCase();return label&&(label===n||label.indexOf(n)!==-1||n.indexOf(label)!==-1);});
+            return s;
+          });
+        }
+      }catch(err){console.warn('[Sorella reservation services]',err);}
+      if(!serviceRecords.length)serviceRecords=fallback;
+      renderServiceChoices();
+      try{var requested=new URLSearchParams(location.search).get('service');if(requested){var found=serviceRecords.find(function(x){return serviceName(x).toLowerCase()===requested.toLowerCase();});if(found){serviceSelect.value=serviceName(found);syncServiceCards();}}}catch(_){}
+    }
+    if(serviceGrid)serviceGrid.addEventListener('click',function(event){
+      var card=event.target.closest('[data-service-choice]');if(!card)return;
+      serviceSelect.value=card.getAttribute('data-service-choice');syncServiceCards();showFieldError('service','serviceError',false);
+    });
+    if(serviceSelect)serviceSelect.addEventListener('change',syncServiceCards);
+    loadAllServiceChoices();
 
     var locationMode=document.getElementById('locationMode');
     var locationInput=document.getElementById('location');
