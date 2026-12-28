@@ -959,9 +959,12 @@
       if(!validateForm(rawData)){ var first=form.querySelector('.field-error.visible'); if(first) first.scrollIntoView({behavior:'smooth',block:'center'}); return; }
       if(!window.db || !firebase || !firebase.firestore){ showGlobalError('Database not available. Please refresh and try again.'); return; }
       submitBtn.disabled=true; submitBtn.classList.add('loading');
+      var whatsappWindow=null;
       try {
         var user = window.auth && window.auth.currentUser;
         if(!user){ throw {code:'auth-required'}; }
+        // Open a blank tab during the user's click so mobile/desktop popup blockers allow WhatsApp after Firestore confirms the save.
+        try { whatsappWindow=window.open('about:blank','_blank'); } catch(_) { whatsappWindow=null; }
         var bookingRef=generateBookingRef();
         var now=firebase.firestore.Timestamp.now();
         var uid=user.uid;
@@ -1025,8 +1028,11 @@
           '',
           'Please contact me to confirm availability and details. This is a request, not a confirmed reservation.'
         ].join('\n');
+        var managerWhatsappUrl='https://wa.me/250787565758?text='+encodeURIComponent(managerMessage);
         var managerLink=document.getElementById('managerWhatsappLink');
-        if(managerLink) managerLink.href='https://wa.me/250787565758?text='+encodeURIComponent(managerMessage);
+        if(managerLink) managerLink.href=managerWhatsappUrl;
+        // The Firestore batch has committed, so now open the prepared message to the manager.
+        if(whatsappWindow && !whatsappWindow.closed){ whatsappWindow.location.href=managerWhatsappUrl; }
         document.getElementById('successRef').textContent=bookingRef;
         document.getElementById('successRef').setAttribute('aria-label','Booking reference: '+bookingRef);
         form.style.display='none';
@@ -1034,6 +1040,7 @@
         document.getElementById('successCard').classList.add('visible');
         document.getElementById('successCard').scrollIntoView({behavior:'smooth',block:'start'});
       } catch(err){
+        if(whatsappWindow && !whatsappWindow.closed){ try{whatsappWindow.close();}catch(_){ } }
         console.error('[SORELLA reservation]', err);
         var duplicate=false;
         if(err && (err.code==='already-exists' || err.code==='failed-precondition')) duplicate=true;
