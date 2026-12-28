@@ -1377,12 +1377,12 @@ var cb=e.target.closest('[data-cancel-booking]');
       notice('resModalNotice','','');
       try{
         var service=(el('rmService').value||'').trim(), eventDate=el('rmDate').value, eventTime=el('rmTime').value, guests=el('rmGuests').value, locationMode=(el('rmLocationMode').value||'Sorella Picnics'), location=locationMode==='custom'?(el('rmLocation').value||'').trim():'Sorella Picnics', requirements=(el('rmRequirements').value||'').trim();
-        if(!service||!eventDate||!location){ notice('resModalNotice','Please select service, event date, and location.','err'); return; }
+        if(!service||!eventDate||!location){ if(whatsappTab&&!whatsappTab.closed)whatsappTab.close(); notice('resModalNotice','Please select service, event date, and location.','err'); return; }
         var chosen=new Date(eventDate+'T00:00:00'), min=new Date(); min.setHours(0,0,0,0); min.setDate(min.getDate()+5);
-        if(chosen<min){ notice('resModalNotice','Reservations can be requested from 5 days ahead.','err'); return; }
+        if(chosen<min){ if(whatsappTab&&!whatsappTab.closed)whatsappTab.close(); notice('resModalNotice','Reservations can be requested from 5 days ahead.','err'); return; }
         var prof=state.profile||{}; var phone=prof.phone||''; var phoneNorm=normPhone(phone);
         if(phoneNorm.length<9){ try{ prof=await ensureProfile(state.user,{}); state.profile=prof; phone=prof.phone||''; phoneNorm=normPhone(phone); }catch(_){} }
-        if(phoneNorm.length<9){ notice('resModalNotice','Please add your phone number in Profile first so we can contact you.','err'); return; }
+        if(phoneNorm.length<9){ if(whatsappTab&&!whatsappTab.closed)whatsappTab.close(); notice('resModalNotice','Please add your phone number in Profile first so we can contact you.','err'); return; }
         var bookingRef=generateBookingRef(); var now=firebase.firestore.Timestamp.now(); var uid=state.user.uid;
         var guestsValue=guests!==''?parseInt(guests,10):null;
         var reservationDoc={bookingRef:bookingRef,fullName:prof.fullName||state.user.displayName||'Customer',phone:phone,phoneNormalised:phoneNorm,whatsapp:phone,email:(prof.email||state.user.email||null),service:service,eventDate:eventDate,eventTime:eventTime||null,guests:guestsValue,location:location,budget:null,requirements:requirements||null,status:'pending',statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}],createdAt:now,updatedAt:now,source:'dashboard-modal',uid:uid,assignedWorkers:[]};
