@@ -471,6 +471,20 @@
       animation: fadeInUp 0.4s ease both;
     }
     .success-card.visible { display: block; }
+    .service-choice-intro { margin:0 0 14px; color:var(--text-mid); font-size:13px; }
+    .service-choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:22px; }
+    .service-choice { border:1.5px solid var(--border); border-radius:12px; overflow:hidden; background:#fff; text-align:left; cursor:pointer; padding:0; transition:border-color .2s,box-shadow .2s,transform .2s; }
+    .service-choice:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+    .service-choice.is-selected { border:2px solid var(--gold); box-shadow:0 0 0 3px rgba(163,124,76,.12); }
+    .service-choice img { display:block; width:100%; height:150px; object-fit:cover; }
+    .service-choice-copy { display:block; padding:12px; }
+    .service-choice-copy strong { display:block; color:var(--forest); font-size:14px; margin-bottom:4px; }
+    .service-choice-copy small { color:var(--text-light); font-size:11px; line-height:1.45; }
+    .service-choice-status { display:block; color:var(--gold); font-size:10px; font-weight:700; letter-spacing:1px; margin-top:8px; text-transform:uppercase; }
+    .location-mode-help { margin-top:5px; }
+    .btn-whatsapp-manager { display:inline-flex; align-items:center; justify-content:center; gap:9px; margin:12px 8px 0 0; padding:14px 22px; border-radius:var(--radius-sm); background:#168b50; color:#fff; text-decoration:none; font:500 14px 'Outfit',sans-serif; }
+    .btn-whatsapp-manager:hover { background:#116d3e; }
+    @media (max-width:520px) { .service-choice-grid { grid-template-columns:1fr 1fr; gap:9px; } .service-choice img { height:112px; } .service-choice-copy { padding:9px; } .service-choice-copy strong { font-size:12px; } .service-choice-copy small { font-size:10px; } }
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(24px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -640,6 +654,10 @@
         <a href="/account.html" class="btn-track" id="accountLink">
           View In My Dashboard
         </a>
+        <a href="#" class="btn-whatsapp-manager" id="managerWhatsappLink" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Send Request to Manager on WhatsApp
+        </a>
+        <p style="font-size:12px;color:var(--text-light);margin-top:12px">Your request is saved first. WhatsApp will open with the details ready; tap Send there to message the manager.</p>
       </div>
 
       <!-- Reservation form -->
@@ -700,7 +718,20 @@
           <div class="form-grid form-grid-2">
 
             <div class="form-group full">
-              <label for="service">Service <span class="required-star" aria-hidden="true">*</span></label>
+              <label>Choose a service and view its photos <span class="required-star" aria-hidden="true">*</span></label>
+              <p class="service-choice-intro">Tap a photo card to select the experience you want to reserve.</p>
+              <div class="service-choice-grid" id="serviceChoiceGrid">
+                <button class="service-choice" type="button" data-service-choice="Private Picnic" aria-pressed="false"><img src="/SaveClip.App_681070861_18321655057264913_5078417580691169709_n.webp" alt="Private picnic table and outdoor setup" loading="lazy"><span class="service-choice-copy"><strong>Private Picnic</strong><small>A styled outdoor picnic for a special moment.</small><span class="service-choice-status">Tap to select</span></span></button>
+                <button class="service-choice" type="button" data-service-choice="Bespoke Table Setting" aria-pressed="false"><img src="/SaveClip.App_684999732_18321655084264913_480222557042428883_n.webp" alt="Elegant bespoke table setting" loading="lazy"><span class="service-choice-copy"><strong>Bespoke Table Setting</strong><small>Elegant table styling for intimate gatherings.</small><span class="service-choice-status">Tap to select</span></span></button>
+                <button class="service-choice" type="button" data-service-choice="Fresh Floral Styling" aria-pressed="false"><img src="/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.webp" alt="Fresh floral arch and styling" loading="lazy"><span class="service-choice-copy"><strong>Fresh Floral Styling</strong><small>Floral details and statement arrangements.</small><span class="service-choice-status">Tap to select</span></span></button>
+                <button class="service-choice" type="button" data-service-choice="Garden Cinema Night" aria-pressed="false"><img src="/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.webp" alt="Outdoor garden cinema setup" loading="lazy"><span class="service-choice-copy"><strong>Garden Cinema Night</strong><small>A cozy private movie night under the stars.</small><span class="service-choice-status">Tap to select</span></span></button>
+                <button class="service-choice" type="button" data-service-choice="Celebration Styling" aria-pressed="false"><img src="/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.webp" alt="Celebration event styling" loading="lazy"><span class="service-choice-copy"><strong>Celebration Styling</strong><small>Beautiful styling for birthdays and celebrations.</small><span class="service-choice-status">Tap to select</span></span></button>
+                <button class="service-choice" type="button" data-service-choice="Custom Event" aria-pressed="false"><img src="/main-hero-image.webp" alt="Custom Sorella event experience" loading="lazy"><span class="service-choice-copy"><strong>Custom Event</strong><small>Tell us about a unique event you have in mind.</small><span class="service-choice-status">Tap to select</span></span></button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label for="service">Selected Service <span class="required-star" aria-hidden="true">*</span></label>
               <select id="service" name="service" required>
                 <option value="" disabled selected>Select a serviceâ€¦</option>
                 <option value="Private Picnic">Private Picnic</option>
@@ -721,22 +752,29 @@
             </div>
 
             <div class="form-group">
-              <label for="eventTime">Preferred Time <span class="optional-tag">(optional)</span></label>
-              <input type="time" id="eventTime" name="eventTime" />
-              <span class="field-hint">We'll do our best to accommodate</span>
+              <label for="eventTime">Preferred Time <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="time" id="eventTime" name="eventTime" required />
+              <span class="field-hint">Choose the time you would like your experience to begin.</span>
+              <span class="field-error" id="eventTimeError" role="alert">Please choose a preferred time.</span>
             </div>
 
             <div class="form-group">
-              <label for="guests">Number of Guests <span class="optional-tag">(optional)</span></label>
-              <input type="number" id="guests" name="guests" placeholder="e.g. 12" min="1" max="500" />
+              <label for="guests">Number of Guests <span class="required-star" aria-hidden="true">*</span></label>
+              <input type="number" id="guests" name="guests" placeholder="e.g. 2" min="1" max="500" required />
               <span class="field-error" id="guestsError" role="alert">Please enter a valid guest count (1â€“500).</span>
             </div>
 
-            <div class="form-group">
-              <label for="location">Event Location <span class="required-star" aria-hidden="true">*</span></label>
-              <input type="text" id="location" name="location" placeholder="e.g. Westlands, Nairobi" required />
-              <span class="field-hint">City, neighbourhood, or venue name</span>
-              <span class="field-error" id="locationError" role="alert">Please enter the event location.</span>
+            <div class="form-group full">
+              <label for="locationMode">Where should we set up your experience? <span class="required-star" aria-hidden="true">*</span></label>
+              <select id="locationMode" name="locationMode">
+                <option value="sorella" selected>1. Sorella location</option>
+                <option value="custom">2. Set your own location</option>
+              </select>
+              <span class="field-hint location-mode-help">Choose Sorella, or select the second option and enter your preferred venue or address.</span>
+              <label for="location" style="margin-top:8px">Your Location / Venue</label>
+              <input type="text" id="location" name="location" value="Sorella Picnics" required readonly />
+              <span class="field-hint" id="locationFieldHint">Selected: Sorella Picnics. Our manager will confirm the exact meeting details.</span>
+              <span class="field-error" id="locationError" role="alert">Please enter your event location.</span>
             </div>
 
           </div>
@@ -850,10 +888,57 @@
       if(!data.service){ showFieldError('service','serviceError',true); valid=false; }
       if(!data.eventDate){ showFieldError('eventDate','eventDateError',true); valid=false; }
       else { var chosen=new Date(data.eventDate+'T00:00:00'), min=new Date(); min.setHours(0,0,0,0); min.setDate(min.getDate()+5); if(chosen<min){ showFieldError('eventDate','eventDateError',true); valid=false; } }
-      if(data.guests!=='' && data.guests!=null){ var g=parseInt(data.guests,10); if(isNaN(g)||g<1||g>500){ showFieldError('guests','guestsError',true); valid=false; } }
-      if(!String(data.location||'').trim()){ showFieldError('location','locationError',true); valid=false; }
+      if(!String(data.eventTime||'').trim()){ showFieldError('eventTime','eventTimeError',true); valid=false; }
+      if(data.guests==='' || data.guests==null){ showFieldError('guests','guestsError',true); valid=false; }
+      else { var g=parseInt(data.guests,10); if(isNaN(g)||g<1||g>500){ showFieldError('guests','guestsError',true); valid=false; } }
+      if(!String(data.location||'').trim() || (document.getElementById('locationMode').value==='custom' && data.location.length<4)){ showFieldError('location','locationError',true); valid=false; }
       return valid;
     }
+
+    var SERVICE_PHOTOS = {
+      'Private Picnic':'/SaveClip.App_681070861_18321655057264913_5078417580691169709_n.webp',
+      'Bespoke Table Setting':'/SaveClip.App_684999732_18321655084264913_480222557042428883_n.webp',
+      'Fresh Floral Styling':'/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.webp',
+      'Garden Cinema Night':'/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.webp',
+      'Celebration Styling':'/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.webp',
+      'Custom Event':'/main-hero-image.webp'
+    };
+    function syncServiceCards(){
+      var selected=document.getElementById('service').value;
+      document.querySelectorAll('[data-service-choice]').forEach(function(card){
+        var active=card.getAttribute('data-service-choice')===selected;
+        card.classList.toggle('is-selected',active);
+        card.setAttribute('aria-pressed',active?'true':'false');
+        var status=card.querySelector('.service-choice-status');
+        if(status) status.textContent=active?'Selected':'Tap to select';
+      });
+    }
+    var serviceSelect=document.getElementById('service');
+    var serviceGrid=document.getElementById('serviceChoiceGrid');
+    if(serviceGrid){
+      serviceGrid.addEventListener('click',function(event){
+        var card=event.target.closest('[data-service-choice]');
+        if(!card) return;
+        serviceSelect.value=card.getAttribute('data-service-choice');
+        syncServiceCards();
+        showFieldError('service','serviceError',false);
+      });
+    }
+    if(serviceSelect) serviceSelect.addEventListener('change',syncServiceCards);
+
+    var locationMode=document.getElementById('locationMode');
+    var locationInput=document.getElementById('location');
+    var locationHint=document.getElementById('locationFieldHint');
+    function syncLocationMode(){
+      if(!locationMode||!locationInput) return;
+      var own=locationMode.value==='custom';
+      locationInput.readOnly=!own;
+      locationInput.value=own?'':'Sorella Picnics';
+      locationInput.placeholder=own?'Enter your venue, area, or full address':'Sorella Picnics';
+      if(locationHint) locationHint.textContent=own?'Enter a clear venue name, neighbourhood, or address so the team can find you.':'Selected: Sorella Picnics. Our manager will confirm the exact meeting details.';
+    }
+    if(locationMode) locationMode.addEventListener('change',syncLocationMode);
+    syncLocationMode();
 
     var form=document.getElementById('reservationForm'), submitBtn=document.getElementById('submitBtn');
     form.addEventListener('submit', async function(e){
@@ -921,6 +1006,27 @@
           statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}], createdAt:now, updatedAt:now
         });
         await batch.commit();
+        var managerMessage = [
+          'Hello Sorella Picnics Manager,',
+          'I have submitted a reservation request.',
+          '',
+          'Booking reference: '+bookingRef,
+          'Customer: '+rawData.fullName,
+          'Phone / WhatsApp: '+(rawData.whatsapp||rawData.phone),
+          'Service: '+rawData.service,
+          'Service photo: '+(window.location.origin+(SERVICE_PHOTOS[rawData.service]||'')),
+          'Date: '+rawData.eventDate,
+          'Time: '+rawData.eventTime,
+          'Guests: '+guestsValue,
+          'Location: '+rawData.location,
+          'Email: '+(rawData.email||'Not provided'),
+          'Budget: '+(rawData.budget||'Not provided'),
+          'Special requests: '+(rawData.requirements||'None'),
+          '',
+          'Please contact me to confirm availability and details. This is a request, not a confirmed reservation.'
+        ].join('\\n');
+        var managerLink=document.getElementById('managerWhatsappLink');
+        if(managerLink) managerLink.href='https://wa.me/250787565758?text='+encodeURIComponent(managerMessage);
         document.getElementById('successRef').textContent=bookingRef;
         document.getElementById('successRef').setAttribute('aria-label','Booking reference: '+bookingRef);
         form.style.display='none';
@@ -941,7 +1047,7 @@
       } finally { submitBtn.disabled=false; submitBtn.classList.remove('loading'); }
     });
 
-    ['fullName','phone','whatsapp','email','service','eventDate','guests','location'].forEach(function(id){ var el=document.getElementById(id); if(!el) return; ['input','change'].forEach(function(evt){ el.addEventListener(evt,function(){ el.classList.remove('error'); var err=document.getElementById(id+'Error'); if(err) err.classList.remove('visible'); document.getElementById('globalError').classList.remove('visible'); }); }); });
+    ['fullName','phone','whatsapp','email','service','eventDate','eventTime','guests','location'].forEach(function(id){ var el=document.getElementById(id); if(!el) return; ['input','change'].forEach(function(evt){ el.addEventListener(evt,function(){ el.classList.remove('error'); var err=document.getElementById(id+'Error'); if(err) err.classList.remove('visible'); document.getElementById('globalError').classList.remove('visible'); }); }); });
     if(window.auth){ window.auth.onAuthStateChanged(function(user){
       window.__SORELLAUser=user||null;
       var gate=document.getElementById('authGateMsg'), btn=document.getElementById('submitBtn');
