@@ -235,6 +235,64 @@
       .mobile-nav button{all:unset;flex:1;min-width:64px;text-align:center;color:rgba(255,255,255,.82);padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;}.mobile-nav button.active{background:rgba(255,255,255,.14);color:#fff;}.mobile-nav i{display:block;font-size:1rem;margin-bottom:2px;}
       .dash-main{padding:14px 14px 86px;}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
     @media (min-width:981px) and (max-width:1180px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+    /* SORELLA dashboard + reservation responsive finishing layer */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{width:100%;min-width:320px;overflow-x:clip}
+    .dash-shell,.dash-main,.dash-top,.dash-top-tools,.grid,.card,.auth-shell,.auth-card,.res-card{min-width:0}
+    .dash-main{margin:0 auto}
+    .dash-top-tools>*{min-width:0}
+    .dash-search input{min-width:0;width:100%}
+    .grid>*,.services-pair>*,.auth-grid-2>*{min-width:0}
+    .card img,.service-card img,.gallery-card-d img{max-width:100%;height:auto;object-fit:cover}
+    .btn,.dash-cta{min-height:44px;max-width:100%;white-space:normal;text-align:center;touch-action:manipulation}
+    .field input,.field textarea,.field select{min-width:0;max-width:100%;font-size:16px}
+    .res-modal{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+    .res-card{width:min(560px,100%);max-height:calc(100dvh - 20px);overscroll-behavior:contain}
+    .res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .auth-wrap{min-height:100svh}
+    @media(max-width:980px){
+      .dash-shell{display:block}
+      .dash-main{width:100%;padding:16px 14px 100px}
+      .mobile-nav{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+      .mobile-nav button{min-width:0;flex:1}
+    }
+    @media(max-width:700px){
+      .dash-main{padding:12px 12px 98px}
+      .dash-top{align-items:flex-start}
+      .dash-top-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}
+      .dash-search{width:100%;grid-column:1/-1}
+      .dash-search input{min-width:0}
+      .dash-cta{width:100%;justify-content:center}
+      .grid-2,.grid-3,.grid-4,.services-pair{grid-template-columns:minmax(0,1fr)}
+      .hero-carousel{min-height:280px;border-radius:18px}
+      .hero-copy{padding:18px}
+      .hero-dots{right:12px;bottom:12px}
+      .card{padding:14px;border-radius:15px}
+      .res-grid{grid-template-columns:minmax(0,1fr)}
+      .res-card{padding:14px;border-radius:16px}
+      .res-head h2{font-size:1.5rem}
+      .auth-wrap{padding:12px}
+      .auth-shell{border-radius:18px}
+      .auth-card{padding:22px 16px}
+      .auth-head{flex-wrap:wrap}
+      .auth-head .site-search{flex:1 1 100%;width:100%;max-width:none}
+      .auth-card h1{font-size:1.9rem}
+      .auth-grid-2{grid-template-columns:minmax(0,1fr)}
+      .tabs{gap:4px}
+      .tab{min-height:44px;padding:10px 6px;font-size:.86rem}
+      .auth-foot{flex-wrap:wrap}
+    }
+    @media(max-width:380px){
+      .dash-main{padding-left:9px;padding-right:9px}
+      .mobile-nav{left:5px;right:5px;gap:2px}
+      .mobile-nav button{font-size:.65rem;padding:7px 2px}
+      .mobile-nav i{font-size:.9rem}
+      .auth-card{padding:18px 12px}
+      .auth-head .dash-brand span{font-size:.88rem}
+      .res-card{padding:12px}
+    }
+    @media(hover:none){.btn:hover,.dash-cta:hover{transform:none}}
   </style>
   <link rel="stylesheet" href="/forms.css">
 </head>
