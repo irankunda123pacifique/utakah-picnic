@@ -171,6 +171,12 @@
     .res-head h2{margin:0;font:600 1.7rem/1.05 "Cormorant Garamond",serif;color:var(--dash-forest);} .res-close{border:0;background:#f3efe8;color:var(--dash-forest);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:1rem;}
     .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
     .res-grid .full{grid-column:1/-1;}
+    .rm-service-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px;}
+    .rm-service-choice{border:1px solid var(--dash-border);border-radius:13px;overflow:hidden;background:#fff;padding:0;text-align:left;cursor:pointer;color:var(--dash-forest);}
+    .rm-service-choice img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}
+    .rm-service-choice span{display:block;padding:8px 10px;font-size:.86rem;font-weight:600;}
+    .rm-service-choice[aria-pressed="true"]{outline:3px solid rgba(163,124,76,.55);border-color:var(--dash-gold);}
+    @media(max-width:420px){.rm-service-choice img{height:88px}}
     .res-card .field{margin:0;} .res-card label{font-size:.72rem;}
     .res-card input,.res-card select,.res-card textarea{padding:11px 12px;border-radius:10px;}
     .res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
@@ -377,12 +383,15 @@
       </div>
       <div id="resModalNotice" class="notice"></div>
       <form id="resModalForm" novalidate>
+        <p class="muted" style="margin:8px 0 6px;font-size:.86rem">Choose an experience and preview its photo.</p>
+        <div id="rmServiceChoices" class="rm-service-choices" aria-label="Choose a service"></div>
         <div class="res-grid">
           <div class="field full"><label for="rmService">Service</label><select id="rmService" required><option value="">Select a service…</option><option>Private Picnic</option><option>Bespoke Table Setting</option><option>Fresh Floral Styling</option><option>Garden Cinema Night</option><option>Celebration Styling</option><option>Custom Event</option></select></div>
           <div class="field"><label for="rmDate">Event date</label><input id="rmDate" type="date" required></div>
           <div class="field"><label for="rmTime">Preferred time</label><input id="rmTime" type="time"></div>
           <div class="field"><label for="rmGuests">Guests</label><input id="rmGuests" type="number" min="1" max="500" placeholder="e.g. 10"></div>
-          <div class="field"><label for="rmLocation">Location</label><input id="rmLocation" required placeholder="Area / venue"></div>
+          <div class="field full"><label for="rmLocationMode">Where should we set up?</label><select id="rmLocationMode"><option value="Sorella Picnics">At Sorella Picnics</option><option value="custom">My own location</option></select></div>
+          <div class="field full" id="rmCustomLocationWrap" style="display:none"><label for="rmLocation">Your location / address</label><input id="rmLocation" placeholder="Enter venue, area, or full address"></div>
           <div class="field full"><label for="rmRequirements">Special requests (optional)</label><textarea id="rmRequirements" rows="3" placeholder="Theme, colors, accessibility, notes…"></textarea></div>
         </div>
         <p class="muted" id="rmContactLine" style="margin:10px 0 0;font-size:.84rem"></p>
@@ -559,13 +568,24 @@
     }
     async function sha256Hex(text){ var bytes=new TextEncoder().encode(text); var digest=await crypto.subtle.digest('SHA-256',bytes); return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join(''); }
     function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
+    function renderReservationServiceChoices(){
+      var grid=el('rmServiceChoices'), sel=el('rmService'); if(!grid||!sel) return;
+      var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title);});
+      if(!services.length) services=Array.from(sel.options).slice(1).map(function(o){return {name:o.value||o.text,imageUrl:'hero.png'};});
+      grid.innerHTML=services.map(function(s){var name=s.name||s.title||'Service';var value=String(name);var photo=fastImage(s.imageUrl||s.image||'hero.png');return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(value)+'" aria-pressed="'+(sel.value===value?'true':'false')+'"><img src="'+esc(photo)+'" alt="'+esc(value)+'" loading="lazy" decoding="async"><span>'+esc(value)+'</span></button>';}).join('');
+    }
+    function syncReservationServiceChoice(){var sel=el('rmService');document.querySelectorAll('[data-rm-service-choice]').forEach(function(card){card.setAttribute('aria-pressed',card.getAttribute('data-rm-service-choice')===sel.value?'true':'false');});}
     function openResModal(serviceName){ if(!state.user){ showPanel('profile'); return; } var m=el('reservationModal'); if(!m) return; var sel=el('rmService'); if(sel){
       var val=String(serviceName||'').trim();
       if(val){
         var found=false; for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value||sel.options[i].text).toLowerCase()===val.toLowerCase()){ sel.selectedIndex=i; found=true; break; } }
         if(!found){ var opt=document.createElement('option'); opt.value=val; opt.textContent=val; opt.setAttribute('data-dynamic','1'); sel.appendChild(opt); sel.value=val; }
       } else { sel.selectedIndex=0; }
-    } notice('resModalNotice','','');
+    } renderReservationServiceChoices(); syncReservationServiceChoice();
+    var locMode=el('rmLocationMode'), locInput=el('rmLocation'), locWrap=el('rmCustomLocationWrap');
+    function syncReservationLocation(){var custom=locMode&&locMode.value==='custom';if(locWrap)locWrap.style.display=custom?'':'none';if(locInput){locInput.required=!!custom;if(!custom)locInput.value='';}}
+    if(locMode&&!locMode._bound){locMode._bound=true;locMode.addEventListener('change',syncReservationLocation);} syncReservationLocation();
+    notice('resModalNotice','','');
     var contact=el('rmContactLine'), profPhone=(state.profile&&state.profile.phone)||'';
     if(contact){ contact.innerHTML=normPhone(profPhone).length>=9?('We will contact you on <strong>'+esc(profPhone)+'</strong> (your account phone).'):'No phone number on your profile yet — add it in <a href="#profile" id="rmAddPhoneLink" style="color:#a37c4c;font-weight:600">My Profile</a> so we can reach you.'; var addPhone=el('rmAddPhoneLink'); if(addPhone) addPhone.onclick=function(ev){ ev.preventDefault(); closeResModal(); showPanel('profile'); }; }
     m.classList.add('open'); m.setAttribute('aria-hidden','false'); try{ (el('rmDate')||el('rmLocation')).focus(); }catch(_){} }
@@ -1157,6 +1177,8 @@
       var openRes=e.target.closest('[data-open-reservation-modal]');
       if(openRes){ e.preventDefault(); hideTopSearch(); openResModal(openRes.getAttribute('data-res-service')||''); return; }
       if(e.target.closest('[data-close-res-modal]')){ e.preventDefault(); closeResModal(); return; }
+      var rmChoice=e.target.closest('[data-rm-service-choice]');
+      if(rmChoice){e.preventDefault();var rmSel=el('rmService');if(rmSel){var choice=rmChoice.getAttribute('data-rm-service-choice');var exists=Array.from(rmSel.options).some(function(o){return o.value===choice;});if(!exists){var op=document.createElement('option');op.value=choice;op.textContent=choice;rmSel.appendChild(op);}rmSel.value=choice;syncReservationServiceChoice();}return;}
 
       var viewService=e.target.closest('[data-view-service]');
       if(viewService){ e.preventDefault(); openItemDetail('service', viewService.getAttribute('data-view-service')); return; }
@@ -1350,16 +1372,17 @@ var cb=e.target.closest('[data-cancel-booking]');
     if(rmf) rmf.onsubmit=async function(e){
       e.preventDefault();
       if(!state.user){ notice('resModalNotice','Please sign in first.','err'); return; }
+      var whatsappTab=null; try{whatsappTab=window.open('about:blank','_blank');}catch(_){}
       var btn=el('rmSubmitBtn'); if(btn){btn.disabled=true; btn.textContent='Sending...';}
       notice('resModalNotice','','');
       try{
-        var service=(el('rmService').value||'').trim(), eventDate=el('rmDate').value, eventTime=el('rmTime').value, guests=el('rmGuests').value, location=(el('rmLocation').value||'').trim(), requirements=(el('rmRequirements').value||'').trim();
-        if(!service||!eventDate||!location){ notice('resModalNotice','Please select service, event date, and location.','err'); return; }
+        var service=(el('rmService').value||'').trim(), eventDate=el('rmDate').value, eventTime=el('rmTime').value, guests=el('rmGuests').value, locationMode=(el('rmLocationMode').value||'Sorella Picnics'), location=locationMode==='custom'?(el('rmLocation').value||'').trim():'Sorella Picnics', requirements=(el('rmRequirements').value||'').trim();
+        if(!service||!eventDate||!location){ if(whatsappTab&&!whatsappTab.closed)whatsappTab.close(); notice('resModalNotice','Please select service, event date, and location.','err'); return; }
         var chosen=new Date(eventDate+'T00:00:00'), min=new Date(); min.setHours(0,0,0,0); min.setDate(min.getDate()+5);
-        if(chosen<min){ notice('resModalNotice','Reservations can be requested from 5 days ahead.','err'); return; }
+        if(chosen<min){ if(whatsappTab&&!whatsappTab.closed)whatsappTab.close(); notice('resModalNotice','Reservations can be requested from 5 days ahead.','err'); return; }
         var prof=state.profile||{}; var phone=prof.phone||''; var phoneNorm=normPhone(phone);
         if(phoneNorm.length<9){ try{ prof=await ensureProfile(state.user,{}); state.profile=prof; phone=prof.phone||''; phoneNorm=normPhone(phone); }catch(_){} }
-        if(phoneNorm.length<9){ notice('resModalNotice','Please add your phone number in Profile first so we can contact you.','err'); return; }
+        if(phoneNorm.length<9){ if(whatsappTab&&!whatsappTab.closed)whatsappTab.close(); notice('resModalNotice','Please add your phone number in Profile first so we can contact you.','err'); return; }
         var bookingRef=generateBookingRef(); var now=firebase.firestore.Timestamp.now(); var uid=state.user.uid;
         var guestsValue=guests!==''?parseInt(guests,10):null;
         var reservationDoc={bookingRef:bookingRef,fullName:prof.fullName||state.user.displayName||'Customer',phone:phone,phoneNormalised:phoneNorm,whatsapp:phone,email:(prof.email||state.user.email||null),service:service,eventDate:eventDate,eventTime:eventTime||null,guests:guestsValue,location:location,budget:null,requirements:requirements||null,status:'pending',statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}],createdAt:now,updatedAt:now,source:'dashboard-modal',uid:uid,assignedWorkers:[]};
@@ -1371,12 +1394,16 @@ var cb=e.target.closest('[data-cancel-booking]');
         batch.set(db().collection('guards').doc(guardId),{createdAt:now});
         batch.set(db().collection('users').doc(uid).collection('bookings').doc(bookingRef),{reservationId:reservationRef.id,bookingRef:bookingRef,service:service,eventDate:eventDate,eventTime:eventTime||null,guests:guestsValue,location:location,assignedWorkers:[],status:'pending',statusHistory:[{status:'pending',timestamp:now,note:'Initial submission'}],createdAt:now,updatedAt:now});
         await batch.commit();
+        var waText=['Hello Sorella Picnics Manager,','I have submitted a reservation request.','Booking reference: '+bookingRef,'Customer: '+reservationDoc.fullName,'Phone / WhatsApp: '+phone,'Service: '+service,'Date: '+eventDate,'Time: '+(eventTime||'Not specified'),'Guests: '+(guestsValue||'Not specified'),'Location: '+location,'Special requests: '+(requirements||'None'),'Please contact me to confirm availability. This is a request, not a confirmed reservation.'].join('\\n');
+        var waUrl='https://wa.me/250787565758?text='+encodeURIComponent(waText);
+        if(whatsappTab&&!whatsappTab.closed){whatsappTab.location.href=waUrl;} else {var waLink=el('resModalNotice');notice('resModalNotice','Reservation saved. Open WhatsApp to send your request to the manager.','ok');}
         rmf.reset();
         closeResModal();
         await loadBookings();
         showPanel('reservations');
         alert('Reservation request sent. Reference: '+bookingRef);
       }catch(err){
+        if(whatsappTab&&!whatsappTab.closed){try{whatsappTab.close();}catch(_){}}
         console.error(err);
         var msg=fbError(err);
         if(err && (err.code==='already-exists'||err.code==='failed-precondition')) msg='You may already have a request for this date. Check My Reservations.';
