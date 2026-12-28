@@ -174,8 +174,7 @@
     .rm-service-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px;}
     .rm-service-choice{border:1px solid var(--dash-border);border-radius:13px;overflow:hidden;background:#fff;padding:0;text-align:left;cursor:pointer;color:var(--dash-forest);}
     .rm-service-choice img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}
-    .rm-service-photos{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0!important;}
-    .rm-service-photos img{width:100%;height:112px;object-fit:cover;display:block;background:#eee;}
+    .rm-service-choice img{width:100%;height:150px;object-fit:cover;display:block;background:#eee;}
     .rm-service-choice span{display:block;padding:8px 10px;font-size:.86rem;font-weight:600;}
     .rm-service-choice[aria-pressed="true"]{outline:3px solid rgba(163,124,76,.55);border-color:var(--dash-gold);}
     @media(max-width:420px){.rm-service-choice img{height:88px}}
@@ -572,43 +571,16 @@
     function generateBookingRef(){ var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; var part=''; var bytes=new Uint8Array(4); (crypto.getRandomValues?crypto.getRandomValues(bytes):bytes).forEach(function(b){part+=chars[b%chars.length];}); var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return 'UTK-'+y+m+day+'-'+part; }
     function renderReservationServiceChoices(){
       var grid=el('rmServiceChoices'), sel=el('rmService'); if(!grid||!sel) return;
-      var catalog=[
-        {name:'Private Picnic',images:['photo-1517248135467-4c7edcad34c4','photo-1511795409834-ef04bbd61622','photo-1519167758481-83f550bb49b3']},
-        {name:'Bespoke Table Setting',images:['photo-1519167758481-83f550bb49b3','photo-1511795409834-ef04bbd61622','photo-1515003197210-e0cd7184f8b5']},
-        {name:'Fresh Floral Styling',images:['photo-1490750967868-88aa4486c946','photo-1523438885200-e635ba2c371e','photo-1525310072745-f49212b5ac6d']},
-        {name:'Garden Cinema Night',images:['photo-1478720568477-152d9b164e26','photo-1489599849927-2ee91cede3ba','photo-1500530855697-b586d89ba3ee']},
-        {name:'Celebration Styling',images:['photo-1530103862676-de8c9decbf5d','photo-1464366400600-7168b8af9bc3','photo-1511795409834-ef04bbd61622']},
-        {name:'Custom Event',images:['photo-1511795409834-ef04bbd61622','photo-1519167758481-83f550bb49b3','photo-1517248135467-4c7edcad34c4']},
-        {name:'Romantic Proposal Setup',images:['photo-1519741497674-611481863552','photo-1511988617509-a57c8a288659','photo-1515003197210-e0cd7184f8b5']},
-        {name:'Birthday Celebration Picnic',images:['photo-1464366400600-7168b8af9bc3','photo-1530103862676-de8c9decbf5d','photo-1507504031003-b417219a0fde']},
-        {name:'Anniversary Picnic',images:['photo-1511988617509-a57c8a288659','photo-1519741497674-611481863552','photo-1519167758481-83f550bb49b3']},
-        {name:'Bridal & Baby Shower',images:['photo-1529636798458-92182e662485','photo-1523438885200-e635ba2c371e','photo-1490750967868-88aa4486c946']},
-        {name:'Luxury Dinner Setup',images:['photo-1515003197210-e0cd7184f8b5','photo-1511795409834-ef04bbd61622','photo-1519167758481-83f550bb49b3']},
-        {name:'Corporate Picnic',images:['photo-1511632765486-a01980e01a18','photo-1517248135467-4c7edcad34c4','photo-1500530855697-b586d89ba3ee']},
-        {name:'Kids Celebration',images:['photo-1503454537195-1dcabb73ffb9','photo-1507504031003-b417219a0fde','photo-1464366400600-7168b8af9bc3']}
-      ];
       var services=(state.services||[]).filter(function(s){return s&&(s.name||s.title);}).slice();
-      catalog.forEach(function(item){
-        var exists=services.some(function(s){return String(s.name||s.title||'').toLowerCase()===item.name.toLowerCase();});
-        if(!exists) services.push(item);
-      });
       services.forEach(function(s){
         var name=s.name||s.title||'Service';
         var exists=Array.from(sel.options).some(function(o){return String(o.value||o.text).toLowerCase()===String(name).toLowerCase();});
         if(!exists){var option=document.createElement('option');option.value=name;option.textContent=name;sel.appendChild(option);}
       });
       grid.innerHTML=services.map(function(s){
-        var name=s.name||s.title||'Service', value=String(name);
-        var fallback=catalog.filter(function(item){return item.name.toLowerCase()===value.toLowerCase();})[0];
-        var rawImages=(fallback&&fallback.images)||[];
-        var primary=s.imageUrl||s.image||'';
-        var urls=rawImages.map(function(id){return 'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=700&q=82';});
-        if(primary){urls.unshift(fastImage(primary));}
-        if(urls.length<3){
-          ['photo-1511795409834-ef04bbd61622','photo-1519167758481-83f550bb49b3','photo-1500530855697-b586d89ba3ee'].forEach(function(id){if(urls.length<3)urls.push('https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=700&q=82');});
-        }
-        urls=urls.slice(0,3);
-        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(value)+'" aria-pressed="'+(sel.value===value?'true':'false')+'"><span class="rm-service-photos">'+urls.map(function(url,index){return '<img src="'+esc(url)+'" alt="'+esc(value)+' photo '+(index+1)+'" loading="lazy" decoding="async">';}).join('')+'</span><span>'+esc(value)+'</span></button>';
+        var name=s.name||s.title||'Service';
+        var image=s.imageUrl||s.image||'hero.png';
+        return '<button class="rm-service-choice" type="button" data-rm-service-choice="'+esc(String(name))+'" aria-pressed="'+(sel.value===name?'true':'false')+'"><img src="'+esc(fastImage(image))+'" alt="'+esc(name)+'" loading="lazy" decoding="async"><span>'+esc(name)+'</span></button>';
       }).join('');
     }
     function syncReservationServiceChoice(){var sel=el('rmService');document.querySelectorAll('[data-rm-service-choice]').forEach(function(card){card.setAttribute('aria-pressed',card.getAttribute('data-rm-service-choice')===sel.value?'true':'false');});}
