@@ -8,6 +8,7 @@ on:
     paths:
       - 'public/account.html'
       - 'public/reservation.html'
+      - 'public/sw.js'
 
 permissions:
   contents: read
