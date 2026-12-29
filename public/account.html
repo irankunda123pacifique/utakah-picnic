@@ -1380,6 +1380,7 @@ var cb=e.target.closest('[data-cancel-booking]');
               var reviewId=rid?('company_'+state.user.uid+'_'+rid):('company_'+state.user.uid);
               var doc={type:'company',reservationId:rid,bookingRef:latest?(latest.bookingRef||''):'',customerUid:state.user.uid,customerName:custName,rating:cStars,reviewText:cText.trim(),status:'pending',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
               await ensureReviewCooldown('companyReviews',reviewId);
+              await ensureReviewCooldown('companyReviews',reviewId);
               await db().collection('companyReviews').doc(reviewId).set(doc,{merge:true});
               alert('Thank you! Your '+cStars+'-star company rating was sent for approval.');
               renderReviews();
