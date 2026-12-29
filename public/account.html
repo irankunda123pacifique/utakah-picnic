@@ -583,6 +583,17 @@
           if(Array.isArray(list))list.forEach(function(item){add(own,typeof item==='string'?item:(item&&(item.imageUrl||item.imageURL||item.image||item.url||item.src)));});
         });
         if(own.length)return own[0];
+        // Reuse the real photographs already stored in /public when a Firestore
+        // service record has no image URL. These are the same photos used by
+        // the public website gallery.
+        var localServicePhoto='';
+        if(/cinema|movie|film/.test(key)) localServicePhoto='/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg';
+        else if(/birthday|bridal|shower|floral|flower/.test(key)) localServicePhoto='/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg';
+        else if(/baby|garden/.test(key)) localServicePhoto='/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg';
+        else if(/proposal|engagement|anniversary|romantic|date|save the date/.test(key)) localServicePhoto='/SaveClip.App_681774402_18321655048264913_1100819700525904591_n.jpg';
+        else if(/dinner|table|corporate|picnic|family/.test(key)) localServicePhoto='/SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg';
+        else if(/graduation|kids|custom|event|celebration|wedding/.test(key)) localServicePhoto='/main-hero-image.jpg';
+        if(localServicePhoto)return localServicePhoto;
         var relatedPhotos=[];
         (state.gallery||[]).forEach(function(g){
           var related=normServiceName(g.serviceName||g.service||g.serviceTitle||g.service_name||'');
@@ -745,21 +756,21 @@
       if(cache){ applyPublicCache(cache); /* Continue loading so the built-in reservation service choices are merged into cached content too. */ }
       try { var ss=await db().collection('services').get(); state.services=ss.docs.map(function(d){return Object.assign({id:d.id},d.data(),{active:true});}); } catch(e){ if(!(state.services||[]).length) state.services=[]; }
       var defaultReservationServices=[
-        {name:'Romantic Proposal Setup',category:'Romantic Experiences',description:'A thoughtfully styled setting for a memorable proposal.',imageUrl:'https://images.unsplash.com/photo-1519741497674-611481863552?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Birthday Celebration Picnic',category:'Celebrations',description:'A beautiful picnic setup for birthday moments.',imageUrl:'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Anniversary Celebration',category:'Romantic Experiences',description:'Celebrate your story with an intimate styled experience.',imageUrl:'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Luxury Dinner Setup',category:'Dining Experiences',description:'An elegant dinner setting for a special evening.',imageUrl:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Bridal Shower',category:'Celebrations',description:'A charming setup for celebrating the bride-to-be.',imageUrl:'https://images.unsplash.com/photo-1519225421980-888cb4b9b5e3?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Baby Shower',category:'Celebrations',description:'A warm and welcoming celebration for a new arrival.',imageUrl:'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Garden Cinema Night',category:'Outdoor Experiences',description:'Enjoy a private open-air movie night under the stars.',imageUrl:'https://images.unsplash.com/photo-1489599849927-2ee91c4d6a9d?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Corporate Picnic',category:'Corporate Events',description:'A relaxed and polished outdoor gathering for teams.',imageUrl:'https://images.unsplash.com/photo-1511578314322-379afb476865?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Kids Celebration',category:'Celebrations',description:'A joyful, family-friendly celebration setup.',imageUrl:'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Graduation Celebration',category:'Celebrations',description:'Celebrate an achievement with a special gathering.',imageUrl:'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Family Picnic',category:'Outdoor Experiences',description:'Quality time together with a beautifully prepared picnic.',imageUrl:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Engagement Celebration',category:'Romantic Experiences',description:'A stylish gathering to celebrate your engagement.',imageUrl:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Surprise Date Setup',category:'Romantic Experiences',description:'A thoughtful surprise date styled for two.',imageUrl:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Wedding Reception Setup',category:'Wedding Experiences',description:'Elegant styling for an intimate wedding reception.',imageUrl:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1000&auto=format&fit=crop&q=85'},
-        {name:'Custom Event Decoration',category:'Event Styling',description:'Personalized decoration designed around your occasion.',imageUrl:'https://images.unsplash.com/photo-1507504031003-b417219a0e9a?w=1000&auto=format&fit=crop&q=85'}
+        {name:'Romantic Proposal Setup',category:'Romantic Experiences',description:'A thoughtfully styled setting for a memorable proposal.',imageUrl:'/SaveClip.App_681070861_18321655057264913_5078417580691169709_n.jpg'},
+        {name:'Birthday Celebration Picnic',category:'Celebrations',description:'A beautiful picnic setup for birthday moments.',imageUrl:'/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg'},
+        {name:'Anniversary Celebration',category:'Romantic Experiences',description:'Celebrate your story with an intimate styled experience.',imageUrl:'/SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg'},
+        {name:'Luxury Dinner Setup',category:'Dining Experiences',description:'An elegant dinner setting for a special evening.',imageUrl:'/SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg'},
+        {name:'Bridal Shower',category:'Celebrations',description:'A charming setup for celebrating the bride-to-be.',imageUrl:'/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg'},
+        {name:'Baby Shower',category:'Celebrations',description:'A warm and welcoming celebration for a new arrival.',imageUrl:'/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg'},
+        {name:'Garden Cinema Night',category:'Outdoor Experiences',description:'Enjoy a private open-air movie night under the stars.',imageUrl:'/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg'},
+        {name:'Corporate Picnic',category:'Corporate Events',description:'A relaxed and polished outdoor gathering for teams.',imageUrl:'/SaveClip.App_655573242_18081283250373992_5678729420767959907_n.jpg'},
+        {name:'Kids Celebration',category:'Celebrations',description:'A joyful, family-friendly celebration setup.',imageUrl:'/gallery1.png'},
+        {name:'Graduation Celebration',category:'Celebrations',description:'Celebrate an achievement with a special gathering.',imageUrl:'/gallery2.png'},
+        {name:'Family Picnic',category:'Outdoor Experiences',description:'Quality time together with a beautifully prepared picnic.',imageUrl:'/main-hero-image.jpg'},
+        {name:'Engagement Celebration',category:'Romantic Experiences',description:'A stylish gathering to celebrate your engagement.',imageUrl:'/SaveClip.App_681774402_18321655048264913_1100819700525904591_n.jpg'},
+        {name:'Surprise Date Setup',category:'Romantic Experiences',description:'A thoughtful surprise date styled for two.',imageUrl:'/SaveClip.App_652678572_17964969255049674_4365298592662604547_n.jpg'},
+        {name:'Wedding Reception Setup',category:'Wedding Experiences',description:'Elegant styling for an intimate wedding reception.',imageUrl:'/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg'},
+        {name:'Custom Event Decoration',category:'Event Styling',description:'Personalized decoration designed around your occasion.',imageUrl:'/mainimage.jpg'}
       ];
       var knownServiceNames={};
       (state.services||[]).forEach(function(x){knownServiceNames[String(x.name||x.title||'').toLowerCase()]=true;});
