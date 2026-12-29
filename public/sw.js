@@ -1,5 +1,5 @@
 ﻿/**
- * Sorella Picnics Service Worker v1.0
+ * Sorella Picnics Service Worker v1.1
  * Strategy:
  *  - Static assets (CSS, JS, images): Cache-first with background revalidation
  *  - Navigation (HTML): Network-first, fall back to offline.html
