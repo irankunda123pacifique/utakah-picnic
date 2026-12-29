@@ -396,6 +396,7 @@
       <form id="resModalForm" novalidate>
         <div class="res-grid">
           <div class="field full"><label for="rmService">Service</label><select id="rmService" required><option value="">Select a service…</option><option>Private Picnic</option><option>Bespoke Table Setting</option><option>Fresh Floral Styling</option><option>Garden Cinema Night</option><option>Celebration Styling</option><option>Custom Event</option></select></div>
+          <div class="field full" id="rmServicePreview" style="display:none;margin-top:2px"><img id="rmServicePreviewImage" src="" alt="" loading="lazy" decoding="async" style="display:block;width:100%;height:190px;object-fit:cover;border-radius:14px;border:1px solid var(--dash-border)"><p id="rmServicePreviewCaption" class="muted" style="font-size:.82rem;margin:6px 0 0">Photo from the SORELLA PICNICS website gallery.</p></div>
           <div class="field"><label for="rmDate">Event date</label><input id="rmDate" type="date" required></div>
           <div class="field"><label for="rmTime">Preferred time</label><input id="rmTime" type="time"></div>
           <div class="field"><label for="rmGuests">Guests</label><input id="rmGuests" type="number" min="1" max="500" placeholder="e.g. 10"></div>
@@ -584,7 +585,30 @@
     } notice('resModalNotice','','');
     var contact=el('rmContactLine'), profPhone=(state.profile&&state.profile.phone)||'';
     if(contact){ contact.innerHTML=normPhone(profPhone).length>=9?('We will contact you on <strong>'+esc(profPhone)+'</strong> (your account phone).'):'No phone number on your profile yet — add it in <a href="#profile" id="rmAddPhoneLink" style="color:#a37c4c;font-weight:600">My Profile</a> so we can reach you.'; var addPhone=el('rmAddPhoneLink'); if(addPhone) addPhone.onclick=function(ev){ ev.preventDefault(); closeResModal(); showPanel('profile'); }; }
-    m.classList.add('open'); m.setAttribute('aria-hidden','false'); try{ (el('rmDate')||el('rmLocation')).focus(); }catch(_){} }
+    updateReservationServicePreview(); m.classList.add('open'); m.setAttribute('aria-hidden','false'); try{ (el('rmDate')||el('rmLocation')).focus(); }catch(_){} }
+    function updateReservationServicePreview(){
+      var sel=el('rmService'), wrap=el('rmServicePreview'), img=el('rmServicePreviewImage'), cap=el('rmServicePreviewCaption');
+      if(!sel||!wrap||!img) return;
+      var name=String(sel.value||'').trim();
+      if(!name){ wrap.style.display='none'; img.removeAttribute('src'); return; }
+      var key=name.toLowerCase();
+      var service=(state.services||[]).filter(function(s){ return String(s.name||s.title||'').trim().toLowerCase()===key; })[0];
+      var src=service&&(service.imageUrl||service.image);
+      if(!src){
+        if(/floral|flower|rose|arch|bridal|shower/.test(key)) src='/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg';
+        else if(/cinema|movie|film|screen/.test(key)) src='/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg';
+        else if(/table|dinner|anniversary|date night/.test(key)) src='/SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg';
+        else if(/birthday|celebration|corporate|event/.test(key)) src='/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg';
+        else src='/SaveClip.App_681070861_18321655057264913_5078417580691169709_n.jpg';
+      }
+      img.onerror=function(){ wrap.style.display='none'; };
+      img.alt=name+' — existing SORELLA PICNICS photo';
+      img.src=String(src);
+      if(cap) cap.textContent='Existing SORELLA PICNICS website photo for '+name+'.';
+      wrap.style.display='block';
+    }
+    var rmServiceSelect=el('rmService');
+    if(rmServiceSelect && !rmServiceSelect._photoPreviewBound){ rmServiceSelect._photoPreviewBound=true; rmServiceSelect.addEventListener('change',updateReservationServicePreview); }
     function closeResModal(){ var m=el('reservationModal'); if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); } }
     function closeItemDetail(){ var m=el('itemModal'); if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); } }
     function openItemDetail(kind, id){
