@@ -7,7 +7,7 @@
  *  - Everything else: Network-first
  */
 
-const CACHE_NAME = 'sorella-v1-dashboard-modal-004';
+const CACHE_NAME = 'sorella-v1-fast-reload-005';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to pre-cache on install. Every entry must exist — cache.addAll() is
@@ -117,21 +117,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: Network-first, fallback to offline page
+  // Navigation requests: serve cached page immediately, then refresh it
+  // in the background. This makes repeat visits and reloads much faster.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          // Cache a fresh copy
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+      caches.match(request).then((cached) => {
+        const refresh = fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return response;
-        })
-        .catch(() => {
-          return caches.match(request).then((cached) => {
-            return cached || caches.match(OFFLINE_URL);
-          });
-        })
+        }).catch(() => null);
+
+        // A cached page is shown immediately; first visits use the network.
+        if (cached) {
+          event.waitUntil(refresh);
+          return cached;
+        }
+
+        return refresh.then((response) => response || caches.match(OFFLINE_URL));
+      })
     );
     return;
   }
