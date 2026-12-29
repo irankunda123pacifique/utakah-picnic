@@ -1057,6 +1057,20 @@
       }catch(e){ console.warn(e); var t=el('msgThread'); if(t) t.innerHTML='<p class="muted">Messages unavailable. '+esc(fbError(e))+'</p>'; }
     }
 
+    async function ensureReviewCooldown(collectionName, reviewId){
+      var snap=await db().collection(collectionName).doc(reviewId).get();
+      if(!snap.exists) return;
+      var data=snap.data()||{}, stamp=data.updatedAt||data.createdAt, last=0;
+      if(stamp&&typeof stamp.toDate==='function') last=stamp.toDate().getTime();
+      else if(stamp&&typeof stamp.seconds==='number') last=stamp.seconds*1000;
+      else if(stamp) last=Date.parse(stamp)||0;
+      if(!last) return;
+      var remaining=86400000-(Date.now()-last);
+      if(remaining>0){
+        var hours=Math.floor(remaining/3600000), minutes=Math.ceil((remaining%3600000)/60000);
+        throw new Error('You can submit another rating in '+hours+' hour(s) and '+minutes+' minute(s).');
+      }
+    }
     function latestCompletedBooking(){
       var list=(state.bookings||[]).filter(function(b){return b.status==='completed';});
       list.sort(function(a,b){ return String(b.eventDate||'').localeCompare(String(a.eventDate||'')); });
@@ -1318,7 +1332,9 @@
             if(!match) throw new Error('Worker not assigned to this reservation.');
             var reviewId='worker_'+state.user.uid+'_'+pRid+'_'+pWid;
             var doc={reservationId:pRid,bookingRef:rd.bookingRef||'',workerId:pWid,workerName:match.name||match.fullName||'Worker',customerUid:state.user.uid,customerName:rd.fullName||(state.profile&&state.profile.fullName)||'Customer',rating:pStars,reviewText:pText.trim(),status:'pending',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
-            await db().collection('workerReviews').doc(reviewId).set(doc,{merge:true});
+            await ensureReviewCooldown('workerReviews',reviewId);
+            await ensureReviewCooldown('workerReviews',reviewId);
+              await db().collection('workerReviews').doc(reviewId).set(doc,{merge:true});
             var rb=el('rateBox-'+pWid); if(rb){ rb.style.display='none'; rb._starsBound=false; }
             var rbBtn=document.querySelector('[data-rate-worker="'+pWid+'"]'); if(rbBtn) rbBtn.textContent='★ Rate this worker';
             alert('Thank you! Your '+pStars+'-star review for '+(match.name||match.fullName||'this worker')+' was sent for approval.');
@@ -1363,6 +1379,7 @@ var cb=e.target.closest('[data-cancel-booking]');
               var rid=latest?String(latest.reservationId||latest.id):'';
               var reviewId=rid?('company_'+state.user.uid+'_'+rid):('company_'+state.user.uid);
               var doc={type:'company',reservationId:rid,bookingRef:latest?(latest.bookingRef||''):'',customerUid:state.user.uid,customerName:custName,rating:cStars,reviewText:cText.trim(),status:'pending',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
+              await ensureReviewCooldown('companyReviews',reviewId);
               await db().collection('companyReviews').doc(reviewId).set(doc,{merge:true});
               alert('Thank you! Your '+cStars+'-star company rating was sent for approval.');
               renderReviews();
