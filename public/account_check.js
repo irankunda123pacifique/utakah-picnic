@@ -347,7 +347,7 @@
           workers.forEach(function(w){
             var wid=w.workerId||w.id||w.uid||JSON.stringify(w);
             var wname=w.name||w.fullName||('Worker '+wid.slice(-4));
-            html+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="min-width:140px;font-weight:600">'+esc(wname)+'</span><div id="workerStars-'+esc(rid)+'-'+esc(wid)+'" style="display:flex;gap:4px;font-size:1.3rem;color:#d1d5db;cursor:pointer"></div><input id="workerText-'+esc(rid)+'-'+esc(wid)+'" placeholder="Feedback (optional)" style="flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--dash-border);border-radius:8px;font:inherit"><button class="btn" data-submit-worker-review="'+esc(rid)+'|'+esc(wid)+'">Submit</button></div>';
+            html+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="min-width:140px;font-weight:600">'+esc(wname)+'</span><div id="workerStars-'+esc(rid)+'-'+esc(wid)+'" style="display:flex;gap:4px;font-size:1.3rem;color:#d1d5db;cursor:pointer" aria-label="Choose a star rating"></div><button class="btn" data-submit-worker-review="'+esc(rid)+'|'+esc(wid)+'">Submit rating</button></div>';
           });
           html+='</div></div>';
         } else {
@@ -466,7 +466,7 @@ var cb=e.target.closest('[data-cancel-booking]');
         var parts=swr.getAttribute('data-submit-worker-review').split('|');
         var rid=parts[0], wid=parts[1];
         var stars=getStarRating('workerStars-'+esc(rid)+'-'+esc(wid));
-        var text=(el('workerText-'+esc(rid)+'-'+esc(wid))||{}).value||'';
+        var text='';
         if(stars<1){ notice('authNotice','Please select a rating.','err'); return; }
         (async function(){
           try{
@@ -482,7 +482,7 @@ var cb=e.target.closest('[data-cancel-booking]');
             await enforceReviewCooldown('workerReviews','worker_'+state.user.uid+'_'+rid+'_'+wid);
              var doc={reservationId:rid,bookingRef:rd.bookingRef||'',workerId:wid,workerName:match.name||match.fullName||'Worker',customerUid:state.user.uid,customerName:rd.fullName||(state.profile&&state.profile.fullName)||'Customer',rating:stars,reviewText:text.trim(),status:'pending',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
             await db().collection('workerReviews').doc(reviewId).set(doc,{merge:true});
-            notice('authOk','Thank you for your worker review. It is pending moderation.','ok');
+            notice('authOk','Thank you. Your worker rating was submitted.','ok');
             renderReviews();
           }catch(err){ notice('authNotice', fbError(err), 'err'); }
         })();
