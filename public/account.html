@@ -235,7 +235,31 @@
       .mobile-nav button{all:unset;flex:1;min-width:64px;text-align:center;color:rgba(255,255,255,.82);padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;}.mobile-nav button.active{background:rgba(255,255,255,.14);color:#fff;}.mobile-nav i{display:block;font-size:1rem;margin-bottom:2px;}
       .dash-main{padding:14px 14px 86px;}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
     @media (min-width:981px) and (max-width:1180px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}}
-  </style>
+  
+    .booking-summary-card{overflow:hidden}
+    .booking-summary-main{display:flex;gap:14px;align-items:center;min-width:0}
+    .booking-summary-main>img,.booking-thumb-placeholder{width:116px;height:94px;flex:0 0 116px;object-fit:cover;border-radius:12px;background:#eee8df}
+    .booking-thumb-placeholder{display:grid;place-items:center;color:#9b8b78;font-size:1.5rem}
+    .booking-summary-copy{min-width:0;flex:1}
+    .booking-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .booking-summary-heading>strong{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--dash-forest)}
+    .booking-summary-meta{font-size:.84rem;margin-top:5px}
+    .booking-details-toggle{border:0;background:none;padding:8px 0 0;color:var(--dash-forest);font:600 .88rem Outfit, sans-serif;cursor:pointer}
+    .booking-details-toggle i{margin-right:5px;transition:transform .2s}
+    .booking-details-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+    .booking-full-details{margin-top:14px;padding:14px;border-radius:12px;background:var(--dash-soft,#f7f4ef);border:1px solid var(--dash-border)}
+    .booking-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+    .booking-detail-row{display:flex;flex-direction:column;gap:3px;padding:9px 0;border-bottom:1px solid var(--dash-border);min-width:0}
+    .booking-detail-row span,.booking-history-row small{font-size:.78rem;color:var(--dash-muted,#777)}
+    .booking-detail-row strong{font-size:.9rem;overflow-wrap:anywhere}
+    .booking-detail-section{margin-top:13px;padding-top:10px;border-top:1px solid var(--dash-border)}
+    .booking-detail-section>strong{font-size:.9rem}
+    .booking-detail-section p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+    .booking-history-row{display:grid;grid-template-columns:120px 1fr;gap:5px 10px;padding:8px 0;border-bottom:1px solid var(--dash-border);font-size:.85rem}
+    .booking-history-row small{grid-column:2}
+    .booking-summary-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    @media(max-width:560px){.booking-summary-main>img,.booking-thumb-placeholder{width:88px;height:82px;flex-basis:88px}.booking-detail-grid{grid-template-columns:1fr}.booking-history-row{grid-template-columns:1fr}.booking-history-row small{grid-column:1}}
+</style>
   <link rel="stylesheet" href="/forms.css">
 </head>
 <body class="auth-mode">
@@ -851,6 +875,52 @@
     }
 
     function bookingStatusLabel(s){ return ({pending:'Pending',under_review:'Under Review',price_discussion:'Price Discussion',approved:'Approved',confirmed:'Confirmed',rejected:'Rejected',completed:'Ended',cancelled:'Cancelled',awaiting_response:'Action Required',alternative_proposed:'Alternative Proposed'})[s]||s||'Pending'; }
+    function bookingServicePhoto(serviceText){
+      var first=String(serviceText||'').split(/\\s*\\+\\s*/)[0].trim();
+      function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+      var key=norm(first), found=null;
+      (state.services||[]).some(function(s){
+        var name=s&&(s.name||s.title||'');
+        if(norm(name)!==key)return false;
+        var urls=[s.imageUrl,s.imageURL,s.image,s.img,s.photoUrl,s.photoURL,s.coverImage,s.coverImageUrl,s.thumbnail,s.thumbnailUrl,s.mainImage];
+        for(var i=0;i<urls.length;i++){if(typeof urls[i]==='string'&&urls[i].trim()){found=urls[i].trim();return true;}}
+        var lists=[s.images,s.photos,s.gallery];
+        for(var j=0;j<lists.length;j++){if(Array.isArray(lists[j]))for(var k=0;k<lists[j].length;k++){var item=lists[j][k],url=typeof item==='string'?item:(item&&(item.imageUrl||item.imageURL||item.image||item.url||item.src));if(url){found=url;return true;}}}
+        return false;
+      });
+      if(found)return found;
+      var local='';
+      if(/cinema|movie|film/.test(key))local='/SaveClip.App_683420047_18321655039264913_7969217272899394961_n.jpg';
+      else if(/birthday|bridal|shower|floral|flower/.test(key))local='/SaveClip.App_650039724_17938809207174885_1033418786220352694_n.jpg';
+      else if(/baby|garden/.test(key))local='/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg';
+      else if(/proposal|engagement|anniversary|romantic|date/.test(key))local='/SaveClip.App_681774402_18321655048264913_1100819700525904591_n.jpg';
+      else if(/dinner|table|corporate|picnic|family/.test(key))local='/SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg';
+      else if(/graduation|kids|custom|event|celebration|wedding/.test(key))local='/main-hero-image.jpg';
+      if(local)return local;
+      var gallery=(state.gallery||[]).filter(function(g){var n=norm(g.serviceName||g.service||g.serviceTitle||g.service_name||'');return n&&(n===key||n.indexOf(key)>-1||key.indexOf(n)>-1);});
+      if(gallery.length)return gallery[0].imageUrl||gallery[0].imageURL||gallery[0].image||gallery[0].img||gallery[0].photoUrl||gallery[0].url||gallery[0].src||'';
+      return '/main-hero-image.jpg';
+    }
+    function bookingDetailValue(label,value){
+      return '<div class="booking-detail-row"><span>'+esc(label)+'</span><strong>'+esc(value==null||value===''?'Not provided':String(value))+'</strong></div>';
+    }
+    function renderBookingFullDetails(panel,b){
+      var id=String(b.reservationId||b.id||'');
+      panel.innerHTML='<p class="muted">Loading your complete reservation details…</p>';
+      var cached=state.bookingFullDetails&&state.bookingFullDetails[id];
+      var show=function(d){
+        d=d||b;
+        var hist=Array.isArray(d.statusHistory)?d.statusHistory.slice().reverse():[];
+        var histHtml=hist.length?'<div class="booking-detail-section"><strong>Status history</strong>'+hist.map(function(h){var when=h.timestamp&&h.timestamp.toDate?h.timestamp.toDate().toLocaleString():(h.timestamp&&h.timestamp.seconds?new Date(h.timestamp.seconds*1000).toLocaleString():'');return '<div class="booking-history-row"><b>'+esc(bookingStatusLabel(h.status)||'Update')+'</b><span>'+esc(h.note||h.feedback||'')+'</span><small>'+esc(when)+'</small></div>';}).join('')+'</div>':'';
+        panel.innerHTML='<div class="booking-detail-grid">'+bookingDetailValue('Booking reference',d.bookingRef||b.bookingRef||b.id)+bookingDetailValue('Service(s)',d.service||b.service)+bookingDetailValue('Event date',d.eventDate||b.eventDate)+bookingDetailValue('Preferred time',d.eventTime||b.eventTime)+bookingDetailValue('Number of guests',d.guests||b.guests)+bookingDetailValue('Location',d.location||b.location)+bookingDetailValue('Customer name',d.fullName)+bookingDetailValue('Phone number',d.phone)+bookingDetailValue('Email',d.email)+bookingDetailValue('Current status',bookingStatusLabel(d.status||b.status||'pending'))+'</div>'+(d.requirements?'<div class="booking-detail-section"><strong>Special requests / additional information</strong><p>'+esc(d.requirements)+'</p></div>':'<div class="booking-detail-section"><strong>Special requests</strong><p class="muted">No additional requests were added.</p></div>')+(d.adminFeedback||d.lastAdminNote||d.decisionNote?'<div class="booking-detail-section"><strong>Manager feedback</strong><p>'+esc(d.adminFeedback||d.lastAdminNote||d.decisionNote)+'</p></div>':'')+histHtml;
+      };
+      if(cached){show(cached);return;}
+      if(!id||!db()){show(b);return;}
+      db().collection('reservations').doc(id).get().then(function(doc){
+        var data=doc.exists?(doc.data()||{}):b;
+        state.bookingFullDetails=state.bookingFullDetails||{};state.bookingFullDetails[id]=data;show(data);
+      }).catch(function(err){console.warn('Could not load full reservation details',err);show(b);});
+    }
     function renderBookingsList(){
       var all=state.bookings||[];
       var counts={all:all.length,pending:0,approved:0,ended:0};
@@ -859,7 +929,14 @@
       document.querySelectorAll('[data-booking-filter]').forEach(function(n){ n.classList.toggle('active', n.getAttribute('data-booking-filter')===state.bookingFilter); });
       var rows=all.filter(function(b){ var s=b.status||'pending'; if(state.bookingFilter==='pending') return s==='pending'; if(state.bookingFilter==='approved') return s==='approved'||s==='confirmed'; if(state.bookingFilter==='ended') return s==='completed'; return true; });
       var canCancel=function(s){ return ['pending','under_review','price_discussion','awaiting_response','alternative_proposed','approved','confirmed'].indexOf(s)!==-1; };
-      el('reservationsList').innerHTML=rows.length?rows.map(function(b){var s=b.status||'pending'; var label=bookingStatusLabel(s); var cancelBtn=canCancel(s)?'<button class="btn" type="button" data-cancel-booking="'+esc(b.reservationId||b.id)+'" data-cancel-ref="'+esc(b.bookingRef||b.id)+'">Cancel Request</button>':''; var fb=b.adminFeedback||b.lastAdminNote||b.decisionNote||''; var fbHtml=fb?'<div class="notice '+(s==='rejected'||s==='cancelled'?'err':'ok')+' show" style="margin-top:10px"><strong>Admin feedback:</strong> '+esc(fb)+'</div>':''; var hist=Array.isArray(b.statusHistory)?b.statusHistory.slice(-3).reverse():[]; var histHtml=hist.length?'<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Status updates</summary><div style="margin-top:8px">'+hist.map(function(h){ return '<div class="list-item" style="margin:6px 0;padding:10px"><strong>'+esc(bookingStatusLabel(h.status)||'Update')+'</strong><div class="muted" style="font-size:.88rem">'+esc(h.note||h.feedback||'')+'</div></div>'; }).join('')+'</div></details>':''; var cdId=esc(b.reservationId||b.id); var rateBtn=(s==='completed')?'<button class="btn primary" type="button" data-rate-booking="'+esc(b.reservationId||b.id)+'"><i class="fa-solid fa-star"></i> Rate this experience</button>':''; return '<article class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><strong>'+esc(b.bookingRef||b.id)+'</strong><span class="badge b-'+esc(s)+'">'+esc(label)+'</span></div><div class="muted" style="margin-top:8px">'+esc(b.service||'—')+' · '+esc(b.eventDate||'—')+' '+(b.eventTime?('· '+esc(b.eventTime)):'')+' · '+esc(b.location||'—')+'</div><div data-booking-countdown="'+cdId+'" class="notice ok show" style="display:none;margin-top:10px;font-weight:600"></div>'+fbHtml+histHtml+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="#" data-open-reservation-modal data-res-service="'+esc(b.service||'')+'"><i class="fa-solid fa-calendar-plus"></i> New Reservation</a>'+rateBtn+cancelBtn+'</div></article>';}).join(''):'<div class="card"><p class="muted">'+(state.bookingFilter==='all'?'No reservations yet.':'No '+state.bookingFilter+' reservations.')+'</p><a class="btn primary" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Create Reservation</a></div>';
+      el('reservationsList').innerHTML=rows.length?rows.map(function(b){
+        var s=b.status||'pending',label=bookingStatusLabel(s),ref=b.bookingRef||b.id;
+        var photo=bookingServicePhoto(b.service),photoMarkup=photo?'<img src="'+esc(fastImage(photo))+'" alt="'+esc(b.service||'Reservation')+'" loading="lazy" decoding="async">':'<div class="booking-thumb-placeholder"><i class="fa-regular fa-image"></i></div>';
+        var cancelBtn=canCancel(s)?'<button class="btn" type="button" data-cancel-booking="'+esc(b.reservationId||b.id)+'" data-cancel-ref="'+esc(ref)+'">Cancel Request</button>':'';
+        var cdId=esc(b.reservationId||b.id);
+        var rateBtn=s==='completed'?'<button class="btn primary" type="button" data-rate-booking="'+esc(b.reservationId||b.id)+'"><i class="fa-solid fa-star"></i> Rate this experience</button>':'';
+        return '<article class="card booking-summary-card" style="margin-bottom:12px"><div class="booking-summary-main">'+photoMarkup+'<div class="booking-summary-copy"><div class="booking-summary-heading"><strong>'+esc(b.service||'Reservation')+'</strong><span class="badge b-'+esc(s)+'">'+esc(label)+'</span></div><div class="muted booking-summary-meta">'+esc(ref)+' · '+esc(b.eventDate||'Date not set')+(b.eventTime?' · '+esc(b.eventTime):'')+'</div><button class="booking-details-toggle" type="button" data-booking-details="'+esc(b.reservationId||b.id)+'"><i class="fa-solid fa-chevron-down"></i> View details</button></div></div><div data-booking-detail-panel="'+esc(b.reservationId||b.id)+'" class="booking-full-details" hidden></div><div data-booking-countdown="'+cdId+'" class="notice ok show" style="display:none;margin-top:10px;font-weight:600"></div><div class="booking-summary-actions"><a class="btn" href="#" data-open-reservation-modal data-res-service="'+esc(b.service||'')+'"><i class="fa-solid fa-calendar-plus"></i> Book again</a>'+rateBtn+cancelBtn+'</div></article>';
+      }).join(''):'<div class="card"><p class="muted">'+(state.bookingFilter==='all'?'No reservations yet.':'No '+state.bookingFilter+' reservations.')+'</p><a class="btn primary" href="#" data-open-reservation-modal><i class="fa-solid fa-calendar-plus"></i> Create Reservation</a></div>';
       startBookingCountdownTicker();
     }
     function stopBookingsListener(){ if(state.bookingsUnsub){ try{state.bookingsUnsub();}catch(_){} state.bookingsUnsub=null; } }
