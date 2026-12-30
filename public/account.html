@@ -1343,6 +1343,23 @@
 
       var filterBtn=e.target.closest('[data-booking-filter]');
       if(filterBtn){ e.preventDefault(); state.bookingFilter=filterBtn.getAttribute('data-booking-filter')||'all'; renderBookingsList(); return; }
+      var bookingDetailsBtn=e.target.closest('[data-booking-details]');
+      if(bookingDetailsBtn){
+        e.preventDefault();
+        var bookingId=bookingDetailsBtn.getAttribute('data-booking-details')||'';
+        var detailPanel=Array.from(document.querySelectorAll('[data-booking-detail-panel]')).filter(function(n){return n.getAttribute('data-booking-detail-panel')===bookingId;})[0];
+        if(!detailPanel)return;
+        var opening=detailPanel.hidden;
+        detailPanel.hidden=!opening;
+        bookingDetailsBtn.setAttribute('aria-expanded',opening?'true':'false');
+        bookingDetailsBtn.innerHTML=opening?'<i class="fa-solid fa-chevron-down"></i> Hide details':'<i class="fa-solid fa-chevron-down"></i> View details';
+        if(opening){
+          var booking=(state.bookings||[]).filter(function(b){return String(b.reservationId||b.id)===String(bookingId);})[0];
+          if(booking)renderBookingFullDetails(detailPanel,booking);
+          detailPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+        }
+        return;
+      }
       if(e.target.id==='feedbackSendBtn'){
         e.preventDefault();
         var fbBtn=e.target, fbType=(el('feedbackType')&&el('feedbackType').value)||'Feeling', fbText=(el('feedbackText')&&el('feedbackText').value||'').trim();
