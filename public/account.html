@@ -876,9 +876,11 @@
 
     function bookingStatusLabel(s){ return ({pending:'Pending',under_review:'Under Review',price_discussion:'Price Discussion',approved:'Approved',confirmed:'Confirmed',rejected:'Rejected',completed:'Ended',cancelled:'Cancelled',awaiting_response:'Action Required',alternative_proposed:'Alternative Proposed'})[s]||s||'Pending'; }
     function bookingServicePhoto(serviceText){
-      var first=String(serviceText||'').split(/\\s*\\+\\s*/)[0].trim();
+      var serviceNames=String(serviceText||'').split(/\s*\+\s*/).map(function(x){return x.trim();}).filter(Boolean);
       function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-      var key=norm(first), found=null;
+      var key=norm(serviceNames[0]||serviceText), found='';
+      // Resolve the first booked service against the same service and gallery
+      // records used by the reservation picker.
       (state.services||[]).some(function(s){
         var name=s&&(s.name||s.title||'');
         if(norm(name)!==key)return false;
@@ -895,11 +897,11 @@
       else if(/baby|garden/.test(key))local='/SaveClip.App_660449604_18221257936315039_1273563735380399893_n.jpg';
       else if(/proposal|engagement|anniversary|romantic|date/.test(key))local='/SaveClip.App_681774402_18321655048264913_1100819700525904591_n.jpg';
       else if(/dinner|table|corporate|picnic|family/.test(key))local='/SaveClip.App_684999732_18321655084264913_480222557042428883_n.jpg';
-      else if(/graduation|kids|custom|event|celebration|wedding/.test(key))local='/main-hero-image.jpg';
+      else if(/graduation|kids|custom|event|celebration|wedding/.test(key))local='/hero.webp';
       if(local)return local;
       var gallery=(state.gallery||[]).filter(function(g){var n=norm(g.serviceName||g.service||g.serviceTitle||g.service_name||'');return n&&(n===key||n.indexOf(key)>-1||key.indexOf(n)>-1);});
-      if(gallery.length)return gallery[0].imageUrl||gallery[0].imageURL||gallery[0].image||gallery[0].img||gallery[0].photoUrl||gallery[0].url||gallery[0].src||'';
-      return '/main-hero-image.jpg';
+      if(gallery.length){var g=gallery[0];return g.imageUrl||g.imageURL||g.image||g.img||g.photoUrl||g.url||g.src||'/hero.webp';}
+      return '/hero.webp';
     }
     function bookingDetailValue(label,value){
       return '<div class="booking-detail-row"><span>'+esc(label)+'</span><strong>'+esc(value==null||value===''?'Not provided':String(value))+'</strong></div>';
@@ -931,7 +933,7 @@
       var canCancel=function(s){ return ['pending','under_review','price_discussion','awaiting_response','alternative_proposed','approved','confirmed'].indexOf(s)!==-1; };
       el('reservationsList').innerHTML=rows.length?rows.map(function(b){
         var s=b.status||'pending',label=bookingStatusLabel(s),ref=b.bookingRef||b.id;
-        var photo=bookingServicePhoto(b.service),photoMarkup=photo?'<img src="'+esc(fastImage(photo))+'" alt="'+esc(b.service||'Reservation')+'" loading="lazy" decoding="async">':'<div class="booking-thumb-placeholder"><i class="fa-regular fa-image"></i></div>';
+        var photo=bookingServicePhoto(b.service),photoMarkup='<img src="'+esc(fastImage(photo||'/hero.webp'))+'" alt="'+esc(b.service||'Reservation')+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/hero.webp\'">';
         var cancelBtn=canCancel(s)?'<button class="btn" type="button" data-cancel-booking="'+esc(b.reservationId||b.id)+'" data-cancel-ref="'+esc(ref)+'">Cancel Request</button>':'';
         var cdId=esc(b.reservationId||b.id);
         var rateBtn=s==='completed'?'<button class="btn primary" type="button" data-rate-booking="'+esc(b.reservationId||b.id)+'"><i class="fa-solid fa-star"></i> Rate this experience</button>':'';
