@@ -207,87 +207,33 @@ service cloud.firestore {
           && request.resource.data.customerUid == request.auth.uid
           && request.resource.data.status == 'pending';
       }
-      allow get: if isAdmin() || (signedIn() && reviewId.matches('^(company|service)_' + request.auth.uid + '(_.*)?
-      // Ratings may be linked to a completed reservation (verified) or submitted
-      // directly (unverified). The deterministic document id keeps one review per
-      // customer/target and blocks anonymous spoofing.
+      allow get: if isAdmin() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow list: if isAdmin() || resource.data.status == 'approved';
       allow create: if signedIn()
         && ratingValid()
         && request.resource.data.keys().hasOnly(['type','reservationId','bookingRef','customerUid','customerName','serviceId','serviceName','rating','reviewText','status','createdAt','updatedAt'])
+        && request.resource.data.reservationId is string
+        && ownsCompleted(request.resource.data.reservationId)
         && (
           (request.resource.data.type == 'company'
-            && request.resource.data.reservationId is string
-            && (
-              (request.resource.data.reservationId == '' && reviewId == ('company_' + request.auth.uid))
-              || (request.resource.data.reservationId.size() > 0
-                  && ownsCompleted(request.resource.data.reservationId)
-                  && reviewId == ('company_' + request.auth.uid + '_' + request.resource.data.reservationId))
-            ))
+            && reviewId == ('company_' + request.auth.uid))
           || (request.resource.data.type == 'service'
             && request.resource.data.serviceId is string
             && request.resource.data.serviceId.size() > 0
             && request.resource.data.serviceId.size() <= 120
             && request.resource.data.serviceName is string
             && request.resource.data.serviceName.size() <= 120
-            && request.resource.data.reservationId is string
-            && (
-              (request.resource.data.reservationId == '' && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.serviceId))
-              || (request.resource.data.reservationId.size() > 0
-                  && ownsCompleted(request.resource.data.reservationId)
-                  && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.reservationId + '_' + request.resource.data.serviceId))
-            ))
+            && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.serviceId))
         );
-      // Customers may revise their own pending rating/comment only.
       allow update: if isAdmin() || (signedIn()
         && resource.data.customerUid == request.auth.uid
-        && request.resource.data.status == 'pending'
         && request.resource.data.customerUid == request.auth.uid
-        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
-      allow delete: if isAdmin();
-    }
-
-    ));
-      allow list: if resource.data.status == 'approved' || isAdmin();
-      // Ratings may be linked to a completed reservation (verified) or submitted
-      // directly (unverified). The deterministic document id keeps one review per
-      // customer/target and blocks anonymous spoofing.
-      allow create: if signedIn()
-        && ratingValid()
-        && request.resource.data.keys().hasOnly(['type','reservationId','bookingRef','customerUid','customerName','serviceId','serviceName','rating','reviewText','status','createdAt','updatedAt'])
-        && (
-          (request.resource.data.type == 'company'
-            && request.resource.data.reservationId is string
-            && (
-              (request.resource.data.reservationId == '' && reviewId == ('company_' + request.auth.uid))
-              || (request.resource.data.reservationId.size() > 0
-                  && ownsCompleted(request.resource.data.reservationId)
-                  && reviewId == ('company_' + request.auth.uid + '_' + request.resource.data.reservationId))
-            ))
-          || (request.resource.data.type == 'service'
-            && request.resource.data.serviceId is string
-            && request.resource.data.serviceId.size() > 0
-            && request.resource.data.serviceId.size() <= 120
-            && request.resource.data.serviceName is string
-            && request.resource.data.serviceName.size() <= 120
-            && request.resource.data.reservationId is string
-            && (
-              (request.resource.data.reservationId == '' && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.serviceId))
-              || (request.resource.data.reservationId.size() > 0
-                  && ownsCompleted(request.resource.data.reservationId)
-                  && reviewId == ('service_' + request.auth.uid + '_' + request.resource.data.reservationId + '_' + request.resource.data.serviceId))
-            ))
-        );
-      // Customers may revise their own pending rating/comment only.
-      allow update: if isAdmin() || (signedIn()
-        && resource.data.customerUid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.customerUid == request.auth.uid
-        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.reviewText is string
+        && request.resource.data.reviewText.size() <= 2000
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt','reservationId','bookingRef','serviceName'])
         && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
       allow delete: if isAdmin();
     }
@@ -305,7 +251,8 @@ service cloud.firestore {
           && request.resource.data.customerUid == request.auth.uid
           && request.resource.data.status == 'pending';
       }
-      allow get: if isAdmin() || (signedIn() && reviewId.matches('^worker_' + request.auth.uid + '(_.*)?
+      allow get: if isAdmin() || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow list: if isAdmin() || resource.data.status == 'approved';
       allow create: if signedIn()
         && ratingValid()
         && request.resource.data.workerId is string
@@ -315,20 +262,17 @@ service cloud.firestore {
         && request.resource.data.workerName is string
         && request.resource.data.workerName.size() <= 120
         && request.resource.data.keys().hasOnly(['type','reservationId','bookingRef','workerId','workerName','customerUid','customerName','rating','reviewText','status','createdAt','updatedAt'])
-        && (
-          (request.resource.data.reservationId == '' && reviewId == ('worker_' + request.auth.uid + '_' + request.resource.data.workerId))
-          || (request.resource.data.reservationId.size() > 0
-              && ownsCompleted(request.resource.data.reservationId)
-              && reviewId == ('worker_' + request.auth.uid + '_' + request.resource.data.reservationId + '_' + request.resource.data.workerId))
-        );
-      // Customers may revise their own pending rating/comment only.
+        && ownsCompleted(request.resource.data.reservationId)
+        && reviewId == ('worker_' + request.auth.uid + '_' + request.resource.data.workerId);
       allow update: if isAdmin() || (signedIn()
         && resource.data.customerUid == request.auth.uid
-        && request.resource.data.status == 'pending'
         && request.resource.data.customerUid == request.auth.uid
-        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.reviewText is string
+        && request.resource.data.reviewText.size() <= 2000
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt','reservationId','bookingRef','workerName'])
         && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
       allow delete: if isAdmin();
     }
