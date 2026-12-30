@@ -1248,7 +1248,7 @@
       if(openRes){ e.preventDefault(); hideTopSearch(); openResModal(openRes.getAttribute('data-res-service')||''); return; }
       if(e.target.closest('[data-close-res-modal]')){ e.preventDefault(); closeResModal(); return; }
       var rmChoice=e.target.closest('[data-rm-service-choice]');
-      if(rmChoice){e.preventDefault();var rmSel=el('rmService');if(rmSel){var choice=rmChoice.getAttribute('data-rm-service-choice');var exists=Array.from(rmSel.options).some(function(o){return o.value===choice;});if(!exists){var op=document.createElement('option');op.value=choice;op.textContent=choice;rmSel.appendChild(op);}rmSel.value=choice;syncReservationServiceChoice();}return;}
+      if(rmChoice){e.preventDefault();var rmSel=el('rmService');if(rmSel){var choice=rmChoice.getAttribute('data-rm-service-choice');var option=Array.from(rmSel.options).filter(function(o){return String(o.value)===String(choice);})[0];if(!option){option=document.createElement('option');option.value=choice;option.textContent=choice;rmSel.appendChild(option);}option.selected=!option.selected;syncReservationServiceChoice();}return;}
 
       var viewService=e.target.closest('[data-view-service]');
       if(viewService){ e.preventDefault(); openItemDetail('service', viewService.getAttribute('data-view-service')); return; }
