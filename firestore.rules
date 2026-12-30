@@ -245,7 +245,7 @@ service cloud.firestore {
         && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
         && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(24, 'h'));
+        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
       allow delete: if isAdmin();
     }
 
@@ -288,7 +288,7 @@ service cloud.firestore {
         && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
         && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(24, 'h'));
+        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
       allow delete: if isAdmin();
     }
 
@@ -329,7 +329,7 @@ service cloud.firestore {
         && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
         && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(24, 'h'));
+        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
       allow delete: if isAdmin();
     }
 
@@ -459,14 +459,13 @@ service cloud.firestore {
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.senderRole in ['customer','admin']
           && (request.resource.data.senderRole != 'admin' || isAdmin())
-          && request.resource.data.keys().hasOnly(['conversationId','senderId','senderRole','senderName','message','attachmentUrl','attachmentName','attachmentType','createdAt','readAt','readByAdmin','readByCustomer'])
+          && request.resource.data.keys().hasOnly(['conversationId','senderId','senderRole','senderName','message','attachmentUrl','attachmentName','attachmentType','replyToId','replyToName','replyToText','createdAt','readAt','readByAdmin','readByCustomer'])
           && request.resource.data.conversationId == conversationId
           && request.resource.data.message is string
           && request.resource.data.message.size() <= 4000
           && ((request.resource.data.message.size() >= 1) || ('attachmentUrl' in request.resource.data && request.resource.data.attachmentUrl is string && request.resource.data.attachmentUrl.size() > 0));
-        allow update: if canAccessConv()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer']);
-        allow delete: if isSuperAdmin();
+        allow update: if canAccessConv() && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer']) || (signedIn() && resource.data.senderRole == 'customer' && resource.data.senderId == request.auth.uid && request.resource.data.senderRole == 'customer' && request.resource.data.senderId == request.auth.uid && request.resource.data.message is string && request.resource.data.message.size() >= 1 && request.resource.data.message.size() <= 4000 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['message','edited','editedAt']) && request.resource.data.edited == true));
+        allow delete: if isSuperAdmin() || (canAccessConv() && signedIn() && resource.data.senderRole == 'customer' && resource.data.senderId == request.auth.uid);
       }
     }
 
@@ -562,7 +561,7 @@ service cloud.firestore {
         && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
         && request.resource.data.reviewText is string && request.resource.data.reviewText.size() <= 2000
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(24, 'h'));
+        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
       allow delete: if isAdmin();
     }
 
@@ -692,14 +691,13 @@ service cloud.firestore {
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.senderRole in ['customer','admin']
           && (request.resource.data.senderRole != 'admin' || isAdmin())
-          && request.resource.data.keys().hasOnly(['conversationId','senderId','senderRole','senderName','message','attachmentUrl','attachmentName','attachmentType','createdAt','readAt','readByAdmin','readByCustomer'])
+          && request.resource.data.keys().hasOnly(['conversationId','senderId','senderRole','senderName','message','attachmentUrl','attachmentName','attachmentType','replyToId','replyToName','replyToText','createdAt','readAt','readByAdmin','readByCustomer'])
           && request.resource.data.conversationId == conversationId
           && request.resource.data.message is string
           && request.resource.data.message.size() <= 4000
           && ((request.resource.data.message.size() >= 1) || ('attachmentUrl' in request.resource.data && request.resource.data.attachmentUrl is string && request.resource.data.attachmentUrl.size() > 0));
-        allow update: if canAccessConv()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer']);
-        allow delete: if isSuperAdmin();
+        allow update: if canAccessConv() && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer']) || (signedIn() && resource.data.senderRole == 'customer' && resource.data.senderId == request.auth.uid && request.resource.data.senderRole == 'customer' && request.resource.data.senderId == request.auth.uid && request.resource.data.message is string && request.resource.data.message.size() >= 1 && request.resource.data.message.size() <= 4000 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['message','edited','editedAt']) && request.resource.data.edited == true));
+        allow delete: if isSuperAdmin() || (canAccessConv() && signedIn() && resource.data.senderRole == 'customer' && resource.data.senderId == request.auth.uid);
       }
     }
 
