@@ -91,7 +91,7 @@ service cloud.firestore {
            ])
         && request.resource.data.keys().hasOnly([
              'bookingRef', 'fullName', 'phone', 'phoneNormalised', 'whatsapp',
-             'email', 'service', 'eventDate', 'eventTime', 'guests', 'location',
+             'email', 'service', 'serviceImage', 'eventDate', 'eventTime', 'guests', 'location',
              'budget', 'requirements', 'status', 'statusHistory',
              'createdAt', 'updatedAt', 'source', 'uid', 'assignedWorkers'
            ])
