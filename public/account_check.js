@@ -328,6 +328,7 @@
       }catch(e){ console.warn(e); var t=el('msgThread'); if(t) t.innerHTML='<p class="muted">Messages unavailable. '+esc(fbError(e))+'</p>'; }
     }
 
+    // Target-specific 48-hour rating cooldowns
     async function enforceReviewCooldown(collectionName,reviewId){var snap=await db().collection(collectionName).doc(reviewId).get();if(!snap.exists)return;var data=snap.data()||{};var stamp=data.updatedAt||data.createdAt;var last=stamp&&stamp.toDate?stamp.toDate():(stamp&&stamp.seconds?new Date(stamp.seconds*1000):new Date(stamp));if(!last||isNaN(last.getTime()))return;var next=new Date(last.getTime()+48*60*60*1000);if(Date.now()<next.getTime())throw new Error('You can rate again after 2 days. You may submit another rating on '+next.toLocaleString()+'.');}
      function renderReviews(){
       var completed=(state.bookings||[]).filter(function(b){return b.status==='completed';});
