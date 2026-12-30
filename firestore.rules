@@ -197,20 +197,22 @@ service cloud.firestore {
     match /companyReviews/{reviewId} {
       function ownsCompleted(resId) {
         let r = get(/databases/$(database)/documents/reservations/$(resId)).data;
-        return r.uid == request.auth.uid && r.status == 'completed';
+        return signedIn() && r.uid == request.auth.uid && r.status == 'completed';
       }
-      function ratingValid() {
+      function validReview() {
         return request.resource.data.rating is int
-          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
           && request.resource.data.reviewText is string
           && request.resource.data.reviewText.size() <= 2000
           && request.resource.data.customerUid == request.auth.uid
           && request.resource.data.status == 'pending';
       }
-      allow get: if isAdmin() || (signedIn() && (reviewId == ('company_' + request.auth.uid) || reviewId.matches('^service_' + request.auth.uid + '_.*
+      allow get: if isAdmin() || (signedIn() &&
+        (reviewId == ('company_' + request.auth.uid)
+          || reviewId.matches('^service_' + request.auth.uid + '_.*$')));
       allow list: if isAdmin() || resource.data.status == 'approved';
-      allow create: if signedIn()
-        && ratingValid()
+      allow create: if signedIn() && validReview()
         && request.resource.data.keys().hasOnly(['type','reservationId','bookingRef','customerUid','customerName','serviceId','serviceName','rating','reviewText','status','createdAt','updatedAt'])
         && request.resource.data.reservationId is string
         && ownsCompleted(request.resource.data.reservationId)
@@ -230,31 +232,32 @@ service cloud.firestore {
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.rating is int
-        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
         && request.resource.data.reviewText is string
         && request.resource.data.reviewText.size() <= 2000
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt','reservationId','bookingRef','serviceName'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
+        && (resource.data.updatedAt is timestamp ? request.time >= resource.data.updatedAt + duration.value(48, 'h') : request.time >= resource.data.createdAt + duration.value(48, 'h')));
       allow delete: if isAdmin();
     }
 
     match /workerReviews/{reviewId} {
       function ownsCompleted(resId) {
         let r = get(/databases/$(database)/documents/reservations/$(resId)).data;
-        return r.uid == request.auth.uid && r.status == 'completed';
+        return signedIn() && r.uid == request.auth.uid && r.status == 'completed';
       }
-      function ratingValid() {
+      function validWorkerReview() {
         return request.resource.data.rating is int
-          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
           && request.resource.data.reviewText is string
           && request.resource.data.reviewText.size() <= 2000
           && request.resource.data.customerUid == request.auth.uid
           && request.resource.data.status == 'pending';
       }
-      allow get: if isAdmin() || (signedIn() && reviewId.matches('^worker_' + request.auth.uid + '_.*
+      allow get: if isAdmin() || (signedIn() && reviewId.matches('^worker_' + request.auth.uid + '_.*$'));
       allow list: if isAdmin() || resource.data.status == 'approved';
-      allow create: if signedIn()
-        && ratingValid()
+      allow create: if signedIn() && validWorkerReview()
         && request.resource.data.workerId is string
         && request.resource.data.workerId.size() > 0
         && request.resource.data.workerId.size() <= 120
@@ -267,13 +270,15 @@ service cloud.firestore {
       allow update: if isAdmin() || (signedIn()
         && resource.data.customerUid == request.auth.uid
         && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.workerId == resource.data.workerId
         && request.resource.data.status == 'pending'
         && request.resource.data.rating is int
-        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
         && request.resource.data.reviewText is string
         && request.resource.data.reviewText.size() <= 2000
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating','reviewText','createdAt','updatedAt','reservationId','bookingRef','workerName'])
-        && request.time >= (resource.data.updatedAt is timestamp ? resource.data.updatedAt : resource.data.createdAt) + duration.value(48, 'h'));
+        && (resource.data.updatedAt is timestamp ? request.time >= resource.data.updatedAt + duration.value(48, 'h') : request.time >= resource.data.createdAt + duration.value(48, 'h')));
       allow delete: if isAdmin();
     }
 
