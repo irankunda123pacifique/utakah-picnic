@@ -849,7 +849,7 @@
       var ts=el('dashTopSearch'); if(ts && !ts._bound){ ts._bound=true; var tt=null; ts.addEventListener('input', function(){ clearTimeout(tt); tt=setTimeout(renderTopSearch,120); }); ts.addEventListener('focus', renderTopSearch); ts.addEventListener('keydown', function(ev){ if(ev.key==='Escape') hideTopSearch(); }); }
     }
 
-    function bookingStatusLabel(s){ return ({pending:'Pending',under_review:'Under Review',price_discussion:'Price Discussion',approved:'Approved',confirmed:'Approved',rejected:'Rejected',completed:'Ended',cancelled:'Cancelled',awaiting_response:'Action Required',alternative_proposed:'Alternative Proposed'})[s]||s||'Pending'; }
+    function bookingStatusLabel(s){ return ({pending:'Pending',under_review:'Under Review',price_discussion:'Price Discussion',approved:'Approved',confirmed:'Confirmed',rejected:'Rejected',completed:'Ended',cancelled:'Cancelled',awaiting_response:'Action Required',alternative_proposed:'Alternative Proposed'})[s]||s||'Pending'; }
     function renderBookingsList(){
       var all=state.bookings||[];
       var counts={all:all.length,pending:0,approved:0,ended:0};
