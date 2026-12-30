@@ -339,6 +339,8 @@
         var workers=Array.isArray(b.assignedWorkers)?b.assignedWorkers:[];
         html+='<div class="card" style="box-shadow:none;border:1px dashed var(--dash-border)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><strong>'+esc(b.bookingRef||rid)+'</strong><span class="badge b-completed">Completed</span></div><div class="muted" style="margin-top:6px">'+esc(b.service||'—')+' · '+esc(b.eventDate||'—')+' · '+esc(b.location||'—')+'</div>';
         html+='<div style="margin-top:12px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">Rate SORELLA (company review)</div><div id="companyStars-'+esc(rid)+'" style="display:flex;gap:4px;font-size:1.4rem;color:#d1d5db;cursor:pointer"></div><textarea id="companyText-'+esc(rid)+'" placeholder="Share your experience (optional)" rows="2" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--dash-border);border-radius:8px;font:inherit;resize:vertical"></textarea><button class="btn primary" style="margin-top:8px" data-submit-company-review="'+esc(rid)+'">Submit company review</button></div>';
+         var serviceName=b.serviceName||b.service||'Service'; var serviceId=String(b.serviceId||b.service||'service');
+         html+='<div style="margin-top:12px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">Rate service: '+esc(serviceName)+'</div><div id="serviceStars-'+esc(rid)+'" style="display:flex;gap:4px;font-size:1.3rem;color:#d1d5db;cursor:pointer"></div><input id="serviceText-'+esc(rid)+'" placeholder="Service feedback (optional)" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--dash-border);border-radius:8px;font:inherit"><button class="btn" style="margin-top:8px" data-submit-service-review="'+esc(rid)+'|'+esc(serviceId)+'|'+esc(serviceName)+'">Submit service review</button></div>';
         if(workers.length){
           html+='<div style="margin-top:14px"><div style="font-weight:600;font-size:.9rem;margin-bottom:6px">Rate workers</div><div style="display:flex;flex-direction:column;gap:10px">';
           workers.forEach(function(w){
@@ -358,6 +360,7 @@
       completed.forEach(function(b){
         var rid=b.reservationId||b.id;
         bindStars('companyStars-'+esc(rid), 'company-'+rid, function(rating){ /* preview only */ });
+         bindStars('serviceStars-'+esc(rid), 'service-'+rid, function(){});
         var workers=Array.isArray(b.assignedWorkers)?b.assignedWorkers:[];
         workers.forEach(function(w){
           var wid=w.workerId||w.id||w.uid||JSON.stringify(w);
@@ -428,6 +431,30 @@ var cb=e.target.closest('[data-cancel-booking]');
              var doc={type:'company',reservationId:rid,bookingRef:rd.bookingRef||'',customerUid:state.user.uid,customerName:rd.fullName||(state.profile&&state.profile.fullName)||'Customer',rating:stars,reviewText:text.trim(),status:'pending',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
             await db().collection('companyReviews').doc(reviewId).set(doc,{merge:true});
             notice('authOk','Thank you for your company review. It is pending moderation.','ok');
+            renderReviews();
+          }catch(err){ notice('authNotice', fbError(err), 'err'); }
+        })();
+        return;
+      }
+      var ssr=e.target.closest('[data-submit-service-review]');
+      if(ssr && state.user){
+        var sp=ssr.getAttribute('data-submit-service-review').split('|');
+        var srid=sp[0], serviceId=sp[1], serviceName=sp.slice(2).join('|');
+        var serviceStars=getStarRating('serviceStars-'+esc(srid));
+        var serviceText=(el('serviceText-'+esc(srid))||{}).value||'';
+        if(serviceStars<1){ notice('authNotice','Please select a service rating.','err'); return; }
+        (async function(){
+          try{
+            var sref=db().collection('reservations').doc(srid); var srs=await sref.get();
+            if(!srs.exists) throw new Error('Reservation not found.');
+            var srd=srs.data()||{};
+            if(srd.uid!==state.user.uid) throw new Error('You can only review your own reservations.');
+            if(srd.status!=='completed') throw new Error('Reservation must be completed before reviewing.');
+            var serviceReviewId='service_'+state.user.uid+'_'+serviceId;
+            await enforceReviewCooldown('companyReviews',serviceReviewId);
+            var serviceDoc={type:'service',reservationId:srid,bookingRef:srd.bookingRef||'',serviceId:serviceId,serviceName:serviceName||srd.service||'Service',customerUid:state.user.uid,customerName:srd.fullName||(state.profile&&state.profile.fullName)||'Customer',rating:serviceStars,reviewText:serviceText.trim(),status:'pending',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
+            await db().collection('companyReviews').doc(serviceReviewId).set(serviceDoc,{merge:true});
+            notice('authOk','Thank you for your service review. It is pending moderation.','ok');
             renderReviews();
           }catch(err){ notice('authNotice', fbError(err), 'err'); }
         })();
