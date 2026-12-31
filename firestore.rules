@@ -413,8 +413,12 @@ service cloud.firestore {
           && request.resource.data.message is string
           && request.resource.data.message.size() <= 4000
           && ((request.resource.data.message.size() >= 1) || ('attachmentUrl' in request.resource.data && request.resource.data.attachmentUrl is string && request.resource.data.attachmentUrl.size() > 0));
-        allow update: if canAccessConv() && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer']) || (signedIn() && resource.data.senderRole == 'customer' && resource.data.senderId == request.auth.uid && request.resource.data.senderRole == 'customer' && request.resource.data.senderId == request.auth.uid && request.resource.data.message is string && request.resource.data.message.size() >= 1 && request.resource.data.message.size() <= 4000 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['message','edited','editedAt']) && request.resource.data.edited == true));
-        allow delete: if isSuperAdmin() || (canAccessConv() && signedIn() && resource.data.senderRole == 'customer' && resource.data.senderId == request.auth.uid);
+        allow update: if canAccessConv() && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt','readByAdmin','readByCustomer'])
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+          || (signedIn() && resource.data.senderId == request.auth.uid && resource.data.senderRole in ['customer','admin'] && (resource.data.senderRole != 'admin' || isAdmin()) && request.resource.data.senderId == request.auth.uid && request.resource.data.senderRole == resource.data.senderRole && request.resource.data.message is string && request.resource.data.message.size() >= 1 && request.resource.data.message.size() <= 4000 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['message','edited','editedAt']) && request.resource.data.edited == true)
+        );
+        allow delete: if isSuperAdmin() || (canAccessConv() && signedIn() && resource.data.senderId == request.auth.uid && resource.data.senderRole in ['customer','admin'] && (resource.data.senderRole != 'admin' || isAdmin()));
       }
     }
 
