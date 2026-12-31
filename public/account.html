@@ -231,6 +231,7 @@
       .notif-panel:not([hidden]){animation:notifUp .18s ease;}
       @keyframes notifUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
     }
+    body.messages-active .mobile-nav{display:none!important;} body.messages-active .dash-main{padding-bottom:18px!important;}
     @media (max-width:980px){.dash-shell{grid-template-columns:1fr;}.dash-sidebar{display:none;}.mobile-nav{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:#173126;border-radius:16px;padding:6px;gap:4px;box-shadow:0 16px 40px rgba(0,0,0,.2);overflow:auto;}
       .mobile-nav button{all:unset;flex:1;min-width:64px;text-align:center;color:rgba(255,255,255,.82);padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;}.mobile-nav button.active{background:rgba(255,255,255,.14);color:#fff;}.mobile-nav i{display:block;font-size:1rem;margin-bottom:2px;}
       .dash-main{padding:14px 14px 86px;}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
@@ -385,7 +386,7 @@
           <div id="feedbackNotice" class="notice"></div>
         </div>
       </section>
-      <section id="panel-messages" class="panel"><div class="card"><h2>Messages</h2><p class="muted">Private messages are linked to your reservations. Select a reservation below to view/send private messages with the administrator.</p></div><div id="messagesArea" style="margin-top:16px"></div></section>
+      <section id="panel-messages" class="panel"><div class="card"><button type="button" class="btn" data-messages-back style="margin-bottom:12px"><i class="fa-solid fa-arrow-left"></i> Back</button><h2>Messages</h2><p class="muted">Private messages with SORELLA Administration.</p></div><div id="messagesArea" style="margin-top:16px"></div></section>
       <section id="panel-reviews" class="panel"><div class="card"><h2>My Reviews</h2><p class="muted">Rate the company, a specific service, or a worker at any time. Reviews are saved as pending and published after moderation.</p></div><div id="reviewsArea" style="margin-top:16px"></div></section>
       <section id="panel-workers" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2>Explore Workers</h2><p class="muted" style="margin-bottom:0">Browse active SORELLA workers by specialization and rating. You can rate any worker at any time; completed reservations help us verify the feedback.</p></div></div></div><div id="workersList" class="grid grid-3" style="margin-top:16px"></div></section>
       <section id="panel-profile" class="panel"><div class="card"><h2>My Profile</h2><div id="profileArea"></div></div></section>
