@@ -53,7 +53,7 @@
         <ul class="sidebar-nav">
           <li><a href="#" data-section="dashboard" class="active"><span class="nav-icon">â—Ž</span> Dashboard</a></li>
           <li><a href="#reservations" data-section="reservations"><span class="nav-icon">â—«</span> Reservations</a></li>
-          <li><a href="#messages" data-section="messages"><span class="nav-icon">✉</span> Messages <span id="adminMsgBadge" class="logo-badge admin-msg-badge" style="display:none;margin-left:6px">0</span></a></li>
+          <li><a href="#messages" data-section="messages"><span class="nav-icon">✉</span> Free Chat <span id="adminMsgBadge" class="logo-badge admin-msg-badge" style="display:none;margin-left:6px">0</span></a></li>
           <li><a href="#customers" data-section="customers"><span class="nav-icon">â—Œ</span> Customers</a></li>
           <li><a href="#workers" data-section="workers"><span class="nav-icon">âš’</span> Workers</a></li>
           <li><a href="#services" data-section="services"><span class="nav-icon">âœ¦</span> Services</a></li>
@@ -197,11 +197,11 @@
 
           <section class="admin-section" data-section="messages">
             <section class="admin-card">
-              <div class="card-header"><div><div class="card-title">Messages Management</div><div class="card-subtitle">Real-time customer conversations (Firestore <code>conversations</code>). Reply as SORELLA administration, attach reference images, and manage conversation status.</div></div></div>
+              <div class="card-header"><div><div class="card-title">Free Chat</div><div class="card-subtitle">Private conversations with every registered customer. Green dots show customers currently active.</div></div></div>
               <div class="card-body">
                 <div class="admin-msg-shell">
                   <aside class="admin-msg-listpane">
-                    <div class="toolbar responsive-toolbar" style="padding:0 0 10px;border:0"><input id="adminMsgSearch" type="hidden" /></div>
+                    <div class="admin-chat-list-title"><strong>Customers</strong><span>New messages appear in bold</span></div><input id="adminMsgSearch" type="hidden" />
                     <div id="adminConvList" class="admin-conv-list"><div class="empty-state">Loading conversations…</div></div>
                   </aside>
                   <section class="admin-msg-threadpane">
