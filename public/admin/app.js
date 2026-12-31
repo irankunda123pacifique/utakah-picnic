@@ -252,7 +252,7 @@ if(r.uid&&r.bookingRef){ tasks.push(db().collection('users').doc(r.uid).collecti
       if(action){
         var pickId=action.getAttribute('data-res-id');
         if(pickId){ var picked=state.reservations.filter(function(x){return x._id===pickId;})[0]; if(picked){ state.selectedReservationId=pickId; state.selectedReservation=picked; } }
-        var map={confirm:'confirmed',accept:'confirmed',request_info:'awaiting_response',reschedule:'alternative_proposed',cancel:'cancelled',complete:'completed',reject:'rejected',under_review:'under_review',price_discussion:'price_discussion'};
+        var map={confirm:'confirmed',accept:'confirmed',request_info:'awaiting_response',reschedule:'alternative_proposed',cancel:'rejected',complete:'completed',reject:'rejected',under_review:'under_review',price_discussion:'price_discussion'};
         var st=map[action.getAttribute('data-status-action')];
         if(st){
           var defaultFb = st==='approved' ? 'Your reservation has been approved. We will share final details privately.' : st==='rejected' ? 'Your reservation could not be approved for the selected details. Please check messages for options.' : st==='cancelled' ? 'This reservation was cancelled by administration.' : '';
