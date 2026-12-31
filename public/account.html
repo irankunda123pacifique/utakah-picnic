@@ -72,7 +72,7 @@
     .pw-toggle:hover{background:#f3efe8;color:var(--dash-forest);}
     @media(max-width:640px){.dash-search{width:100%;min-width:0;}.dash-top-tools{width:100%;}}
     .panel{display:none;}.panel.active{display:block;animation:fade .2s ease;}
-    .free-chat-mode .dash-shell{grid-template-columns:minmax(0,1fr)!important}.free-chat-mode .dash-sidebar,.free-chat-mode .dash-top,.free-chat-mode #custNotifBanner,.free-chat-mode .site-social-footer{display:none!important}.free-chat-mode .dash-main{max-width:none;width:100%;padding:0!important}.free-chat-mode #panel-messages{min-height:100vh}.free-chat-mode #messagesArea{margin:0!important}
+    .free-chat-mode .dash-shell{grid-template-columns:minmax(0,1fr)!important}.free-chat-mode .dash-sidebar,.free-chat-mode .dash-top,.free-chat-mode #custNotifBanner,.free-chat-mode .site-social-footer{display:none!important}.free-chat-mode .dash-main{max-width:none;width:100%;padding:0!important}.free-chat-mode #panel-messages{height:100dvh;min-height:100dvh;overflow:hidden}.free-chat-mode #messagesArea{margin:0!important;height:100%;}.free-chat-mode #panel-messages .msg-shell{display:block;height:100dvh;min-height:0;margin:0}.free-chat-mode #panel-messages .msg-main{height:100%;min-height:0;display:flex;flex-direction:column;border:0;border-radius:0;box-shadow:none}.free-chat-mode #panel-messages .msg-head{flex:0 0 auto}.free-chat-mode #panel-messages .msg-thread{height:auto;flex:1 1 auto;min-height:0}.free-chat-mode #panel-messages .msg-compose{flex:0 0 auto}.free-chat-mode #panel-messages #msgNotice{flex:0 0 auto}.free-chat-mode #panel-messages #msgAttachUrlRow,.free-chat-mode #panel-messages #msgAttachPreview,.free-chat-mode #panel-messages #msgReplyPreview{flex:0 0 auto}
     @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
     .grid{display:grid;gap:16px;}
     .grid-2{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -468,7 +468,7 @@
     function bookingCountdownText(b){ if(!b || ['approved','confirmed'].indexOf(b.status||'')===-1) return ''; var t=String(b.eventTime||'09:00').slice(0,5); var d=b.eventDate?new Date(String(b.eventDate).slice(0,10)+'T'+t+':00'):null; if(!d||isNaN(d)) return 'Approved — event date/time pending'; var ms=d.getTime()-Date.now(); if(ms<=0) return 'Event time reached'; var s=Math.floor(ms/1000), days=Math.floor(s/86400), hrs=Math.floor((s%86400)/3600), mins=Math.floor((s%3600)/60), secs=s%60; return 'Time remaining: '+days+'d '+hrs+'h '+mins+'m '+secs+'s'; }
     function renderBookingCountdowns(){ var nodes=document.querySelectorAll('[data-booking-countdown]'); for(var i=0;i<nodes.length;i++){ var id=nodes[i].getAttribute('data-booking-countdown'); var b=(state.bookings||[]).filter(function(x){ return String(x.reservationId||x.id)===id || String(x.id)===id; })[0]; var txt=bookingCountdownText(b); nodes[i].textContent=txt; nodes[i].style.display=txt?'block':'none'; } }
     function startBookingCountdownTicker(){ clearInterval(state.countdownTimer); renderBookingCountdowns(); state.countdownTimer=setInterval(renderBookingCountdowns,1000); }
-    var state={user:null,profile:null,services:[],gallery:[],announcements:[],reviews:[],workerReviews:[],workers:[],bookings:[],bookingStatus:{},bookingFilter:'all',notifs:[],active:'home',carouselTimer:null,countdownTimer:null,conversation:null,messages:[],msgUnsub:null,messageReplyTarget:null};
+    var state={user:null,profile:null,services:[],gallery:[],announcements:[],reviews:[],workerReviews:[],workers:[],bookings:[],bookingStatus:{},bookingFilter:'all',notifs:[],active:'home',carouselTimer:null,countdownTimer:null,conversation:null,messages:[],msgUnsub:null,messageReplyTarget:null,presenceTimer:null,presenceBound:false};
     function el(id){return document.getElementById(id);} function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
     var WEBP_BASES={'chatgpt':1,'gallery1':1,'gallery2':1,'hero':1,'main-hero-image':1,'mainimage':1,
       'SaveClip.App_650039724_17938809207174885_1033418786220352694_n':1,
@@ -768,6 +768,9 @@
       }
     }
 
+    function touchCustomerPresence(){if(!state.user||document.visibilityState==='hidden')return;db().collection('users').doc(state.user.uid).update({lastActiveAt:FV().serverTimestamp()}).catch(function(e){console.warn('presence update',e);});}
+    function startCustomerPresence(){if(state.presenceTimer)clearInterval(state.presenceTimer);touchCustomerPresence();state.presenceTimer=setInterval(touchCustomerPresence,45000);if(!state.presenceBound){state.presenceBound=true;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')touchCustomerPresence();});window.addEventListener('focus',touchCustomerPresence);}}
+    function stopCustomerPresence(){if(state.presenceTimer){clearInterval(state.presenceTimer);state.presenceTimer=null;}}
     var PUBLIC_CACHE_KEY='SORELLA_public_content_v1', PUBLIC_CACHE_TTL=10*60*1000, PUBLIC_CACHE_FRESH=2*60*1000;
     function readPublicCache(maxAge){ try{ var c=JSON.parse(localStorage.getItem(PUBLIC_CACHE_KEY)||'null'); if(c&&c.ts&&(!maxAge||Date.now()-c.ts<maxAge)) return c; }catch(_){} return null; }
     function applyPublicCache(c){ if(!c) return; ['services','gallery','announcements','reviews','workers'].forEach(function(k){ if(Array.isArray(c[k])) state[k]=c[k]; }); }
@@ -1293,7 +1296,7 @@
       if(publicCache){ try{ applyPublicCache(publicCache); renderContent(); }catch(_){} }
       hideAuthSplash(250);
       ensureProfile(user,extra).then(function(p){
-        state.profile=p; updateWelcomeText();
+        state.profile=p; updateWelcomeText(); startCustomerPresence();
         try{ renderProfile(); }catch(_){}
       }).catch(function(e){ console.warn('profile hydrate',e); });
       loadPublicContent().then(function(){ try{ renderContent(); }catch(_){} }).catch(function(e){ console.warn('content load',e); try{ renderContent(); }catch(_){} });
@@ -1303,7 +1306,7 @@
     }
     auth().onAuthStateChanged(function(user){
       if(!user){
-        state.user=null; state.profile=null; state.bootUid=null; state.pendingSignup=null; state.notifs=[]; state.bookingStatus={};
+        stopCustomerPresence(); state.user=null; state.profile=null; state.bootUid=null; state.pendingSignup=null; state.notifs=[]; state.bookingStatus={};
         closeNotifPanel();
         var nb=el('custNotifBanner'); if(nb){ nb.hidden=true; nb.innerHTML=''; }
         hideTopSearch(); stopBookingsListener(); clearInterval(state.carouselTimer);
