@@ -9,7 +9,7 @@
   var auth = function () { return window.auth; };
   var FV = function () { return firebase.firestore.FieldValue; };
   var TS = function () { return firebase.firestore.Timestamp; };
-  var state = { user:null, profile:null, role:null, reservations:[], users:[], workers:[], services:[], reviews:[], logs:[], gallery:[], settings:{}, selectedReservationId:null, selectedReservation:null, activeSection:'dashboard', resFilter:'all', countdownTimer:null, conversations:[], chatCustomers:[], chatUsersUnsub:null, selectedConversationId:null, selectedConversation:null, msgUnsub:null, convUnsub:null, usersLoaded:false, logsLoaded:false, galleryLoaded:false };
+  var state = { user:null, profile:null, role:null, reservations:[], users:[], workers:[], services:[], reviews:[], logs:[], gallery:[], settings:{}, selectedReservationId:null, selectedReservation:null, activeSection:'dashboard', resFilter:'all', countdownTimer:null, conversations:[], chatCustomers:[], chatUsersUnsub:null, presenceRefreshTimer:null, selectedConversationId:null, selectedConversation:null, msgUnsub:null, convUnsub:null, usersLoaded:false, logsLoaded:false, galleryLoaded:false };
 
   var el = function (id) { return document.getElementById(id); };
   var esc = function (s) { var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; };
@@ -284,7 +284,7 @@ if(e.target.id==='saveSettingsBtn'){ saveSettings(); return; }
       if(e.target.id==='adminMsgStatusBtn'){ saveAdminConversationStatus(); return; }
     });
  }
-  auth().onAuthStateChanged(function(user){ if(!user){ stopReservationsListener(); stopAuxListeners(); state.user=null; state.profile=null; state.role=null; setView(false); return; } loadProfile(user.uid).then(function(profile){ if(!profile||['admin','super_admin'].indexOf(profile.role)===-1){ toast('Access denied: admin/super_admin role required in users/{uid}.','error',6000); return auth().signOut().then(function(){ setView(false); setLoginError('Access denied. Firestore users/'+user.uid+' must have role "admin" or "super_admin".'); }); } state.user=user; state.profile=profile; state.role=profile.role; updateUserMeta(); setView(true); switchSection('dashboard'); startCountdownTicker(); return loadAll(); }).catch(function(e){ console.error(e); setLoginError(fbError(e)); setView(false); }); });
+  auth().onAuthStateChanged(function(user){ if(!user){ stopReservationsListener(); stopAuxListeners(); if(state.msgUnsub){try{state.msgUnsub();}catch(_){}state.msgUnsub=null;} if(state.convUnsub){try{state.convUnsub();}catch(_){}state.convUnsub=null;} if(state.chatUsersUnsub){try{state.chatUsersUnsub();}catch(_){}state.chatUsersUnsub=null;} state.user=null; state.profile=null; state.role=null; setView(false); return; } loadProfile(user.uid).then(function(profile){ if(!profile||['admin','super_admin'].indexOf(profile.role)===-1){ toast('Access denied: admin/super_admin role required in users/{uid}.','error',6000); return auth().signOut().then(function(){ setView(false); setLoginError('Access denied. Firestore users/'+user.uid+' must have role "admin" or "super_admin".'); }); } state.user=user; state.profile=profile; state.role=profile.role; updateUserMeta(); setView(true); switchSection('dashboard'); startCountdownTicker(); return loadAll(); }).catch(function(e){ console.error(e); setLoginError(fbError(e)); setView(false); }); });
 
   // ---- Messaging (conversations/messages) ----
   function convLastAt(c){ var v=c.lastMessageAt; return v&&v.toDate?v.toDate():(v&&v.seconds?new Date(v.seconds*1000):new Date(v||0)); }
@@ -307,6 +307,7 @@ if(e.target.id==='saveSettingsBtn'){ saveSettings(); return; }
   }
   function loadConversations(){
     if(!state.profile) return;
+    if(!state.presenceRefreshTimer)state.presenceRefreshTimer=setInterval(renderConversations,30000);
     if(!state.chatUsersUnsub){
       state.chatUsersUnsub=db().collection('users').where('role','==','customer').limit(300).onSnapshot(function(snap){
         state.chatCustomers=snap.docs.map(function(d){return Object.assign({_id:d.id},d.data());});
