@@ -7,7 +7,7 @@
  *  - Everything else: Network-first
  */
 
-const CACHE_NAME = 'sorella-v1-fast-reload-008';
+const CACHE_NAME = 'sorella-v1-fast-reload-009';
 const OFFLINE_URL = '/offline.html';
 
 // Assets to pre-cache on install. Every entry must exist — cache.addAll() is
