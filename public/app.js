@@ -380,54 +380,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Customer service selection and WhatsApp reservation request
-  const SORELLA_MANAGER_WHATSAPP = '250787565758';
-  const selectedReservationServices = new Map();
-  let reservationPanel = document.getElementById('sorellaReservationPanel');
-  if (!reservationPanel && servicesGrid) {
-    reservationPanel = document.createElement('section');
-    reservationPanel.id = 'sorellaReservationPanel';
-    reservationPanel.className = 'sorella-reservation-panel';
-    reservationPanel.setAttribute('aria-label', 'Your selected services');
-    reservationPanel.innerHTML = `
-      <div class="sorella-reservation-head">
-        <span class="sorella-reservation-eyebrow">YOUR EXPERIENCE</span>
-        <h3>Plan your Sorella moment</h3>
-        <p>Select the experiences you love. We’ll send your choices and their photo links directly to our manager on WhatsApp.</p>
-      </div>
-      <div class="sorella-selected-services" id="sorellaSelectedServices"><p class="sorella-empty-selection">No services selected yet. Choose a service above to begin.</p></div>
-      <form id="sorellaReservationForm" class="sorella-reservation-form">
-        <label>Your name<input name="customerName" type="text" autocomplete="name" placeholder="Enter your name" required maxlength="80"></label>
-        <label>Preferred date<input name="preferredDate" type="date" required></label>
-        <label>Tell us about your occasion<textarea name="customerMessage" rows="3" maxlength="700" placeholder="E.g. a romantic proposal for two, preferred location, or any special requests"></textarea></label>
-        <button type="submit" class="sorella-send-request"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Send selection to manager</button>
-        <small>Your WhatsApp app will open with your request ready to send. Your reservation is not confirmed until the manager replies.</small>
-        <p class="sorella-reservation-feedback" id="sorellaReservationFeedback" aria-live="polite"></p>
-      </form>`;
-    servicesGrid.insertAdjacentElement('afterend', reservationPanel);
-  }
-
-  function updateSorellaReservationPanel() {
-    if (!reservationPanel) return;
-    const list = reservationPanel.querySelector('#sorellaSelectedServices');
-    const count = selectedReservationServices.size;
-    if (!count) {
-      list.innerHTML = '<p class="sorella-empty-selection">No services selected yet. Choose a service above to begin.</p>';
-    } else {
-      list.innerHTML = Array.from(selectedReservationServices.values()).map((item, index) =>
-        '<div class="sorella-selected-item"><img src="' + String(item.image).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt=""><span><strong>' + String(item.title).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</strong><small>Selected experience</small></span><button type="button" data-remove-service="' + encodeURIComponent(item.title) + '" aria-label="Remove ' + String(item.title).replace(/"/g,'&quot;') + '">Remove</button></div>'
-      ).join('');
-    }
-    reservationPanel.querySelectorAll('[data-remove-service]').forEach(button => {
-      button.addEventListener('click', function() {
-        selectedReservationServices.delete(decodeURIComponent(this.getAttribute('data-remove-service')));
-        renderServices();
-        updateSorellaReservationPanel();
-      });
-    });
-    reservationPanel.classList.toggle('has-selection', count > 0);
-  }
-
   let serviceSearchQuery = '';
   function filteredServices() {
     var q = String(serviceSearchQuery || '').toLowerCase().trim();
@@ -485,20 +437,10 @@ document.addEventListener('DOMContentLoaded', () => {
       card.querySelector('.service-desc').textContent = desc;
       var sLink = card.querySelector('.service-link');
       if (sLink) {
-        const chosenImage = img;
-        const isSelected = selectedReservationServices.has(title);
-        sLink.href = '#sorellaReservationPanel';
-        sLink.innerHTML = isSelected ? 'Selected <i class="fa-solid fa-check" aria-hidden="true"></i>' : 'Select this experience <i class="fa-solid fa-plus" aria-hidden="true"></i>';
-        sLink.classList.toggle('is-selected', isSelected);
-        sLink.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-        sLink.addEventListener('click', function(event) {
-          event.preventDefault();
-          if (selectedReservationServices.has(title)) selectedReservationServices.delete(title);
-          else selectedReservationServices.set(title, { title: title, image: chosenImage });
-          renderServices();
-          updateSorellaReservationPanel();
-          if (selectedReservationServices.size && reservationPanel) reservationPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
+        sLink.href = '/account.html?openReserve=1&service=' + encodeURIComponent(title);
+        sLink.innerHTML = 'Reserve this experience <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+        sLink.classList.remove('is-selected');
+        sLink.removeAttribute('aria-pressed');
       }
       servicesGrid.appendChild(card);
     });
@@ -579,45 +521,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (svc) { servicesDataset = svc.map(s => ({...s, title: s.name || s.title, image: s.imageUrl || s.image, icon: s.icon || 'fa-star'})); renderServices(); }
     if (gal) { galleryDataset = gal; renderGallery(); }
   }).catch(() => {});
-
-  // Send the selected service names and their image links to the Sorella manager.
-  const sorellaReservationForm = document.getElementById('sorellaReservationForm');
-  if (sorellaReservationForm) {
-    sorellaReservationForm.addEventListener('submit', function(event) {
-      event.preventDefault();
-      const feedback = document.getElementById('sorellaReservationFeedback');
-      if (!selectedReservationServices.size) {
-        if (feedback) feedback.textContent = 'Please select at least one service above.';
-        return;
-      }
-      const formData = new FormData(sorellaReservationForm);
-      const customerName = String(formData.get('customerName') || '').trim();
-      const preferredDate = String(formData.get('preferredDate') || '').trim();
-      const customerMessage = String(formData.get('customerMessage') || '').trim();
-      if (!customerName || !preferredDate) return;
-      const chosen = Array.from(selectedReservationServices.values());
-      const lines = [
-        'Hello Sorella Picnics Manager,',
-        '',
-        'I would like to request a reservation.',
-        'Name: ' + customerName,
-        'Preferred date: ' + preferredDate,
-        '',
-        'Selected services:'
-      ];
-      chosen.forEach(function(item, index) {
-        lines.push((index + 1) + '. ' + item.title);
-        lines.push('Photo: ' + item.image);
-      });
-      if (customerMessage) lines.push('', 'Occasion / special requests: ' + customerMessage);
-      lines.push('', 'Please let me know availability and the next steps. Thank you.');
-      lines.push('', 'This is a reservation request, not a confirmed booking.');
-      const whatsappUrl = 'https://wa.me/' + SORELLA_MANAGER_WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-      if (feedback) feedback.textContent = 'WhatsApp opened with your reservation request. Review it and tap Send to contact the manager.';
-    });
-  }
-  updateSorellaReservationPanel();
 
   // Lightbox functionality
   const lightboxModal = document.getElementById('lightboxModal');
