@@ -317,11 +317,12 @@ service cloud.firestore {
           && request.auth.uid == userId
           && request.resource.data.role == 'customer'
           && request.resource.data.keys().hasOnly([
-               'role', 'fullName', 'phone', 'email', 'username', 'usernameChangedAt', 'createdAt', 'updatedAt', 'profilePicture'
+               'role', 'fullName', 'phone', 'email', 'username', 'usernameChangedAt', 'createdAt', 'updatedAt', 'profilePicture', 'lastActiveAt'
              ])
           && request.resource.data.fullName is string
           && request.resource.data.fullName.size() >= 2
           && request.resource.data.fullName.size() <= 120
+          && (!('lastActiveAt' in request.resource.data) || request.resource.data.lastActiveAt is timestamp)
           && (!('email' in request.resource.data) || request.resource.data.email.lower() == request.auth.token.email.lower())
           && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.matches('^[a-z0-9._-]{3,30}$')))
         );
@@ -332,7 +333,7 @@ service cloud.firestore {
       allow update: if isSuperAdmin()
         || (request.auth.uid == userId
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','phone','username','usernameChangedAt','updatedAt','photoURL','profilePicture'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','phone','username','usernameChangedAt','updatedAt','photoURL','profilePicture','lastActiveAt'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username']) || (
                  request.resource.data.username is string
                  && request.resource.data.username.matches('^[a-z0-9._-]{3,30}$')
@@ -388,8 +389,9 @@ service cloud.firestore {
       allow get: if isAdmin() || convOwner() || convOwnerId();
       allow list: if isAdmin();
       allow create: if signedIn()
-        && conversationId == request.auth.uid
-        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.customerId is string
+        && conversationId == request.resource.data.customerId
+        && (isAdmin() || conversationId == request.auth.uid)
         && request.resource.data.keys().hasOnly(['customerId','customerName','customerEmail','reservationId','bookingRef','lastMessage','lastMessageAt','unreadByAdmin','unreadByCustomer','status','createdAt','updatedAt'])
         && request.resource.data.status in ['open','resolved','archived'];
       allow update: if isAdmin() || (
