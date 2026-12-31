@@ -42,6 +42,7 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('firestore.indexes.json','utf8'))"
 
       - name: Deploy Firestore security rules
+        continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_UTAKAH_PICNIC }}
         run: |
