@@ -12,6 +12,7 @@ on:
       - 'public/admin/**'
       - 'public/reservation.html'
       - 'public/sw.js'
+      - 'firestore.rules'
 
 permissions:
   contents: read
@@ -38,6 +39,16 @@ jobs:
         run: |
           node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('firestore.indexes.json','utf8'))"
+
+      - name: Deploy Firestore security rules
+        if: contains(github.event.head_commit.modified, 'firestore.rules') || github.event_name == 'workflow_dispatch'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_UTAKAH_PICNIC }}
+        run: |
+          npm install --global firebase-tools
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-key.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
+          firebase deploy --only firestore:rules --project utakah-picnic --non-interactive
 
       - name: Deploy Hosting to the live channel
         uses: FirebaseExtended/action-hosting-deploy@v0
