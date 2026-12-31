@@ -2505,3 +2505,32 @@ textarea.form-control {
 /* Reservation overview cards displayed in pairs (two columns). */
 .admin-content .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
 @media(max-width:420px){.admin-content .stats-grid{gap:10px}.admin-content .stat-card{padding:14px 12px}.admin-content .stat-card .stat-value{font-size:26px}}
+
+
+/* Free Chat workspace */
+.admin-msg-shell{height:calc(100dvh - 205px);min-height:560px;grid-template-columns:310px minmax(0,1fr);gap:12px}
+.admin-msg-listpane{display:flex;flex-direction:column;min-height:0;padding:12px}
+.admin-chat-list-title{display:flex;flex-direction:column;gap:3px;padding:4px 4px 12px;border-bottom:1px solid #edf1ee;margin-bottom:10px}
+.admin-chat-list-title strong{font-size:16px;color:#17372b}
+.admin-chat-list-title span{font-size:11px;color:#77857e}
+.admin-conv-list{max-height:none;flex:1;min-height:0;overflow:auto}
+.admin-conv{border-radius:10px}
+.admin-conv-top strong.admin-chat-unread,.admin-conv-sub.admin-chat-unread{font-weight:800;color:#17372b}
+.admin-conv-sub{max-width:100%}
+.admin-presence{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#748078;margin-top:5px}
+.admin-presence-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#9aa39e;box-shadow:0 0 0 2px #edf0ed}
+.admin-presence-dot.online{background:#19a45b;box-shadow:0 0 0 2px #e0f4e8}
+.admin-msg-threadpane{display:flex;flex-direction:column;min-height:0}
+.admin-msg-head{flex:0 0 auto}
+.admin-msg-thread{height:auto;flex:1 1 auto;min-height:0;overflow:auto}
+.admin-msg-compose{flex:0 0 auto}
+.admin-msg-shell:not(.chat-open) .admin-msg-compose{display:none}
+.admin-msg-back{margin-right:10px;flex:0 0 auto}
+.admin-msg-head-inner{display:flex;align-items:center;gap:10px}
+@media(max-width:900px){
+ .admin-msg-shell{height:calc(100dvh - 185px);min-height:520px;grid-template-columns:minmax(0,1fr)}
+ .admin-msg-shell .admin-msg-threadpane{display:none}
+ .admin-msg-shell.chat-open .admin-msg-listpane{display:none}
+ .admin-msg-shell.chat-open .admin-msg-threadpane{display:flex}
+ .admin-conv-list{max-height:none}
+}
