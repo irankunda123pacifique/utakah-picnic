@@ -330,7 +330,7 @@
         <a href="#" data-open-reservation-modal style="background:rgba(163,124,76,.22);color:#fff"><i class="fa-solid fa-calendar-plus"></i> Request Reservation</a>
         <a href="#gallery" data-panel="gallery"><i class="fa-solid fa-images"></i> Gallery</a>
         <a href="#reservations" data-panel="reservations"><i class="fa-solid fa-calendar-check"></i> My Reservations</a>
-        <a href="#messages" data-panel="messages"><i class="fa-solid fa-envelope"></i> Messages</a>
+        <a href="#messages" data-panel="messages"><i class="fa-solid fa-comments"></i> Free Chat</a>
         <a href="#reviews" data-panel="reviews"><i class="fa-solid fa-star"></i> My Reviews</a>
         <a href="#workers" data-panel="workers"><i class="fa-solid fa-user-tie"></i> Workers</a>
         <a href="#profile" data-panel="profile"><i class="fa-solid fa-user"></i> My Profile</a>
@@ -386,7 +386,7 @@
           <div id="feedbackNotice" class="notice"></div>
         </div>
       </section>
-      <section id="panel-messages" class="panel"><div class="card"><button type="button" class="btn" data-messages-back style="margin-bottom:12px"><i class="fa-solid fa-arrow-left"></i> Back</button><h2>Messages</h2><p class="muted">Private messages with SORELLA Administration.</p></div><div id="messagesArea" style="margin-top:16px"></div></section>
+      <section id="panel-messages" class="panel"><div id="messagesArea"></div></section>
       <section id="panel-reviews" class="panel"><div class="card"><h2>My Reviews</h2><p class="muted">Rate the company, a specific service, or a worker at any time. Reviews are saved as pending and published after moderation.</p></div><div id="reviewsArea" style="margin-top:16px"></div></section>
       <section id="panel-workers" class="panel"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2>Explore Workers</h2><p class="muted" style="margin-bottom:0">Browse active SORELLA workers by specialization and rating. You can rate any worker at any time; completed reservations help us verify the feedback.</p></div></div></div><div id="workersList" class="grid grid-3" style="margin-top:16px"></div></section>
       <section id="panel-profile" class="panel"><div class="card"><h2>My Profile</h2><div id="profileArea"></div></div></section>
@@ -436,7 +436,7 @@
     <a href="#" data-open-reservation-modal style="all:unset;flex:1;min-width:64px;text-align:center;color:#fff;padding:8px 4px;border-radius:12px;font-size:.72rem;cursor:pointer;background:rgba(163,124,76,.35)"><i class="fa-solid fa-calendar-plus" style="display:block;font-size:1rem;margin-bottom:2px"></i>Reserve</a>
     <button data-panel="gallery"><i class="fa-solid fa-images"></i>Gallery</button>
     <button data-panel="reservations"><i class="fa-solid fa-calendar-check"></i>Bookings</button>
-    <button data-panel="messages"><i class="fa-solid fa-envelope"></i>Messages</button>
+    <button data-panel="messages"><i class="fa-solid fa-comments"></i>Free Chat</button>
     <button data-panel="reviews"><i class="fa-solid fa-star"></i>Reviews</button>
     <button data-panel="workers"><i class="fa-solid fa-user-tie"></i>Workers</button>
     <button data-panel="profile"><i class="fa-solid fa-user"></i>Profile</button>
@@ -739,7 +739,7 @@
       }); }
     }
     bindAuthUi();
-    function showPanel(name){state.active=(name==='services'?'home':(name||'home'));document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+state.active);});document.querySelectorAll('[data-panel]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-panel')===state.active);});var mn=el('mobileNav');if(mn)mn.style.display=state.active==='messages'?'none':''; if(location.hash!=='#'+state.active) try{history.replaceState(null,'','#'+state.active);}catch(_){} if(state.active==='messages') loadMessages(); }
+    function showPanel(name){state.active=(name==='services'?'home':(name||'home'));document.body.classList.toggle('free-chat-mode',state.active==='messages');document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+state.active);});document.querySelectorAll('[data-panel]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-panel')===state.active);});var mn=el('mobileNav');if(mn)mn.style.display=state.active==='messages'?'none':''; if(location.hash!=='#'+state.active) try{history.replaceState(null,'','#'+state.active);}catch(_){} if(state.active==='messages') loadMessages(); }
     document.body.addEventListener('click',function(e){var a=e.target.closest('[data-panel]'); if(a){e.preventDefault(); showPanel(a.getAttribute('data-panel'));}});
 
     async function ensureProfile(user, extra){
@@ -1048,14 +1048,14 @@
     function renderMessages(){
       var area=el('messagesArea'); if(!area) return;
       var c=state.conversation||{};
-      area.innerHTML='<div class="msg-shell"><div class="msg-main"><div class="msg-head"><div style="display:flex;gap:10px;align-items:center"><button class="btn" type="button" data-messages-back aria-label="Back to dashboard" title="Back"><i class="fa-solid fa-arrow-left"></i></button><span class="msg-avatar lg">U</span><div><strong>SORELLA Administration</strong><div class="muted" style="font-size:.84rem">Private reservation & event support</div></div></div><button class="btn" type="button" id="msgRefreshBtn" aria-label="Refresh messages"><i class="fa-solid fa-rotate"></i></button></div><div class="muted" style="padding:8px 12px;background:#fff;font-size:.82rem">Linked reservation: '+esc(c.bookingRef|| (state.bookings[0]&&state.bookings[0].bookingRef) || '—')+'</div><div class="msg-thread" id="msgThread"><p class="muted">Loading conversation...</p></div><div id="msgReplyPreview" class="msg-attach-preview" style="display:none"></div><div id="msgAttachPreview" class="msg-attach-preview" style="display:none"></div><form id="msgForm" class="msg-compose"><label class="btn" style="cursor:pointer" title="Attach event reference picture"><i class="fa-solid fa-paperclip"></i><input id="msgFile" type="file" accept="image/*" style="display:none"></label><input id="msgInput" placeholder="Write a message to administration..." maxlength="4000" autocomplete="off" /><button class="btn primary" id="msgSendBtn" type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button></form><div id="msgAttachUrlRow" style="display:none;padding:0 12px 10px;background:#fff"><input id="msgAttachUrl" placeholder="Optional: paste image URL if upload is unavailable" style="width:100%;padding:10px 12px;border:1px solid rgba(30,58,47,.14);border-radius:10px;font:inherit" /></div><div style="padding:0 12px 10px;background:#fff"><button type="button" class="btn" id="msgAttachUrlToggle" style="font-size:.82rem;padding:6px 10px">Use image URL instead</button></div><div id="msgNotice" class="notice" style="margin:0 12px 10px"></div></div></div>';
+      area.innerHTML='<div class="msg-shell"><div class="msg-main"><div class="msg-head"><div style="display:flex;gap:10px;align-items:center"><button class="btn" type="button" data-messages-back aria-label="Back to dashboard" title="Back"><i class="fa-solid fa-arrow-left"></i></button><span class="msg-avatar lg">U</span><div><strong>SORELLA Administration</strong><div class="muted" style="font-size:.84rem">Free private chat — no reservation required</div></div></div><button class="btn" type="button" id="msgRefreshBtn" aria-label="Refresh messages"><i class="fa-solid fa-rotate"></i></button></div><div class="msg-thread" id="msgThread"><p class="muted">Loading conversation...</p></div><div id="msgReplyPreview" class="msg-attach-preview" style="display:none"></div><div id="msgAttachPreview" class="msg-attach-preview" style="display:none"></div><form id="msgForm" class="msg-compose"><label class="btn" style="cursor:pointer" title="Attach event reference picture"><i class="fa-solid fa-paperclip"></i><input id="msgFile" type="file" accept="image/*" style="display:none"></label><input id="msgInput" placeholder="Write your message to the SORELLA team..." maxlength="4000" autocomplete="off" /><button class="btn primary" id="msgSendBtn" type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button></form><div id="msgAttachUrlRow" style="display:none;padding:0 12px 10px;background:#fff"><input id="msgAttachUrl" placeholder="Optional: paste image URL if upload is unavailable" style="width:100%;padding:10px 12px;border:1px solid rgba(30,58,47,.14);border-radius:10px;font:inherit" /></div><div style="padding:0 12px 10px;background:#fff"><button type="button" class="btn" id="msgAttachUrlToggle" style="font-size:.82rem;padding:6px 10px">Use image URL instead</button></div><div id="msgNotice" class="notice" style="margin:0 12px 10px"></div></div></div>';
       bindMessageUi();
       renderThread();
     }
     function renderThread(){
       var t=el('msgThread'); if(!t) return;
       var msgs=state.messages||[];
-      if(!msgs.length){ t.innerHTML='<div class="msg-empty"><i class="fa-solid fa-comments" style="font-size:1.6rem;color:var(--dash-gold)"></i><p class="muted">No messages yet. Ask about reservations, event arrangements, customization, or send a reference picture.</p></div>'; return; }
+      if(!msgs.length){ t.innerHTML='<div class="msg-empty"><i class="fa-solid fa-comments" style="font-size:1.6rem;color:var(--dash-gold)"></i><p class="muted">No messages yet. Start a free private conversation with the SORELLA team.</p></div>'; return; }
       t.innerHTML=msgs.map(function(m){
         var mine=m.senderRole==='customer', uid=state.user&&state.user.uid;
         var att=m.attachmentUrl?'<div class="msg-attach"><a href="'+esc(m.attachmentUrl)+'" target="_blank" rel="noopener"><img src="'+esc(m.attachmentUrl)+'" alt="Attachment" loading="lazy"></a></div>':'';
