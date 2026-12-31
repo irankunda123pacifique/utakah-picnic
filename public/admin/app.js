@@ -9,7 +9,7 @@
   var auth = function () { return window.auth; };
   var FV = function () { return firebase.firestore.FieldValue; };
   var TS = function () { return firebase.firestore.Timestamp; };
-  var state = { user:null, profile:null, role:null, reservations:[], users:[], workers:[], services:[], reviews:[], logs:[], gallery:[], settings:{}, selectedReservationId:null, selectedReservation:null, activeSection:'dashboard', resFilter:'all', countdownTimer:null, conversations:[], selectedConversationId:null, selectedConversation:null, msgUnsub:null, convUnsub:null, usersLoaded:false, logsLoaded:false, galleryLoaded:false };
+  var state = { user:null, profile:null, role:null, reservations:[], users:[], workers:[], services:[], reviews:[], logs:[], gallery:[], settings:{}, selectedReservationId:null, selectedReservation:null, activeSection:'dashboard', resFilter:'all', countdownTimer:null, conversations:[], chatCustomers:[], chatUsersUnsub:null, selectedConversationId:null, selectedConversation:null, msgUnsub:null, convUnsub:null, usersLoaded:false, logsLoaded:false, galleryLoaded:false };
 
   var el = function (id) { return document.getElementById(id); };
   var esc = function (s) { var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; };
@@ -221,7 +221,7 @@ if(r.uid&&r.bookingRef){ tasks.push(db().collection('users').doc(r.uid).collecti
     batch.commit().then(function(){ toast(items.length+' sample '+col+' saved.','success'); return kind==='workers'?loadWorkers():loadServices(); }).catch(function(e){ toast(fbError(e),'error',6000); }).finally(function(){ if(btn) setBusy(btn,false); });
   }
   function saveSettings(){ var data={businessName:el('setBusinessName')&&el('setBusinessName').value.trim()||'',whatsapp:el('setWhatsapp')&&el('setWhatsapp').value.trim()||'',email:el('setEmail')&&el('setEmail').value.trim()||'',serviceArea:el('setServiceArea')&&el('setServiceArea').value.trim()||'',notice:el('setNotice')&&el('setNotice').value.trim()||'',updatedAt:FV().serverTimestamp(),updatedBy:(state.profile&&state.profile.email)||(state.user&&state.user.email)||'admin'}; db().collection('settings').doc('general').set(data,{merge:true}).then(function(){ state.settings.general=Object.assign({_id:'general'},(state.settings.general||{}),data); toast('Settings saved.','success'); renderSettings(); }).catch(function(e){ toast(fbError(e),'error',6000); }); }
-  function switchSection(name){ state.activeSection=name||'dashboard'; var secs=document.querySelectorAll('.admin-section'); for(var i=0;i<secs.length;i++) secs[i].classList.toggle('active', secs[i].getAttribute('data-section')===state.activeSection); var links=document.querySelectorAll('.sidebar-nav a[data-section], .admin-nav-links a[data-section]'); for(var j=0;j<links.length;j++) links[j].classList.toggle('active', links[j].getAttribute('data-section')===state.activeSection); var pt=el('pageTitleText'); if(pt) pt.textContent=({dashboard:'Dashboard Overview',reservations:'Reservations',messages:'Messages',customers:'Customers',workers:'Workers',services:'Services',reviews:'Reviews',gallery:'Gallery',logs:'Communication Logs',settings:'Settings'})[state.activeSection]||'Dashboard'; if(state.activeSection==='messages'){ loadConversations(); } if(state.activeSection==='customers' && !state.usersLoaded){ loadUsers(); } if(state.activeSection==='logs' && !state.logsLoaded){ loadLogs(); } if(state.activeSection==='gallery' && !state.galleryLoaded){ loadGallery(); } }
+  function switchSection(name){ state.activeSection=name||'dashboard'; var secs=document.querySelectorAll('.admin-section'); for(var i=0;i<secs.length;i++) secs[i].classList.toggle('active', secs[i].getAttribute('data-section')===state.activeSection); var links=document.querySelectorAll('.sidebar-nav a[data-section], .admin-nav-links a[data-section]'); for(var j=0;j<links.length;j++) links[j].classList.toggle('active', links[j].getAttribute('data-section')===state.activeSection); var pt=el('pageTitleText'); if(pt) pt.textContent=({dashboard:'Dashboard Overview',reservations:'Reservations',messages:'Free Chat',customers:'Customers',workers:'Workers',services:'Services',reviews:'Reviews',gallery:'Gallery',logs:'Communication Logs',settings:'Settings'})[state.activeSection]||'Dashboard'; if(state.activeSection==='messages'){ loadConversations(); } if(state.activeSection==='customers' && !state.usersLoaded){ loadUsers(); } if(state.activeSection==='logs' && !state.logsLoaded){ loadLogs(); } if(state.activeSection==='gallery' && !state.galleryLoaded){ loadGallery(); } }
 
   function updateUserMeta(){ var label=(state.profile&&(state.profile.fullName||state.profile.email))||(state.user&&state.user.email)||'Admin'; var initial=String(label).charAt(0).toUpperCase(); ['sidebarUserName','headerUserLabel'].forEach(function(id){var n=el(id); if(n) n.textContent=String(label).split('@')[0];}); ['sidebarUserInitial','headerUserInitial'].forEach(function(id){var n=el(id); if(n) n.textContent=initial;});   var r=el('sidebarUserRole'); if(r) r.textContent=state.role||'role';
   document.querySelectorAll('.admin-meta-name').forEach(function(n){ n.textContent=String(label).split('@')[0]; });
@@ -242,8 +242,10 @@ if(r.uid&&r.bookingRef){ tasks.push(db().collection('users').doc(r.uid).collecti
       if(seed){ seedSampleData(seed.getAttribute('data-seed'), seed); return; }
       var rrs=e.target.closest('[data-reset-resolve]');
       if(rrs){ var rrId=rrs.getAttribute('data-reset-resolve'); rrs.disabled=true; db().collection('passwordResetRequests').doc(rrId).update({status:'resolved',resolvedAt:FV().serverTimestamp(),resolvedBy:(state.profile&&state.profile.email)||(state.user&&state.user.email)||'admin'}).then(function(){ toast('Reset request marked resolved.','success'); }).catch(function(e){ toast(fbError(e),'error',6000); rrs.disabled=false; }); return; }
-      var oc=e.target.closest('[data-open-conversation]');
-      if(oc){ openConversation(oc.getAttribute('data-open-conversation')); return; }
+      var back=e.target.closest('#adminMsgBack');
+      if(back){if(state.msgUnsub){try{state.msgUnsub();}catch(_){}state.msgUnsub=null;}state.selectedConversationId=null;state.selectedConversation=null;var sh=document.querySelector('.admin-msg-shell');if(sh)sh.classList.remove('chat-open');renderConversations();renderAdminMsgHeader();var th=el('adminMsgThread');if(th){th.innerHTML='<div class="empty-state">Choose a customer from the left to open Free Chat.</div>';th._messageCache=[];th._conversationId=null;}var fm=el('adminMsgForm');if(fm)fm.style.display='none';return;}
+      var oc=e.target.closest('[data-open-customer],[data-open-conversation]');
+      if(oc){openConversation(oc.getAttribute('data-open-customer')||oc.getAttribute('data-open-conversation'));return;}
       var sec=e.target.closest('.sidebar-nav a[data-section], .admin-nav-links a[data-section]');
       if(sec){ e.preventDefault(); switchSection(sec.getAttribute('data-section')); if(sec.closest('.sidebar-nav')&&window.innerWidth<=900) toggleAdminSidebar(false); if(sec.closest('.admin-nav-links')&&window.innerWidth<=900){ var an=el('adminNavLinks'); if(an) an.classList.remove('active'); } return; }
       var chip=e.target.closest('[data-res-filter]');
@@ -286,36 +288,46 @@ if(e.target.id==='saveSettingsBtn'){ saveSettings(); return; }
 
   // ---- Messaging (conversations/messages) ----
   function convLastAt(c){ var v=c.lastMessageAt; return v&&v.toDate?v.toDate():(v&&v.seconds?new Date(v.seconds*1000):new Date(v||0)); }
-  function filteredConversations(){ var q=(el('adminMsgSearch')&&el('adminMsgSearch').value||'').toLowerCase().trim(); return (state.conversations||[]).filter(function(c){ if(!q) return true; return [c.customerName,c.customerEmail,c.bookingRef,c.lastMessage,c.reservationId,c.status].some(function(v){return String(v||'').toLowerCase().indexOf(q)!==-1;}); }); }
+  function filteredConversations(){ return state.chatCustomers||[]; }
+  function customerPresenceDate(v){ return v&&v.toDate?v.toDate():(v&&v.seconds?new Date(v.seconds*1000):(v?new Date(v):null)); }
+  function customerIsOnline(u){ var d=customerPresenceDate(u&&u.lastActiveAt); return !!(d&&!isNaN(d.getTime())&&Date.now()-d.getTime()<120000); }
   function renderConversations(){
     var n=el('adminConvList'); if(!n) return;
-    var rows=filteredConversations().slice().sort(function(a,b){ return convLastAt(b)-convLastAt(a); });
-    var totalUnread=rows.reduce(function(a,c){return a+(+c.unreadByAdmin||0);},0);
-    document.querySelectorAll('.admin-msg-badge').forEach(function(b){
-      b.style.display=totalUnread>0?'inline-flex':'none';
-      b.textContent=totalUnread>99?'99+':String(totalUnread);
-    });
-    if(!rows.length){ n.innerHTML='<div class="empty-state">No conversations found.</div>'; return; }
-    n.innerHTML=rows.map(function(c){
-      var unread=+c.unreadByAdmin||0; var active=c._id===state.selectedConversationId?' active':'';
-      return '<button type="button" class="admin-conv'+active+'" data-open-conversation="'+esc(c._id)+'"><div class="admin-conv-top"><strong>'+esc(c.customerName||c.customerEmail||'Customer')+'</strong>'+(unread?'<span class="admin-unread">'+unread+'</span>':'')+'</div><div class="admin-conv-sub">'+esc(c.lastMessage||'No messages yet')+'</div><div class="admin-conv-meta">'+esc(c.bookingRef||c.reservationId||'No reservation')+' · '+fmtTs(c.lastMessageAt||c.updatedAt)+' · '+esc(c.status||'open')+'</div></button>';
+    var rows=filteredConversations().slice().map(function(u){var c=(state.conversations||[]).filter(function(x){return x._id===u._id;})[0]||null;return {user:u,conversation:c};});
+    rows.sort(function(a,b){var at=a.conversation?convLastAt(a.conversation).getTime():0,bt=b.conversation?convLastAt(b.conversation).getTime():0;return bt-at||String(a.user.fullName||a.user.email||'').localeCompare(String(b.user.fullName||b.user.email||''));});
+    var totalUnread=rows.reduce(function(a,x){return a+(+(x.conversation&&x.conversation.unreadByAdmin)||0);},0);
+    document.querySelectorAll('.admin-msg-badge').forEach(function(b){b.style.display=totalUnread>0?'inline-flex':'none';b.textContent=totalUnread>99?'99+':String(totalUnread);});
+    if(!rows.length){n.innerHTML='<div class="empty-state">No registered customers found.</div>';return;}
+    n.innerHTML=rows.map(function(row){
+      var u=row.user,c=row.conversation,unread=+(c&&c.unreadByAdmin)||0,active=c&&c._id===state.selectedConversationId?' active':'',online=customerIsOnline(u);
+      var name=u.fullName||u.username||u.email||'Customer',preview=c?(c.lastMessage||'Open conversation'):'Start a conversation';
+      var stamp=c?fmtTs(c.lastMessageAt||c.updatedAt):'';
+      return '<button type="button" class="admin-conv'+active+'" data-open-customer="'+esc(u._id)+'"><div class="admin-conv-top"><strong class="'+(unread?'admin-chat-unread':'')+'">'+esc(name)+'</strong>'+(unread?'<span class="admin-unread">NEW '+unread+'</span>':'')+'</div><div class="admin-conv-sub '+(unread?'admin-chat-unread':'')+'">'+esc(preview)+'</div><div class="admin-presence"><span class="admin-presence-dot '+(online?'online':'')+'"></span>'+ (online?'Active now':'Offline')+(stamp?' · '+esc(stamp):'')+'</div></button>';
     }).join('');
   }
   function loadConversations(){
     if(!state.profile) return;
-    if(state.convUnsub){ try{state.convUnsub();}catch(_){} state.convUnsub=null; }
-    state.convUnsub=db().collection('conversations').orderBy('lastMessageAt','desc').limit(100).onSnapshot(function(snap){
-      state.conversations=snap.docs.map(function(d){ return Object.assign({_id:d.id},d.data()); });
+    if(!state.chatUsersUnsub){
+      state.chatUsersUnsub=db().collection('users').where('role','==','customer').limit(300).onSnapshot(function(snap){
+        state.chatCustomers=snap.docs.map(function(d){return Object.assign({_id:d.id},d.data());});
+        renderConversations();
+      },function(e){console.warn('chat customers',e);var n=el('adminConvList');if(n)n.innerHTML='<div class="empty-state">Could not load customers. '+esc(fbError(e))+'</div>';});
+    }
+    if(state.convUnsub){try{state.convUnsub();}catch(_){}state.convUnsub=null;}
+    state.convUnsub=db().collection('conversations').orderBy('lastMessageAt','desc').limit(300).onSnapshot(function(snap){
+      state.conversations=snap.docs.map(function(d){return Object.assign({_id:d.id},d.data());});
       renderConversations();
-      if(state.selectedConversationId){ var c=state.conversations.filter(function(x){return x._id===state.selectedConversationId;})[0]; if(c){ state.selectedConversation=c; renderAdminMsgHeader(); } }
-    }, function(e){ console.warn('conversations',e); var n=el('adminConvList'); if(n) n.innerHTML='<div class="empty-state">Could not load conversations. '+esc(fbError(e))+'</div>'; });
+      if(state.selectedConversationId){var c=state.conversations.filter(function(x){return x._id===state.selectedConversationId;})[0];if(c){state.selectedConversation=c;renderAdminMsgHeader();}}
+    },function(e){console.warn('conversations',e);var n=el('adminConvList');if(n)n.innerHTML='<div class="empty-state">Could not load conversations. '+esc(fbError(e))+'</div>';});
   }
   function renderAdminMsgHeader(){
-    var h=el('adminMsgHeader'), c=state.selectedConversation;
-    if(!h) return;
-    if(!c){ h.innerHTML='<div class="empty-state" style="margin:0">Select a conversation.</div>'; return; }
-    h.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><h3>'+esc(c.customerName||'Customer')+'</h3><div class="meta">'+esc(c.customerEmail||'—')+' · Reservation: '+esc(c.bookingRef||c.reservationId||'—')+' · Status: <strong>'+esc(c.status||'open')+'</strong></div></div><div class="inline-actions"><button type="button" class="secondary-button small" id="adminMsgStatusBtn">Apply status</button></div></div>';
-    var sel=el('adminMsgStatus'); if(sel) sel.value=c.status||'open';
+    var h=el('adminMsgHeader'),c=state.selectedConversation;
+    if(!h)return;
+    if(!c){h.innerHTML='<div class="empty-state" style="margin:0">Select a customer to open Free Chat.</div>';return;}
+    var u=(state.chatCustomers||[]).filter(function(x){return x._id===c._id;})[0]||{};
+    var online=customerIsOnline(u);
+    h.innerHTML='<div class="admin-msg-head-inner"><button type="button" class="secondary-button small admin-msg-back" id="adminMsgBack"><span aria-hidden="true">←</span> Back</button><div style="min-width:0;flex:1"><h3>'+esc(c.customerName||u.fullName||u.username||'Customer')+'</h3><div class="meta"><span class="admin-presence-dot '+(online?'online':'')+'"></span> '+(online?'Active now':'Offline')+' · '+esc(c.customerEmail||u.email||'')+'</div></div><div class="inline-actions"><button type="button" class="secondary-button small" id="adminMsgStatusBtn">Apply status</button></div></div>';
+    var sel=el('adminMsgStatus');if(sel)sel.value=c.status||'open';
   }
   async function markCustomerMessagesRead(conversationId){
     try{
@@ -325,23 +337,40 @@ if(e.target.id==='saveSettingsBtn'){ saveSettings(); return; }
       if(n){ batch.update(db().collection('conversations').doc(conversationId),{unreadByAdmin:0,updatedAt:FV().serverTimestamp()}); await batch.commit(); }
     }catch(e){ console.warn('mark admin read',e); }
   }
-  function openConversation(id){
-    var c=state.conversations.filter(function(x){return x._id===id;})[0]; if(!c) return;
-    state.selectedConversationId=id; state.selectedConversation=c; renderConversations(); renderAdminMsgHeader();
-    if(state.msgUnsub){ try{state.msgUnsub();}catch(_){} state.msgUnsub=null; }
-    state.msgUnsub=db().collection('conversations').doc(id).collection('messages').orderBy('createdAt','asc').limit(300).onSnapshot(function(snap){
-      var thread=el('adminMsgThread'); if(!thread) return;
-      var msgs=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());}); thread._messageCache=msgs; thread._conversationId=id;
-      if(!msgs.length){ thread.innerHTML='<div class="empty-state">No messages in this conversation yet.</div>'; return; }
+  async function openConversation(id){
+    var c=(state.conversations||[]).filter(function(x){return x._id===id;})[0]||null;
+    var u=(state.chatCustomers||[]).filter(function(x){return x._id===id;})[0]||{};
+    var ref=db().collection('conversations').doc(id);
+    if(!c){
+      try{
+        var existing=await ref.get();
+        if(existing.exists)c=Object.assign({_id:existing.id},existing.data()||{});
+        else{
+          var data={customerId:id,customerName:u.fullName||u.username||u.email||'Customer',customerEmail:(u.email||'').toLowerCase(),reservationId:'',bookingRef:'',lastMessage:'',lastMessageAt:FV().serverTimestamp(),unreadByAdmin:0,unreadByCustomer:0,status:'open',createdAt:FV().serverTimestamp(),updatedAt:FV().serverTimestamp()};
+          await ref.set(data);c=Object.assign({_id:id},data);
+        }
+      }catch(e){toast(fbError(e),'error',6000);return;}
+      var ix=(state.conversations||[]).findIndex(function(x){return x._id===id;});if(ix>=0)state.conversations[ix]=c;else state.conversations.push(c);
+    }
+    state.selectedConversationId=id;state.selectedConversation=c;
+    var shell=document.querySelector('.admin-msg-shell');if(shell)shell.classList.add('chat-open');
+    renderConversations();renderAdminMsgHeader();
+    var form=el('adminMsgForm');if(form)form.style.display='';
+    if(state.msgUnsub){try{state.msgUnsub();}catch(_){}state.msgUnsub=null;}
+    state.msgUnsub=ref.collection('messages').orderBy('createdAt','asc').limit(300).onSnapshot(function(snap){
+      var thread=el('adminMsgThread');if(!thread)return;
+      var msgs=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});thread._messageCache=msgs;thread._conversationId=id;
+      if(!msgs.length){thread.innerHTML='<div class="empty-state">No messages yet. Send the first message to this customer.</div>';return;}
       thread.innerHTML=msgs.map(function(m){
-        var mine=m.senderRole==='admin';
-        var status=mine?(m.readByCustomer||m.readAt?'Read':'Sent'):'';
+        var mine=m.senderRole==='admin',status=mine?(m.readByCustomer||m.readAt?'Read':'Sent'):'';
         var att=m.attachmentUrl?'<div class="msg-attach"><a href="'+esc(m.attachmentUrl)+'" target="_blank" rel="noopener"><img src="'+esc(m.attachmentUrl)+'" alt="Attachment" loading="lazy"></a></div>':'';
-        var reply=m.replyToText?'<div class="msg-reply-quote"><strong>'+esc(m.replyToName||'Message')+'</strong><div>'+esc(m.replyToText)+'</div></div>':''; var liked=Array.isArray(m.likedBy)&&m.likedBy.indexOf(state.user.uid)!==-1; var actions='<div class="msg-actions"><button class="secondary-button small" type="button" data-admin-reply="'+esc(m.id)+'">Reply</button><button class="secondary-button small" type="button" data-admin-like="'+esc(m.id)+'">'+(liked?'♥':'♡')+' '+(Array.isArray(m.likedBy)?m.likedBy.length:0)+'</button>'+(mine?'<button class="secondary-button small" type="button" data-admin-edit="'+esc(m.id)+'">Edit</button><button class="danger-button small" type="button" data-admin-delete="'+esc(m.id)+'">Delete</button>':'')+'</div>'; return '<div class="msg-row '+(mine?'mine':'theirs')+'"><span class="msg-avatar sm">'+(mine?'U':esc(String(c.customerName||'C').charAt(0).toUpperCase()))+'</span><div class="msg-bubble"><div class="msg-meta"><strong>'+esc(mine?'Sorella Admin':(c.customerName||'Customer'))+'</strong></div>'+reply+(m.message?'<div class="msg-text">'+esc(m.message).replace(/\n/g,'<br>')+'</div>':'')+att+'<div class="msg-time">'+fmtTs(m.createdAt)+' '+(m.edited?'· edited':'')+' '+(status?'<span class="msg-status">· '+esc(status)+'</span>':'')+'</div>'+actions+'</div></div>';
+        var reply=m.replyToText?'<div class="msg-reply-quote"><strong>'+esc(m.replyToName||'Message')+'</strong><div>'+esc(m.replyToText)+'</div></div>':'';
+        var liked=Array.isArray(m.likedBy)&&m.likedBy.indexOf(state.user.uid)!==-1;
+        var actions='<div class="msg-actions"><button class="secondary-button small" type="button" data-admin-reply="'+esc(m.id)+'">Reply</button><button class="secondary-button small" type="button" data-admin-like="'+esc(m.id)+'">'+(liked?'♥':'♡')+' '+(Array.isArray(m.likedBy)?m.likedBy.length:0)+'</button>'+(mine?'<button class="secondary-button small" type="button" data-admin-edit="'+esc(m.id)+'">Edit</button><button class="danger-button small" type="button" data-admin-delete="'+esc(m.id)+'">Delete</button>':'')+'</div>';
+        return '<div class="msg-row '+(mine?'mine':'theirs')+'"><span class="msg-avatar sm">'+(mine?'U':esc(String(c.customerName||u.fullName||'C').charAt(0).toUpperCase()))+'</span><div class="msg-bubble"><div class="msg-meta"><strong>'+esc(mine?'Sorella Admin':(c.customerName||u.fullName||'Customer'))+'</strong></div>'+reply+(m.message?'<div class="msg-text">'+esc(m.message).replace(/\n/g,'<br>')+'</div>':'')+att+'<div class="msg-time">'+fmtTs(m.createdAt)+' '+(m.edited?'· edited':'')+' '+(status?'<span class="msg-status">· '+esc(status)+'</span>':'')+'</div>'+actions+'</div></div>';
       }).join('');
-      thread.scrollTop=thread.scrollHeight;
-      markCustomerMessagesRead(id);
-    }, function(e){ console.warn('admin messages',e); var thread=el('adminMsgThread'); if(thread) thread.innerHTML='<div class="empty-state">Could not load messages. '+esc(fbError(e))+'</div>'; });
+      thread.scrollTop=thread.scrollHeight;markCustomerMessagesRead(id);
+    },function(e){console.warn('admin messages',e);var thread=el('adminMsgThread');if(thread)thread.innerHTML='<div class="empty-state">Could not load messages. '+esc(fbError(e))+'</div>';});
   }
   function saveAdminConversationStatus(){
     var c=state.selectedConversation; if(!c) return;
