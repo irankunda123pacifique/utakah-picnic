@@ -2500,3 +2500,8 @@ textarea.form-control {
 .admin-topbar .site-search input::placeholder { color: #93897c; }
 @media (max-width: 720px) { .admin-topbar .site-search { width: 132px; } }
 @media (max-width: 520px) { .admin-topbar .site-search { width: 112px; height: 34px; padding: 0 9px; } }
+
+
+/* Reservation overview cards displayed in pairs (two columns). */
+.admin-content .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+@media(max-width:420px){.admin-content .stats-grid{gap:10px}.admin-content .stat-card{padding:14px 12px}.admin-content .stat-card .stat-value{font-size:26px}}
