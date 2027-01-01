@@ -10,6 +10,8 @@ on:
       - 'public/account.html'
       - 'public/account_check.js'
       - 'public/admin/**'
+      - 'public/js/**'
+      - 'storage.rules'
       - 'public/reservation.html'
       - 'public/sw.js'
       - 'firestore.rules'
@@ -49,7 +51,7 @@ jobs:
           npm install --global firebase-tools
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-key.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
-          firebase deploy --only firestore:rules --project utakah-picnic --non-interactive
+          firebase deploy --only firestore:rules,storage --project utakah-picnic --non-interactive
 
       - name: Deploy Hosting to the live channel
         uses: FirebaseExtended/action-hosting-deploy@v0
