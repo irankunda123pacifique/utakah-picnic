@@ -402,7 +402,7 @@ if(e.target.id==='saveSettingsBtn'){ saveSettings(); return; }
               var up=await window.SORELLAMedia.uploadPrepared('messageAttachments/admin/'+c._id, prepared, {kind:'admin-attachment', conversationId:c._id});
               attachmentUrl=up.url;
               fileObj=Object.assign({}, {name:prepared.originalName, type:prepared.contentType});
-            }catch(upErr){ console.warn(upErr); var url=window.prompt('Photo upload failed (Storage may not be enabled). Paste image URL, or Cancel to send text only:'); if(url && /^https?:\/\//i.test(url.trim())) attachmentUrl=url.trim(); else if(!text) throw new Error('No attachment added.'); }
+            }catch(upErr){ console.warn('Admin attachment upload failed',upErr); throw new Error('Photo could not be uploaded. Check Firebase Storage permissions and try again. Your message was not sent.'); }
           } else { var url=window.prompt('Firebase Storage is not configured. Paste image URL, or Cancel to send text only:'); if(url && /^https?:\/\//i.test(url.trim())) attachmentUrl=url.trim(); else if(!text) throw new Error('No attachment added.'); }
         }
         var senderName=(state.profile&&state.profile.fullName)||(state.user&&state.user.email)||'Sorella Admin'; var replyTarget=state.adminReplyTarget||null;
